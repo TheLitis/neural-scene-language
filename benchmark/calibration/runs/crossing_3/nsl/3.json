@@ -1,0 +1,29 @@
+{
+  "scenario": "crossing_3",
+  "family": "crossing",
+  "method": "nsl",
+  "step": 3,
+  "promptSha256": "139f922ac9458f0c93b58cdecd888bf9a33956da18770471b0766b70106aadc1",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "edit",
+  "request": "Reroute the discs: red should reach x=105 at 0.83s, violet should reach x=83 at 3.11s, then each continues to its next accepted waypoint. Retain the alignment, lane, endpoint and accessory requirements.",
+  "usage": {
+    "input_tokens": 25857,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 34,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 11250,
+  "infrastructure": [],
+  "previousSha256": "d45e6ce015aef799e69c60dc02cd705b1d240be651c447e7b8cc9bfb4beae775",
+  "tools": [],
+  "status": "accepted",
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  },
+  "acceptedSha256": "37b9a326e8cd8f326dc55d7da57c0885916cb21e761f39410af4251c552b20bf"
+}

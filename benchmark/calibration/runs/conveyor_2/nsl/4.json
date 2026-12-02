@@ -1,0 +1,29 @@
+{
+  "scenario": "conveyor_2",
+  "family": "conveyor",
+  "method": "nsl",
+  "step": 4,
+  "promptSha256": "098da7d6e66a73d0811ceb66a1313d4320c5a71746e05c0592bb3f0bcf801626",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "edit",
+  "request": "Make cargo width exactly 80 and change nothing about the screen. At arrival the cargo's horizontal edges may touch the screen's edges. Retain the accepted timings, except move the independent trolley's x=144 crossing to 2.23s.",
+  "usage": {
+    "input_tokens": 25836,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 77,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 10149,
+  "infrastructure": [],
+  "previousSha256": "397a3305f75dc50f593c81386fab875bc74617d9e3fe3d605b8e6407ef2ea6fd",
+  "tools": [],
+  "status": "accepted",
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  },
+  "acceptedSha256": "27431da38b940e6ba6be01de51a067a4dff083b023801ee620005cfd412cc2c9"
+}

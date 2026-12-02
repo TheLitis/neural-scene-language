@@ -1,0 +1,30 @@
+{
+  "scenario": "lift_3",
+  "family": "lift",
+  "method": "nsl",
+  "step": 2,
+  "promptSha256": "c06479d3d8c16723dc32ec0cf099b59f34eab19701268b4c7c0d035927366674",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "conflict",
+  "request": "Make the cabin exactly 60 high. Hold the accepted bottom edge schedule and the fixed clearance requirement at the roof. Leave all other conditions active.",
+  "usage": {
+    "input_tokens": 25760,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 63,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 11684,
+  "infrastructure": [],
+  "previousSha256": "6b516fdc86f90d42e8854c9bb9ca905ab4f5966fdda393d16f5c71f788a8a816",
+  "tools": [],
+  "claimedConflicts": [
+    "CABIN",
+    "STOPS",
+    "CEILING"
+  ],
+  "explanation": "During the top hold, the cabin bottom is at y=76. A height of 60 puts its top at y=16, which violates the required minimum of y=27 by 11 units.",
+  "status": "conflict_correct",
+  "acceptedSha256": "6b516fdc86f90d42e8854c9bb9ca905ab4f5966fdda393d16f5c71f788a8a816"
+}

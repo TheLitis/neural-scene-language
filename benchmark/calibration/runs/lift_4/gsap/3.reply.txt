@@ -1,0 +1,1 @@
+{"conflict":["CABIN","STOPS","CEILING"],"explanation":"At the required top stop, the cabin top is at y=75−61=14. The fixed roof requires y≥27, so the cabin top is 13 units too high."}

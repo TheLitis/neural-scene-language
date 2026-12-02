@@ -1,0 +1,29 @@
+{
+  "scenario": "wave_1",
+  "family": "wave",
+  "method": "gsap",
+  "step": 3,
+  "promptSha256": "2ab2c6c99202ce9c63515c426c3b897d3abed801d6d62feeee7c45951f9b674d",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "edit",
+  "request": "Extend every rise to 0.69s and set the rest height to 19. Keep the accepted fall duration, direction, start delay and two peak heights, with the scanner synchronized to the new peak times.",
+  "usage": {
+    "input_tokens": 26058,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 410,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 19356,
+  "infrastructure": [],
+  "previousSha256": "2e407667b15bfaa374d251873e92310eeee1d768c3697021b023ebfd9dd3bd23",
+  "tools": [],
+  "status": "accepted",
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  },
+  "acceptedSha256": "52d7afa58220d1f2bbf0cc55462acac114648a2b1678c5ea22a5b5f1bfe35b81"
+}

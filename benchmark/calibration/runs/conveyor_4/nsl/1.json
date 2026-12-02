@@ -1,0 +1,29 @@
+{
+  "scenario": "conveyor_4",
+  "family": "conveyor",
+  "method": "nsl",
+  "step": 1,
+  "promptSha256": "17be5d7f2c266dba63b1bb9123388a40d6ea0878674803641e30d5eb8345b716",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "edit",
+  "request": "Resize the cargo to 60 × 54 under SIZE. It still rests on the same rail. Reapply the label offsets, coverage at the same time and the fixed right edge at the finish.",
+  "usage": {
+    "input_tokens": 25823,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 222,
+    "reasoning_output_tokens": 75
+  },
+  "elapsedMs": 12629,
+  "infrastructure": [],
+  "previousSha256": "f432d03727767ac711eae025d3e2a9aae3d2a25beecdb0a06d80555a1fe7b2a1",
+  "tools": [],
+  "status": "accepted",
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  },
+  "acceptedSha256": "c49403cb91bac900b1cc83769471a736acec0494a1d6f6b913573efe58ef6823"
+}

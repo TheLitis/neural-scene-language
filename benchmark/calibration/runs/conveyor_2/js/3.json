@@ -1,0 +1,29 @@
+{
+  "scenario": "conveyor_2",
+  "family": "conveyor",
+  "method": "js",
+  "step": 3,
+  "promptSha256": "72cdf2aa0c9888721d1d840a15e3832d36091c5630db1e052251bdcbce9dd884",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "edit",
+  "request": "Set arrival to 1.47s and departure to 2.12s. The independent trolley crosses x=144 at 2.83s. Update the linked status timing and preserve the geometry and endpoints of the last accepted scene.",
+  "usage": {
+    "input_tokens": 26104,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 70,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 9941,
+  "infrastructure": [],
+  "previousSha256": "d110280f66e1dc423a5f56a0e0329ef0c46c5c41f8bde5c849b962b613283852",
+  "tools": [],
+  "status": "accepted",
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  },
+  "acceptedSha256": "2c0eed6dc54a5917283edfed0d1322a26399de56ba1d2278c7568dc7cd5e3a01"
+}

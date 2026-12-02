@@ -1,0 +1,29 @@
+{
+  "scenario": "wave_3",
+  "family": "wave",
+  "method": "js",
+  "step": 2,
+  "promptSha256": "dc34e5735397b3a454d864799058828ec53520d0b5cd27614e5c08b83c258f2a",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "edit",
+  "request": "Begin the first pulse at 0.29s with a delay of 0.33s between adjacent starts. Keep the rise duration but change fall duration to 0.6s. Keep the accepted direction and peaks and move the scanner accordingly.",
+  "usage": {
+    "input_tokens": 25978,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 105,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 10568,
+  "infrastructure": [],
+  "previousSha256": "ca0d49674e63e464498ed090c2c3033600e7574c6be9ba54cc95cbd9d488d05d",
+  "tools": [],
+  "status": "accepted",
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  },
+  "acceptedSha256": "1c19a6fb42aee6599b471e5b43c9b559864fe05733812006c0938e3502160726"
+}

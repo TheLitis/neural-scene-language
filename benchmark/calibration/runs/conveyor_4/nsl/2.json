@@ -1,0 +1,29 @@
+{
+  "scenario": "conveyor_4",
+  "family": "conveyor",
+  "method": "nsl",
+  "step": 2,
+  "promptSha256": "9970c7ee41f83f2340f8e05accf40e4b4ddbd098a06665e9b47b9eda6ca017fd",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "edit",
+  "request": "Move the screen to x=148 and keep its width. Bring the cargo to the new screen center at 1.61s, hold until 2.27s and preserve both endpoint edges at their original times. The status indicator still follows the arrival and departure.",
+  "usage": {
+    "input_tokens": 25827,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 85,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 9189,
+  "infrastructure": [],
+  "previousSha256": "c49403cb91bac900b1cc83769471a736acec0494a1d6f6b913573efe58ef6823",
+  "tools": [],
+  "status": "accepted",
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  },
+  "acceptedSha256": "7db424b5c74ddb6972546e8d253b53e967425262fcbc5ebbcd6893e3fe7996bf"
+}

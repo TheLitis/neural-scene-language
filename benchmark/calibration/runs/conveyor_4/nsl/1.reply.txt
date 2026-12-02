@@ -1,0 +1,1 @@
+{"replace":[["rect cargo y=92 w=48 h=46","rect cargo y=84 w=60 h=54"],["circle label y=115","circle label y=111"],["track cargo.x = 0:20 -> 1.54:142 -> 2.16:142 -> 4:252","track cargo.x = 0:20 -> 1.54:136 -> 2.16:136 -> 4:240"],["track label.x = 0:32 -> 1.54:154 -> 2.16:154 -> 4:264","bind label.x = cargo.x + cargo.w / 4"]]}

@@ -1,0 +1,40 @@
+function build(svg, gsap) {
+  const ns = "http://www.w3.org/2000/svg";
+  const nodes = Object.create(null);
+  function add(tag, id, fields) {
+    const element = document.createElementNS(ns, tag);
+    if (id) element.id = id;
+    for (const [name, value] of Object.entries(fields)) element.setAttribute(name, value);
+    svg.append(element);
+    nodes[id] = element;
+  }
+  const tl = gsap.timeline({ paused: true });
+  add("rect", "", { x: 0, y: 0, width: 320, height: 180, fill: "#F3EFE8" });
+  add("rect", "topRail", {"x":12,"y":62,"width":296,"height":3,"fill":"#355066"});
+  add("rect", "bottomRail", {"x":12,"y":118,"width":296,"height":3,"fill":"#355066"});
+  add("rect", "startMark", {"x":15,"y":24,"width":4,"height":17,"fill":"#253747"});
+  add("rect", "midMark", {"x":158,"y":24,"width":4,"height":17,"fill":"#253747"});
+  add("rect", "endMark", {"x":301,"y":24,"width":4,"height":17,"fill":"#253747"});
+  add("circle", "redDisc", {"cx":31,"cy":74,"r":14,"fill":"#BF593F"});
+  add("circle", "violetDisc", {"cx":286,"cy":128,"r":17,"fill":"#6259A3"});
+  add("circle", "redHub", {"cx":31,"cy":74,"r":3,"fill":"#FDFBF6"});
+  add("circle", "violetHub", {"cx":286,"cy":128,"r":3,"fill":"#FDFBF6"});
+  add("circle", "redFollower", {"cx":19,"cy":97,"r":3,"fill":"#EEAB57"});
+  add("circle", "violetFollower", {"cx":299,"cy":152,"r":3,"fill":"#80C8AD"});
+  function tween(id, prop, keys) {
+    for (let i = 1; i < keys.length; i++) {
+      const [start] = keys[i - 1];
+      const [end, value] = keys[i];
+      const tween = prop === "pathX" ? { x: value } : prop === "pathY" ? { y: value } : {attr: {[prop]: value}};
+      tl.to(nodes[id], {...tween, duration: end - start, ease: "none", overwrite: false}, start);
+    }
+  }
+  tween("redDisc", "cx", [[0,31],[0.77,95],[1.67,166],[2.12,166],[4,289]]);
+  tween("violetDisc", "cx", [[0,286],[1.67,166],[2.12,166],[3.0300000000000002,88],[4,34]]);
+  tween("redHub", "cx", [[0,31],[0.77,95],[1.67,166],[2.12,166],[4,289]]);
+  tween("violetHub", "cx", [[0,286],[1.67,166],[2.12,166],[3.0300000000000002,88],[4,34]]);
+  tween("redFollower", "cx", [[0,19],[0.77,83],[1.67,154],[2.12,154],[4,277]]);
+  tween("violetFollower", "cx", [[0,299],[1.67,179],[2.12,179],[3.0300000000000002,101],[4,47]]);
+  tl.to({}, { duration: 4 }, 0);
+  return tl;
+}

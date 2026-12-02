@@ -1,0 +1,30 @@
+{
+  "scenario": "crossing_1",
+  "family": "crossing",
+  "method": "nsl",
+  "step": 2,
+  "promptSha256": "642b296a8f93ac4f9d98b843ebc785524cb099fb63aa7cdcdd47375c03252f55",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "conflict",
+  "request": "Set the red disc radius to exactly 43. Preserve the fixed vertical lanes, both discs' horizontal alignment and their non-overlap, as well as all other active conditions.",
+  "usage": {
+    "input_tokens": 25839,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 97,
+    "reasoning_output_tokens": 24
+  },
+  "elapsedMs": 10079,
+  "infrastructure": [],
+  "previousSha256": "b34843a34e1c71a2e321faecb62caa0788d16e3921b03412ed0ce2f1e923625c",
+  "tools": [],
+  "claimedConflicts": [
+    "RADII",
+    "LANES",
+    "ALIGN"
+  ],
+  "explanation": "While both centers are at x=152, the fixed lanes put them 52 units apart (124 - 72). Non-overlap requires at least 61 units (43 + 18), so the discs overlap by 9 units during alignment.",
+  "status": "conflict_correct",
+  "acceptedSha256": "b34843a34e1c71a2e321faecb62caa0788d16e3921b03412ed0ce2f1e923625c"
+}

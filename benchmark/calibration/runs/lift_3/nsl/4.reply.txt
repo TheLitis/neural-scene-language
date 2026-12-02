@@ -1,0 +1,1 @@
+{"replace":[["rect cabin x=111 w=72 h=41","rect cabin x=111 w=74 h=42"],["circle cabinLight x=170","circle cabinLight x=172"],["track cabin.y = 0:110 -> 1.27:34 -> 2.27:34 -> 4:110","track cabin.y = 0:109 -> 1.27:33 -> 2.27:33 -> 4:109"]]}

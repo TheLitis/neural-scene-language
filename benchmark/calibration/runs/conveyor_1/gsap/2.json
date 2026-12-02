@@ -1,0 +1,29 @@
+{
+  "scenario": "conveyor_1",
+  "family": "conveyor",
+  "method": "gsap",
+  "step": 2,
+  "promptSha256": "5a92a20c8fb398f125c75673ce31e51e9a6d83460de0fe4c95ebb0f5d21b22fc",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "edit",
+  "request": "Move the screen to x=127 and keep its width. Bring the cargo to the new screen center at 1.13s, hold until 1.91s and preserve both endpoint edges at their original times. The status indicator still follows the arrival and departure.",
+  "usage": {
+    "input_tokens": 26043,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 122,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 12194,
+  "infrastructure": [],
+  "previousSha256": "c2769fb792a072fcf1a1428e90b0464dbfcc16e5e561c15ffff581c372c9ed8f",
+  "tools": [],
+  "status": "accepted",
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  },
+  "acceptedSha256": "2c746ebed5a7caa1843b9acd228ace6faee8fb3299edf2d86c3761d002cea4d9"
+}

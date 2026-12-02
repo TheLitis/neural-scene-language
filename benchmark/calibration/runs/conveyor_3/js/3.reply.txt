@@ -1,0 +1,1 @@
+{"conflict":["SCREEN","SIZE","OCCLUSION"],"explanation":"The fixed screen is 84 units wide. When centered beneath it, the rigid 102-unit cargo extends 9 units beyond each side, so the screen cannot fully cover it at arrival."}

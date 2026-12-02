@@ -1,0 +1,30 @@
+{
+  "scenario": "conveyor_2",
+  "family": "conveyor",
+  "method": "gsap",
+  "step": 2,
+  "promptSha256": "aeafcd045f3fd971a3b50f36ca2003588e70847ae5f18464b155d76068244dd8",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "conflict",
+  "request": "Set the rigid cargo width exactly to 98. Require full cover by the same fixed screen at the same arrival time. Preserve every other active condition.",
+  "usage": {
+    "input_tokens": 26032,
+    "cached_input_tokens": 13952,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 64,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 10349,
+  "infrastructure": [],
+  "previousSha256": "2a34df15575cce8c7c8f8c60e1fe74cab003db6533d37a12a824ec865647c0ce",
+  "tools": [],
+  "claimedConflicts": [
+    "SCREEN",
+    "SIZE",
+    "OCCLUSION"
+  ],
+  "explanation": "At arrival, the centered 98-unit cargo spans x=101 to x=199. The fixed screen spans x=110 to x=190, leaving 9 units of cargo exposed on each side.",
+  "status": "conflict_correct",
+  "acceptedSha256": "2a34df15575cce8c7c8f8c60e1fe74cab003db6533d37a12a824ec865647c0ce"
+}

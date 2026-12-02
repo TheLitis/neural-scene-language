@@ -1,0 +1,30 @@
+{
+  "scenario": "wave_4",
+  "family": "wave",
+  "method": "js",
+  "step": 3,
+  "promptSha256": "49b4a9388ed5647f1ceb08f39047f571d6a8065682d20964b7ea1124786a4a03",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "conflict",
+  "request": "Peak height for the odd bars must be exactly 115. Keep their bottom edges fixed on the baseline, and keep their top edges below the fixed clearance line at every moment.",
+  "usage": {
+    "input_tokens": 25935,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 85,
+    "reasoning_output_tokens": 16
+  },
+  "elapsedMs": 10226,
+  "infrastructure": [],
+  "previousSha256": "d6a88e755712963b5c94152371fa5386471ec6d2f978099f7f4536ca263d8fb0",
+  "tools": [],
+  "claimedConflicts": [
+    "BARS",
+    "AMPLITUDE",
+    "CLEARANCE"
+  ],
+  "explanation": "With the bottom fixed at y=145, a peak height of 115 puts each odd bar’s top at y=30. Clearance requires the top to stay at y≥55, so the maximum height is 90.",
+  "status": "conflict_correct",
+  "acceptedSha256": "d6a88e755712963b5c94152371fa5386471ec6d2f978099f7f4536ca263d8fb0"
+}

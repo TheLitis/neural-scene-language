@@ -27,9 +27,11 @@ const descriptions = {
 const score = (task, method, step) => JSON.parse(readFileSync(join(runs, task.id, method, step + '.json'), 'utf8'));
 const success = result => ['accepted','conflict_correct'].includes(result.status);
 const scores = task => methods.flatMap(method => task.steps.map((_, i) => score(task, method, i + 1)));
+const hasConflict = task => task.steps.some(step => step.conflicts);
 const examples = {
-  successful: scenarios.find(task => scores(task).every(success)) ?? scenarios.find(task =>
-    methods.some(method => task.steps.every((_, i) => success(score(task, method, i + 1))))),
+  successful: scenarios.find(task => hasConflict(task) && scores(task).every(success))
+    ?? scenarios.find(task => scores(task).every(success))
+    ?? scenarios.find(task => methods.some(method => task.steps.every((_, i) => success(score(task, method, i + 1))))),
   errors: scenarios.find(task => scores(task).some(result => result.status === 'incorrect_edit'))
     ?? scenarios.find(task => scores(task).some(result => !success(result))),
 };

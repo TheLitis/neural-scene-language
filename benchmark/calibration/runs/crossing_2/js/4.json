@@ -1,0 +1,29 @@
+{
+  "scenario": "crossing_2",
+  "family": "crossing",
+  "method": "js",
+  "step": 4,
+  "promptSha256": "4e0803f6f7802d5d608f1726b21e82a9bcb611e8d73bfbc8237345635992603b",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "edit",
+  "request": "Set the red disc radius to exactly 34. The radii should sum to the fixed distance between the lanes, so the discs may just touch when their centers align. Keep the accepted waypoint positions and times and preserve the original endpoint edges.",
+  "usage": {
+    "input_tokens": 26112,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 49,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 9175,
+  "infrastructure": [],
+  "previousSha256": "38a4968c520cde6bf15d2b21f3fc783172a27af85958c9c67a964b78def92dbc",
+  "tools": [],
+  "status": "accepted",
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  },
+  "acceptedSha256": "1bf1eed78347ab1f734823b9316d953616270b23b9dcc28c87f05d7db9cc82b8"
+}

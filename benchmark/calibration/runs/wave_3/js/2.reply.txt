@@ -1,0 +1,1 @@
+{"replace":[["const start = 25 + 36 * (5 - i);","const start = 29 + 33 * (5 - i);"],["const end = peak + 57;","const end = peak + 60;"],["track(\"scanner.x\", [[0.76, 261], [2.56, 46]]);","track(\"scanner.x\", [[0.80, 261], [2.45, 46]]);"]]}

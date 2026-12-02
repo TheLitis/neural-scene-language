@@ -1,0 +1,19 @@
+nsl 0.1
+scene 320 180 duration 4 fps 20 bg #F3EFE8
+rect topRail x=12 y=62 w=296 h=3 fill=#355066
+rect bottomRail x=12 y=118 w=296 h=3 fill=#355066
+rect startMark x=15 y=24 w=4 h=17 fill=#253747
+rect midMark x=158 y=24 w=4 h=17 fill=#253747
+rect endMark x=301 y=24 w=4 h=17 fill=#253747
+circle redDisc y=74 r=21 fill=#BF593F
+circle violetDisc y=128 r=20 fill=#6259A3
+circle redHub y=74 r=3 fill=#FDFBF6
+circle violetHub y=128 r=3 fill=#FDFBF6
+circle redFollower y=97 r=3 fill=#EEAB57
+circle violetFollower y=152 r=3 fill=#80C8AD
+track redDisc.x = 0:38 -> 0.83:105 -> 1.55:145 -> 2.1:145 -> 4:282
+track violetDisc.x = 0:283 -> 1.55:145 -> 2.1:145 -> 3.11:83 -> 4:37
+bind redHub.x = redDisc.x
+bind violetHub.x = violetDisc.x
+bind redFollower.x = redDisc.x - 12
+bind violetFollower.x = violetDisc.x + 13

@@ -1,0 +1,1 @@
+{"conflict":["RADII","LANES","ALIGN"],"explanation":"While both centers are at x=152, the fixed lanes put them 52 units apart (124 - 72). Non-overlap requires at least 61 units (43 + 18), so the discs overlap by 9 units during alignment."}

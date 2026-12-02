@@ -1,0 +1,30 @@
+{
+  "scenario": "lift_4",
+  "family": "lift",
+  "method": "gsap",
+  "step": 3,
+  "promptSha256": "d68626e3278e780601f1b4c34afe895d77e79e4838eaad6fd1f58fe40ef33710",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "conflict",
+  "request": "Use a rigid cabin height of 61 with exactly the current bottom edge stops. The fixed roof still requires the cabin to stay below it throughout the trip.",
+  "usage": {
+    "input_tokens": 26042,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 60,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 9965,
+  "infrastructure": [],
+  "previousSha256": "e19589fc2a3667b8818fb26d557619cd71a15abde0cc9b473eced4248be2151e",
+  "tools": [],
+  "claimedConflicts": [
+    "CABIN",
+    "STOPS",
+    "CEILING"
+  ],
+  "explanation": "At the required top stop, the cabin top is at y=75−61=14. The fixed roof requires y≥27, so the cabin top is 13 units too high.",
+  "status": "conflict_correct",
+  "acceptedSha256": "e19589fc2a3667b8818fb26d557619cd71a15abde0cc9b473eced4248be2151e"
+}

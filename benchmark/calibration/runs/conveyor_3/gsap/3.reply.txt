@@ -1,0 +1,1 @@
+{"conflict":["SCREEN","SIZE","OCCLUSION"],"explanation":"At arrival, the centered 102-wide cargo spans x=132 to x=234. The fixed screen spans x=141 to x=225, leaving 9 units of cargo exposed on each side."}

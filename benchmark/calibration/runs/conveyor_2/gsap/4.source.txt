@@ -1,0 +1,34 @@
+function build(svg, gsap) {
+  const ns = "http://www.w3.org/2000/svg";
+  const nodes = Object.create(null);
+  function add(tag, id, fields) {
+    const element = document.createElementNS(ns, tag);
+    if (id) element.id = id;
+    for (const [name, value] of Object.entries(fields)) element.setAttribute(name, value);
+    svg.append(element);
+    nodes[id] = element;
+  }
+  const tl = gsap.timeline({ paused: true });
+  add("rect", "", { x: 0, y: 0, width: 320, height: 180, fill: "#F3EFE8" });
+  add("rect", "rail", {"x":15,"y":138,"width":290,"height":5,"fill":"#355066"});
+  add("rect", "housing", {"x":14,"y":14,"width":192,"height":20,"fill":"#253747"});
+  add("rect", "trolley", {"x":275,"y":148,"width":18,"height":12,"fill":"#6259A3"});
+  add("rect", "cargo", {"x":20,"y":90,"width":80,"height":48,"fill":"#BF593F"});
+  add("circle", "label", {"cx":40,"cy":114,"r":4,"fill":"#FDFBF6"});
+  add("rect", "screen", {"x":110,"y":62,"width":80,"height":78,"fill":"#355066"});
+  add("circle", "indicator", {"cx":24,"cy":24,"r":5,"fill":"#EEAB57"});
+  function tween(id, prop, keys) {
+    for (let i = 1; i < keys.length; i++) {
+      const [start] = keys[i - 1];
+      const [end, value] = keys[i];
+      const tween = prop === "pathX" ? { x: value } : prop === "pathY" ? { y: value } : {attr: {[prop]: value}};
+      tl.to(nodes[id], {...tween, duration: end - start, ease: "none", overwrite: false}, start);
+    }
+  }
+  tween("trolley", "x", [[0,275],[2.23,144],[4,36]]);
+  tween("cargo", "x", [[0,20],[1.47,110],[2.12,110],[4,220]]);
+  tween("label", "cx", [[0,40],[1.47,130],[2.12,130],[4,240]]);
+  tween("indicator", "cx", [[0,24],[1.47,112],[2.12,112],[4,196]]);
+  tl.to({}, { duration: 4 }, 0);
+  return tl;
+}

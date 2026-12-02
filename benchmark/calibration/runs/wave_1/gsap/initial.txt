@@ -1,0 +1,47 @@
+function build(svg, gsap) {
+  const ns = "http://www.w3.org/2000/svg";
+  const nodes = Object.create(null);
+  function add(tag, id, fields) {
+    const element = document.createElementNS(ns, tag);
+    if (id) element.id = id;
+    for (const [name, value] of Object.entries(fields)) element.setAttribute(name, value);
+    svg.append(element);
+    nodes[id] = element;
+  }
+  const tl = gsap.timeline({ paused: true });
+  add("rect", "", { x: 0, y: 0, width: 320, height: 180, fill: "#F3EFE8" });
+  add("rect", "board", {"x":20,"y":33,"width":278,"height":124,"fill":"#253747"});
+  add("rect", "baseRail", {"x":29,"y":145,"width":258,"height":3,"fill":"#80C8AD"});
+  add("rect", "clearanceLine", {"x":29,"y":47,"width":258,"height":2,"fill":"#355066"});
+  add("rect", "scannerHousing", {"x":28,"y":12,"width":258,"height":12,"fill":"#253747"});
+  add("rect", "bar0", {"x":34,"y":132,"width":24,"height":13,"fill":"#EEAB57"});
+  add("rect", "bar1", {"x":77,"y":132,"width":24,"height":13,"fill":"#80C8AD"});
+  add("rect", "bar2", {"x":120,"y":132,"width":24,"height":13,"fill":"#EEAB57"});
+  add("rect", "bar3", {"x":163,"y":132,"width":24,"height":13,"fill":"#80C8AD"});
+  add("rect", "bar4", {"x":206,"y":132,"width":24,"height":13,"fill":"#EEAB57"});
+  add("rect", "bar5", {"x":249,"y":132,"width":24,"height":13,"fill":"#80C8AD"});
+  add("circle", "scanner", {"cx":46,"cy":18,"r":4,"fill":"#BF593F"});
+  function tween(id, prop, keys) {
+    for (let i = 1; i < keys.length; i++) {
+      const [start] = keys[i - 1];
+      const [end, value] = keys[i];
+      const tween = prop === "pathX" ? { x: value } : prop === "pathY" ? { y: value } : {attr: {[prop]: value}};
+      tl.to(nodes[id], {...tween, duration: end - start, ease: "none", overwrite: false}, start);
+    }
+  }
+  tween("bar0", "y", [[0.25,132],[0.76,84],[1.33,132]]);
+  tween("bar0", "height", [[0.25,13],[0.76,61],[1.33,13]]);
+  tween("bar1", "y", [[0.5700000000000001,132],[1.08,79],[1.65,132]]);
+  tween("bar1", "height", [[0.5700000000000001,13],[1.08,66],[1.65,13]]);
+  tween("bar2", "y", [[0.89,132],[1.4,84],[1.9699999999999998,132]]);
+  tween("bar2", "height", [[0.89,13],[1.4,61],[1.9699999999999998,13]]);
+  tween("bar3", "y", [[1.21,132],[1.72,79],[2.29,132]]);
+  tween("bar3", "height", [[1.21,13],[1.72,66],[2.29,13]]);
+  tween("bar4", "y", [[1.53,132],[2.04,84],[2.61,132]]);
+  tween("bar4", "height", [[1.53,13],[2.04,61],[2.61,13]]);
+  tween("bar5", "y", [[1.85,132],[2.3600000000000003,79],[2.93,132]]);
+  tween("bar5", "height", [[1.85,13],[2.3600000000000003,66],[2.93,13]]);
+  tween("scanner", "cx", [[0.76,46],[2.3600000000000003,261]]);
+  tl.to({}, { duration: 4 }, 0);
+  return tl;
+}

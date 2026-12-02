@@ -1,0 +1,29 @@
+{
+  "scenario": "lift_1",
+  "family": "lift",
+  "method": "nsl",
+  "step": 2,
+  "promptSha256": "dd5bdbfda2450f8da692d66926e9e84513d5fbad02980bb45efe9a4a0bacd119",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "edit",
+  "request": "Move the top stop so the cabin bottom is at y=69. Arrive at 1.16s, hold until 2.13s, then return to the original bottom stop at t=4. Keep accepted dimensions and update the window, lamp, counterweight and gauge relationships.",
+  "usage": {
+    "input_tokens": 25790,
+    "cached_input_tokens": 13952,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 160,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 12348,
+  "infrastructure": [],
+  "previousSha256": "729aa365d0176d0d03af6f4c217d897f7bc1d33f7f4cd58aa11199fe2072a10f",
+  "tools": [],
+  "status": "accepted",
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  },
+  "acceptedSha256": "dedfdb1acfc7ae7389ca71a13b9cd4cdec1781744d5f5a0c4eee21e763d31e22"
+}

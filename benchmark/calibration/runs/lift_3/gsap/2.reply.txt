@@ -1,0 +1,1 @@
+{"conflict":["CABIN","STOPS","CEILING"],"explanation":"From t=1.4 to t=1.94, the required bottom edge is at y=76. A rigid cabin 60 units high has its top at y=16, which violates the required minimum of y=27 by 11 units."}

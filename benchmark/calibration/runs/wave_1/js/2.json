@@ -1,0 +1,30 @@
+{
+  "scenario": "wave_1",
+  "family": "wave",
+  "method": "js",
+  "step": 2,
+  "promptSha256": "fa9c544e433d4a22cd712d60d1917b8ed0a154870c4b3b45e19ff397529703b5",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "conflict",
+  "request": "Peak height for every even bar must be exactly 112. Keep the fixed baseline and clearance line. The bars must stay below that line even at peak. Retain all other timings and dimensions.",
+  "usage": {
+    "input_tokens": 25968,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 82,
+    "reasoning_output_tokens": 14
+  },
+  "elapsedMs": 11058,
+  "infrastructure": [],
+  "previousSha256": "40fa6da3689d9a917731d6b7e66dd3b9919f6fdab01c0fe7cfd468a2b6396a42",
+  "tools": [],
+  "claimedConflicts": [
+    "BARS",
+    "AMPLITUDE",
+    "CLEARANCE"
+  ],
+  "explanation": "With the bottom fixed at y=145, a height of 112 puts each even bar’s top at y=33. Clearance requires the top to stay at y≥49, so the maximum height is 96.",
+  "status": "conflict_correct",
+  "acceptedSha256": "40fa6da3689d9a917731d6b7e66dd3b9919f6fdab01c0fe7cfd468a2b6396a42"
+}

@@ -1,0 +1,20 @@
+function build({scene, rect, circle, path, track}) {
+  scene({"width":320,"height":180,"duration":4,"fps":20,"bg":"#F3EFE8"});
+  rect("topRail", {"x":12,"y":62,"w":296,"h":3,"fill":"#355066"});
+  rect("bottomRail", {"x":12,"y":118,"w":296,"h":3,"fill":"#355066"});
+  rect("startMark", {"x":15,"y":24,"w":4,"h":17,"fill":"#253747"});
+  rect("midMark", {"x":158,"y":24,"w":4,"h":17,"fill":"#253747"});
+  rect("endMark", {"x":301,"y":24,"w":4,"h":17,"fill":"#253747"});
+  circle("redDisc", {"y":75,"r":15,"fill":"#BF593F"});
+  circle("violetDisc", {"y":130,"r":18,"fill":"#6259A3"});
+  circle("redHub", {"y":75,"r":3,"fill":"#FDFBF6"});
+  circle("violetHub", {"y":130,"r":3,"fill":"#FDFBF6"});
+  circle("redFollower", {"y":98,"r":3,"fill":"#EEAB57"});
+  circle("violetFollower", {"y":154,"r":3,"fill":"#80C8AD"});
+  track("redDisc.x", [[0,32],[0.8400000000000001,104],[1.74,173],[2.16,173],[4,288]]);
+  track("violetDisc.x", [[0,285],[1.74,173],[2.16,173],[3.1100000000000003,78],[4,35]]);
+  track("redHub.x", [[0,32],[0.8400000000000001,104],[1.74,173],[2.16,173],[4,288]]);
+  track("violetHub.x", [[0,285],[1.74,173],[2.16,173],[3.1100000000000003,78],[4,35]]);
+  track("redFollower.x", [[0,20],[0.8400000000000001,92],[1.74,161],[2.16,161],[4,276]]);
+  track("violetFollower.x", [[0,298],[1.74,186],[2.16,186],[3.1100000000000003,91],[4,48]]);
+}

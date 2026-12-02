@@ -1,0 +1,29 @@
+{
+  "scenario": "lift_3",
+  "family": "lift",
+  "method": "js",
+  "step": 1,
+  "promptSha256": "86c80ce8d68abdeb3dce22978ba1a6185c7033bba829804116f5b68fcdf7ffcb",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "edit",
+  "request": "Resize the cabin to 72 × 41. Retain the bottom edge schedule, window and light relationships, counterweight and gauge.",
+  "usage": {
+    "input_tokens": 26012,
+    "cached_input_tokens": 13952,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 401,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 17267,
+  "infrastructure": [],
+  "previousSha256": "1fdefb9b538457b5c9fa7d054283d77ea2c84f5b472e9417ed13eec92c9f0529",
+  "tools": [],
+  "status": "accepted",
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  },
+  "acceptedSha256": "e9df4e239b0c95cdcf03bfbf8ca903196ad649b06b3739279e25a5022f32c9db"
+}

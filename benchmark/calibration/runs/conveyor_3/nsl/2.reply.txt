@@ -1,0 +1,1 @@
+{"replace":[["rect screen x=116","rect screen x=141"],["1.44:129 -> 2.06:129","1.45:154 -> 2.15:154"],["require covered(cargo,screen) at 1.44","require covered(cargo,screen) at 1.45"],["1.44:112 -> 2.06:112","1.45:112 -> 2.15:112"]]}

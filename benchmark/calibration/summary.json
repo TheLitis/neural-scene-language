@@ -1,0 +1,124 @@
+{
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "totals": [
+    {
+      "method": "nsl",
+      "chains": 16,
+      "attempts": 64,
+      "comparable": 16,
+      "feasible": [
+        56,
+        56
+      ],
+      "conflicts": [
+        8,
+        8
+      ],
+      "recovery": [
+        8,
+        8
+      ],
+      "correctRecovery": [
+        8,
+        8
+      ],
+      "invalid": 0,
+      "wrongEdit": 0,
+      "unnecessaryRefusal": 0,
+      "recorded": 64,
+      "serviceFailures": 0,
+      "input": 1643319,
+      "cached": 1270016,
+      "output": 13129,
+      "total": 1656448,
+      "elapsed": 857703
+    },
+    {
+      "method": "js",
+      "chains": 13,
+      "attempts": 64,
+      "comparable": 16,
+      "feasible": [
+        52,
+        56
+      ],
+      "conflicts": [
+        8,
+        8
+      ],
+      "recovery": [
+        6,
+        8
+      ],
+      "correctRecovery": [
+        6,
+        8
+      ],
+      "invalid": 4,
+      "wrongEdit": 0,
+      "unnecessaryRefusal": 0,
+      "recorded": 64,
+      "serviceFailures": 0,
+      "input": 1661349,
+      "cached": 1346304,
+      "output": 10914,
+      "total": 1672263,
+      "elapsed": 811438
+    },
+    {
+      "method": "gsap",
+      "chains": 15,
+      "attempts": 64,
+      "comparable": 16,
+      "feasible": [
+        55,
+        56
+      ],
+      "conflicts": [
+        8,
+        8
+      ],
+      "recovery": [
+        8,
+        8
+      ],
+      "correctRecovery": [
+        8,
+        8
+      ],
+      "invalid": 1,
+      "wrongEdit": 0,
+      "unnecessaryRefusal": 0,
+      "recorded": 64,
+      "serviceFailures": 0,
+      "input": 1663813,
+      "cached": 1329408,
+      "output": 13834,
+      "total": 1677647,
+      "elapsed": 855636
+    }
+  ],
+  "pairs": [
+    {
+      "method": "js",
+      "n": 16,
+      "nslOnly": 3,
+      "controlOnly": 0,
+      "both": 13,
+      "neither": 0,
+      "differencePoints": 18.75,
+      "disagreement": 0.1875
+    },
+    {
+      "method": "gsap",
+      "n": 16,
+      "nslOnly": 1,
+      "controlOnly": 0,
+      "both": 15,
+      "neither": 0,
+      "differencePoints": 6.25,
+      "disagreement": 0.0625
+    }
+  ]
+}

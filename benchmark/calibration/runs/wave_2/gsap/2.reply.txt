@@ -1,0 +1,1 @@
+{"replace":[["const start = 0.25 + 0.34 * (5 - i);","const start = 0.245 + 0.3 * (5 - i);"],["duration: 0.57","duration: 0.62"],["duration: 1.70, ease: \"none\" }, 0.76);","duration: 1.50, ease: \"none\" }, 0.755);"]}

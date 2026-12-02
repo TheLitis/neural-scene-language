@@ -1,0 +1,1 @@
+{"conflict":["RADII","LANES","ALIGN"],"explanation":"While both centers are at x=137, their distance is 126 − 73 = 53 units. The radii sum to 20 + 43 = 63 units, so the discs overlap by 10 units along their shared vertical centerline."}

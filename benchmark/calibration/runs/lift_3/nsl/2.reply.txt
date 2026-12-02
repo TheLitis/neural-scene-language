@@ -1,0 +1,1 @@
+{"conflict":["CABIN","STOPS","CEILING"],"explanation":"During the top hold, the cabin bottom is at y=76. A height of 60 puts its top at y=16, which violates the required minimum of y=27 by 11 units."}

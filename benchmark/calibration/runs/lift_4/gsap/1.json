@@ -1,0 +1,29 @@
+{
+  "scenario": "lift_4",
+  "family": "lift",
+  "method": "gsap",
+  "step": 1,
+  "promptSha256": "8ae99f806d2e618d370db255b395a425fe6302158a1c33d96a42544f66c506fc",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "edit",
+  "request": "Resize the cabin to 76 × 43. Retain the bottom edge schedule, window and light relationships, counterweight and gauge.",
+  "usage": {
+    "input_tokens": 26038,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 261,
+    "reasoning_output_tokens": 43
+  },
+  "elapsedMs": 12890,
+  "infrastructure": [],
+  "previousSha256": "09976fd53a9cb96150ecb512d1f24b32cc5c8b831c0b7dfff5ae1ead8ba146d4",
+  "tools": [],
+  "status": "accepted",
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  },
+  "acceptedSha256": "dc089f9e9867617727c2087e1f6840bae4dc9074ea3e03e865db4fe6b0a4f636"
+}

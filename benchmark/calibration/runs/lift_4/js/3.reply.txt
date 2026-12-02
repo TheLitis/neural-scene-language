@@ -1,0 +1,1 @@
+{"conflict":["CABIN","STOPS","CEILING"],"explanation":"From 1.55s to 2.46s, the cabin bottom must be at y=75. With a rigid height of 61, its top is at y=14, which is 13 units above the permitted minimum of y=27."}

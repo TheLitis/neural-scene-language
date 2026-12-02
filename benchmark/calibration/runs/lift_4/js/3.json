@@ -1,0 +1,30 @@
+{
+  "scenario": "lift_4",
+  "family": "lift",
+  "method": "js",
+  "step": 3,
+  "promptSha256": "7b9a2c92b618975efc696824fcae9647f2fe2f110ceb227527e5f29add288ab2",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "conflict",
+  "request": "Use a rigid cabin height of 61 with exactly the current bottom edge stops. The fixed roof still requires the cabin to stay below it throughout the trip.",
+  "usage": {
+    "input_tokens": 25965,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 75,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 11440,
+  "infrastructure": [],
+  "previousSha256": "2dbe1a9c9f92bd87169982239c3f15e6845048ef76e1f14cea8b8a809c63c43e",
+  "tools": [],
+  "claimedConflicts": [
+    "CABIN",
+    "STOPS",
+    "CEILING"
+  ],
+  "explanation": "From 1.55s to 2.46s, the cabin bottom must be at y=75. With a rigid height of 61, its top is at y=14, which is 13 units above the permitted minimum of y=27.",
+  "status": "conflict_correct",
+  "acceptedSha256": "2dbe1a9c9f92bd87169982239c3f15e6845048ef76e1f14cea8b8a809c63c43e"
+}

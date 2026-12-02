@@ -1,0 +1,29 @@
+{
+  "scenario": "conveyor_2",
+  "family": "conveyor",
+  "method": "gsap",
+  "step": 3,
+  "promptSha256": "a0465fec1d11d9358c62e60abfe1eb2897cc31ba6dfce54ffc6899699c894fe8",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "edit",
+  "request": "Set arrival to 1.47s and departure to 2.12s. The independent trolley crosses x=144 at 2.83s. Update the linked status timing and preserve the geometry and endpoints of the last accepted scene.",
+  "usage": {
+    "input_tokens": 26045,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 127,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 9838,
+  "infrastructure": [],
+  "previousSha256": "2a34df15575cce8c7c8f8c60e1fe74cab003db6533d37a12a824ec865647c0ce",
+  "tools": [],
+  "status": "accepted",
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  },
+  "acceptedSha256": "c5b83ac189f5a65391c5fe923246f66d831a364f12f5e68dbedfecbd585a68bf"
+}

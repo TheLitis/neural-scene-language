@@ -1,0 +1,29 @@
+{
+  "scenario": "crossing_3",
+  "family": "crossing",
+  "method": "gsap",
+  "step": 1,
+  "promptSha256": "4239899e485871a670ce415ce6c428f3732e2a902a90a566b9d094aa0cbd6ba5",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "edit",
+  "request": "Increase the red radius to 21 and the violet radius to 20. Recompute their endpoint center positions to preserve the fixed outer edges and keep both checkpoint trajectories, hubs and followers attached.",
+  "usage": {
+    "input_tokens": 26202,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 840,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 25978,
+  "infrastructure": [],
+  "previousSha256": "c1a8e4af8056a74be18a3be9df96755103398f70b8fd8b60c002f8c23a91bdf8",
+  "tools": [],
+  "status": "accepted",
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  },
+  "acceptedSha256": "28faa09937a09adca035dc933e2257afd0f3ea050cb2b362e51d9626cb8f1f1e"
+}

@@ -1,0 +1,1 @@
+{"conflict":["BARS","AMPLITUDE","CLEARANCE"],"explanation":"With the bottom fixed at y=145, a height of 112 puts each even bar’s top at y=33. Clearance requires the top to stay at y≥49, so the maximum height is 96."}

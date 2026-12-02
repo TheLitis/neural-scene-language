@@ -1,0 +1,1 @@
+{"conflict":["CABIN","STOPS","CEILING"],"explanation":"At the top stop, the cabin bottom is at y=75. Its rigid height of 61 puts its top at y=14, violating the roof clearance requirement of y≥27 by 13 units."}

@@ -1,0 +1,30 @@
+{
+  "scenario": "lift_3",
+  "family": "lift",
+  "method": "gsap",
+  "step": 2,
+  "promptSha256": "f74c619ce1cc37301758416e365112520674f739f37a1f6bfe36f4012f6fc0c3",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "conflict",
+  "request": "Make the cabin exactly 60 high. Hold the accepted bottom edge schedule and the fixed clearance requirement at the roof. Leave all other conditions active.",
+  "usage": {
+    "input_tokens": 26036,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 74,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 10569,
+  "infrastructure": [],
+  "previousSha256": "eee986acee0e9910dd9444333ddf42cc5c8be5d317eb81e373bdbb040d028669",
+  "tools": [],
+  "claimedConflicts": [
+    "CABIN",
+    "STOPS",
+    "CEILING"
+  ],
+  "explanation": "From t=1.4 to t=1.94, the required bottom edge is at y=76. A rigid cabin 60 units high has its top at y=16, which violates the required minimum of y=27 by 11 units.",
+  "status": "conflict_correct",
+  "acceptedSha256": "eee986acee0e9910dd9444333ddf42cc5c8be5d317eb81e373bdbb040d028669"
+}

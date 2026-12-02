@@ -1,0 +1,13 @@
+nsl 0.1
+scene 320 180 duration 4 fps 20 bg #F3EFE8
+rect rail x=15 y=138 w=290 h=5 fill=#355066
+rect housing x=14 y=14 w=192 h=20 fill=#253747
+rect trolley y=148 w=18 h=12 fill=#6259A3
+rect cargo y=98 w=44 h=40 fill=#BF593F
+circle label y=118 r=4 fill=#FDFBF6
+rect screen x=110 y=62 w=80 h=78 fill=#355066
+circle indicator y=24 r=5 fill=#EEAB57
+track trolley.x = 0:275 -> 2.45:144 -> 4:36
+track cargo.x = 0:20 -> 1.34:128 -> 1.9600000000000002:128 -> 4:256
+track label.x = 0:31 -> 1.34:139 -> 1.9600000000000002:139 -> 4:267
+track indicator.x = 0:24 -> 1.34:112 -> 1.9600000000000002:112 -> 4:196

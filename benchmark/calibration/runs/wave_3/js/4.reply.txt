@@ -1,0 +1,1 @@
+{"replace":[["const peakHeight = i % 2 === 0 ? 78 : 60;","const peakHeight = i % 2 === 0 ? 92 : 67;"]]}

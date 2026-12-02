@@ -1,0 +1,1 @@
+{"replace":[["track cabin.y = 0:110 -> 1.4:35 -> 1.94:35 -> 4:110","track cabin.y = 0:110 -> 1.27:34 -> 2.27:34 -> 4:110"],["track counterweight.y = 0:25 -> 1.4:100 -> 1.94:100 -> 4:25","bind counterweight.y = 194 - cabin.bottom - counterweight.h"],["track gaugeDot.y = 0:131.25 -> 1.4:75 -> 1.94:75 -> 4:131.25","bind gaugeDot.y = 0.75 * cabin.bottom + 18"]]}

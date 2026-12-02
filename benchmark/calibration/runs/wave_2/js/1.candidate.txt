@@ -1,0 +1,23 @@
+function build({scene, rect, circle, path, value, event, bind, track, place, covered}) {
+  scene({width:320, height:180, duration:4, fps:20, bg:"#F3EFE8"});
+  rect("board", {x:20, y:33, w:278, h:124, fill:"#253747"});
+  rect("baseRail", {x:29, y:145, w:258, h:3, fill:"#80C8AD"});
+  rect("clearanceLine", {x:29, y:49, w:258, h:2, fill:"#355066"});
+  rect("scannerHousing", {x:28, y:12, w:258, h:12, fill:"#253747"});
+
+  for (let i = 0; i < 6; i++) {
+    const id = "bar" + i;
+    const even = i % 2 === 0;
+    rect(id, {x:34 + 43 * i, w:24, fill:even ? "#EEAB57" : "#80C8AD"});
+    const start = 25 + 34 * (5 - i);
+    track(id + ".h", [
+      [start / 100, 14],
+      [(start + 51) / 100, even ? 77 : 58],
+      [(start + 108) / 100, 14]
+    ]);
+    bind(id + ".y", "145 - " + id + ".h");
+  }
+
+  circle("scanner", {y:18, r:4, fill:"#BF593F"});
+  track("scanner.x", [[0.76, 261], [2.46, 46]]);
+}

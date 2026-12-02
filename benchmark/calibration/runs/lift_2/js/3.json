@@ -1,0 +1,29 @@
+{
+  "scenario": "lift_2",
+  "family": "lift",
+  "method": "js",
+  "step": 3,
+  "promptSha256": "5ddf0dbd633c9811916d977b55c1710ac870ca18a0d38c971e4cab8300163be2",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "edit",
+  "request": "Readjust the top stop to a cabin bottom y=73, arrive at 1.27s, and hold until 2.27s. All associated parts follow the accepted layout and the new schedule.",
+  "usage": {
+    "input_tokens": 26018,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 57,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 11395,
+  "infrastructure": [],
+  "previousSha256": "050374cf06f3fb222ee32dd3ba16a2d327beaca75324068970b1b07b438ecb50",
+  "tools": [],
+  "status": "accepted",
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  },
+  "acceptedSha256": "f8ad0dd9e5be8abe8fdd62cfb35fb860bbb473d98f537241748422331701b539"
+}

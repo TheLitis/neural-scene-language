@@ -1,0 +1,29 @@
+{
+  "scenario": "crossing_3",
+  "family": "crossing",
+  "method": "nsl",
+  "step": 1,
+  "promptSha256": "b0199dd77f233410ed6ce0689f4a91ee0851deda094263267024e4ca4d9964f5",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "edit",
+  "request": "Increase the red radius to 21 and the violet radius to 20. Recompute their endpoint center positions to preserve the fixed outer edges and keep both checkpoint trajectories, hubs and followers attached.",
+  "usage": {
+    "input_tokens": 25959,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 338,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 15236,
+  "infrastructure": [],
+  "previousSha256": "f65431a7703316d6f61e895920a56b130461017620f76b6609b5aed76c80a25d",
+  "tools": [],
+  "status": "accepted",
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  },
+  "acceptedSha256": "e1f79087a6c37242348ae3ffdbc3ca8ac76651e4a257c67fa2a3e9b932dad69d"
+}

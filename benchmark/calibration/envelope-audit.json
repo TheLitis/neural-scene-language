@@ -1,0 +1,52 @@
+[
+  {
+    "scenario": "lift_1",
+    "method": "js",
+    "step": 4,
+    "evaluation": {
+      "ok": true,
+      "failures": [],
+      "failureCount": 0
+    }
+  },
+  {
+    "scenario": "lift_3",
+    "method": "js",
+    "step": 3,
+    "evaluation": {
+      "ok": true,
+      "failures": [],
+      "failureCount": 0
+    }
+  },
+  {
+    "scenario": "lift_4",
+    "method": "js",
+    "step": 2,
+    "evaluation": {
+      "ok": true,
+      "failures": [],
+      "failureCount": 0
+    }
+  },
+  {
+    "scenario": "lift_4",
+    "method": "js",
+    "step": 4,
+    "evaluation": {
+      "ok": true,
+      "failures": [],
+      "failureCount": 0
+    }
+  },
+  {
+    "scenario": "wave_2",
+    "method": "gsap",
+    "step": 2,
+    "evaluation": {
+      "ok": true,
+      "failures": [],
+      "failureCount": 0
+    }
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "scenario": "crossing_4",
+  "family": "crossing",
+  "method": "gsap",
+  "step": 2,
+  "promptSha256": "f774fa693619dfd99076ea20be0de458d2ba2f65b2ad93b82450497b0d067148",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "edit",
+  "request": "Align both centers on x=153 starting at 1.63s, then wait there until 2.16s. Preserve both independent checkpoints and their times as well as the accepted radii, vertical lanes and endpoints.",
+  "usage": {
+    "input_tokens": 26191,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 106,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 10007,
+  "infrastructure": [],
+  "previousSha256": "5dc8a0a2c2469793d016102d93a58398996eb93851401a00fc38e8bb5a0e0f6c",
+  "tools": [],
+  "status": "accepted",
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  },
+  "acceptedSha256": "0c11bb4f9deba92cc7769064b584b4ab0ecc5c37094fab1a122c93f2c5e86a6d"
+}

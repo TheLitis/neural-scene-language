@@ -1,0 +1,30 @@
+{
+  "scenario": "conveyor_3",
+  "family": "conveyor",
+  "method": "js",
+  "step": 3,
+  "promptSha256": "e250adb56463d661f3f265a684408eb365ca7d6fc081eb03e5ad75d731b536c0",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "conflict",
+  "request": "Set cargo width to exactly 102 without changing the rigid shape. The moved screen stays fixed and must still fully cover it on arrival. Preserve the active schedule and geometry.",
+  "usage": {
+    "input_tokens": 26048,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 61,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 10794,
+  "infrastructure": [],
+  "previousSha256": "e7a0cc6cdd842f54d4e326e0e686ab0d18202323c420020f090edc48295b3d10",
+  "tools": [],
+  "claimedConflicts": [
+    "SCREEN",
+    "SIZE",
+    "OCCLUSION"
+  ],
+  "explanation": "The fixed screen is 84 units wide. When centered beneath it, the rigid 102-unit cargo extends 9 units beyond each side, so the screen cannot fully cover it at arrival.",
+  "status": "conflict_correct",
+  "acceptedSha256": "e7a0cc6cdd842f54d4e326e0e686ab0d18202323c420020f090edc48295b3d10"
+}

@@ -1,0 +1,21 @@
+FULL
+function build({scene, rect, circle, path, value, event, bind, track, place, covered}) {
+  scene({width:320,height:180,duration:4,fps:20,bg:"#F3EFE8"});
+  rect("topRail", {x:12,y:62,w:296,h:3,fill:"#355066"});
+  rect("bottomRail", {x:12,y:118,w:296,h:3,fill:"#355066"});
+  rect("startMark", {x:15,y:24,w:4,h:17,fill:"#253747"});
+  rect("midMark", {x:158,y:24,w:4,h:17,fill:"#253747"});
+  rect("endMark", {x:301,y:24,w:4,h:17,fill:"#253747"});
+  circle("redDisc", {y:72,r:19,fill:"#BF593F"});
+  circle("violetDisc", {y:124,r:18,fill:"#6259A3"});
+  circle("redHub", {y:72,r:3,fill:"#FDFBF6"});
+  circle("violetHub", {y:124,r:3,fill:"#FDFBF6"});
+  circle("redFollower", {y:95,r:3,fill:"#EEAB57"});
+  circle("violetFollower", {y:148,r:3,fill:"#80C8AD"});
+  track("redDisc.x", [[0,36],[0.63,77],[1.53,152],[2.04,152],[4,284]]);
+  track("violetDisc.x", [[0,285],[1.53,152],[2.04,152],[2.87,108],[4,35]]);
+  bind("redHub.x", "redDisc.x");
+  bind("violetHub.x", "violetDisc.x");
+  bind("redFollower.x", "redDisc.x - 12");
+  bind("violetFollower.x", "violetDisc.x + 13");
+}

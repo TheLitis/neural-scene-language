@@ -1,0 +1,26 @@
+nsl 0.1
+scene 320 180 duration 4 fps 20 bg #F3EFE8
+rect board x=20 y=33 w=278 h=124 fill=#253747
+rect baseRail x=29 y=145 w=258 h=3 fill=#80C8AD
+rect clearanceLine x=29 y=53 w=258 h=2 fill=#355066
+rect scannerHousing x=28 y=12 w=258 h=12 fill=#253747
+rect bar0 x=34 w=24 fill=#EEAB57
+rect bar1 x=77 w=24 fill=#80C8AD
+rect bar2 x=120 w=24 fill=#EEAB57
+rect bar3 x=163 w=24 fill=#80C8AD
+rect bar4 x=206 w=24 fill=#EEAB57
+rect bar5 x=249 w=24 fill=#80C8AD
+circle scanner y=18 r=4 fill=#BF593F
+track bar0.y = 0.25:129 -> 0.76:81 -> 1.33:129
+track bar0.h = 0.25:16 -> 0.76:64 -> 1.33:16
+track bar1.y = 0.63:129 -> 1.1400000000000001:76 -> 1.71:129
+track bar1.h = 0.63:16 -> 1.1400000000000001:69 -> 1.71:16
+track bar2.y = 1.01:129 -> 1.52:81 -> 2.09:129
+track bar2.h = 1.01:16 -> 1.52:64 -> 2.09:16
+track bar3.y = 1.3900000000000001:129 -> 1.9000000000000001:76 -> 2.47:129
+track bar3.h = 1.3900000000000001:16 -> 1.9000000000000001:69 -> 2.47:16
+track bar4.y = 1.77:129 -> 2.2800000000000002:81 -> 2.85:129
+track bar4.h = 1.77:16 -> 2.2800000000000002:64 -> 2.85:16
+track bar5.y = 2.15:129 -> 2.66:76 -> 3.23:129
+track bar5.h = 2.15:16 -> 2.66:69 -> 3.23:16
+track scanner.x = 0.76:46 -> 2.66:261

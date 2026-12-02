@@ -1,0 +1,30 @@
+{
+  "scenario": "crossing_2",
+  "family": "crossing",
+  "method": "gsap",
+  "step": 3,
+  "promptSha256": "689d70ff7566ee748427bf48b9f97fd8c546f7c5ed20bf8c524243d66b4bcdc2",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "conflict",
+  "request": "Set the violet radius to exactly 43. The two discs must keep the accepted lanes, must still line up as specified and cannot overlap while aligned.",
+  "usage": {
+    "input_tokens": 20292,
+    "cached_input_tokens": 13952,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 99,
+    "reasoning_output_tokens": 24
+  },
+  "elapsedMs": 11440,
+  "infrastructure": [],
+  "previousSha256": "59cc7134fc10295c7b8d3901985cd4350bcd3b6f975ac8f8bb0908a75d3923f1",
+  "tools": [],
+  "claimedConflicts": [
+    "RADII",
+    "LANES",
+    "ALIGN"
+  ],
+  "explanation": "While both centers are at x=137, their distance is 126 − 73 = 53 units. The radii sum to 20 + 43 = 63 units, so the discs overlap by 10 units along their shared vertical centerline.",
+  "status": "conflict_correct",
+  "acceptedSha256": "59cc7134fc10295c7b8d3901985cd4350bcd3b6f975ac8f8bb0908a75d3923f1"
+}

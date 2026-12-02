@@ -1,0 +1,29 @@
+{
+  "scenario": "wave_3",
+  "family": "wave",
+  "method": "gsap",
+  "step": 2,
+  "promptSha256": "8732c72a1d2b61ad0d115cde8e3642be856a713040ce8a1a4a5772159632ed7c",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "edit",
+  "request": "Begin the first pulse at 0.29s with a delay of 0.33s between adjacent starts. Keep the rise duration but change fall duration to 0.6s. Keep the accepted direction and peaks and move the scanner accordingly.",
+  "usage": {
+    "input_tokens": 26069,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 107,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 11055,
+  "infrastructure": [],
+  "previousSha256": "dee159f577fa226858c86bcfee85f4cde42ea8c5bea29706b01c6a43757d4339",
+  "tools": [],
+  "status": "accepted",
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  },
+  "acceptedSha256": "0bcd5020bd1342c7780897a92dfeb98ed8eca820bd85f41a8297ba9bd4b8c8a4"
+}

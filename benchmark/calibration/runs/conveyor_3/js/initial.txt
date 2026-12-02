@@ -1,0 +1,14 @@
+function build({scene, rect, circle, path, track}) {
+  scene({"width":320,"height":180,"duration":4,"fps":20,"bg":"#F3EFE8"});
+  rect("rail", {"x":15,"y":138,"w":290,"h":5,"fill":"#355066"});
+  rect("housing", {"x":14,"y":14,"w":192,"h":20,"fill":"#253747"});
+  rect("trolley", {"y":148,"w":18,"h":12,"fill":"#6259A3"});
+  rect("cargo", {"y":95,"w":46,"h":43,"fill":"#BF593F"});
+  circle("label", {"y":116.5,"r":4,"fill":"#FDFBF6"});
+  rect("screen", {"x":116,"y":62,"w":84,"h":78,"fill":"#355066"});
+  circle("indicator", {"y":24,"r":5,"fill":"#EEAB57"});
+  track("trolley.x", [[0,275],[2.45,144],[4,36]]);
+  track("cargo.x", [[0,20],[1.44,135],[2.06,135],[4,254]]);
+  track("label.x", [[0,31.5],[1.44,146.5],[2.06,146.5],[4,265.5]]);
+  track("indicator.x", [[0,24],[1.44,112],[2.06,112],[4,196]]);
+}

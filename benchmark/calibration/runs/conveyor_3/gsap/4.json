@@ -1,0 +1,29 @@
+{
+  "scenario": "conveyor_3",
+  "family": "conveyor",
+  "method": "gsap",
+  "step": 4,
+  "promptSha256": "fe50b0eddf4c4d1511769fc6bcc9b98316645cd17bf0bb59518b2c215a3a8425",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "edit",
+  "request": "Make cargo width exactly 84 and change nothing about the screen. At arrival the cargo's horizontal edges may touch the screen's edges. Retain the accepted timings, except move the independent trolley's x=144 crossing to 2.23s.",
+  "usage": {
+    "input_tokens": 26039,
+    "cached_input_tokens": 13952,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 147,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 11536,
+  "infrastructure": [],
+  "previousSha256": "cd5baf641aee8da8fec7a845765d717edaacdbbf022d3d2ed796600bfe6c99a3",
+  "tools": [],
+  "status": "accepted",
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  },
+  "acceptedSha256": "39f0ea74c1aa53fad0de405bc8e025325d557eee61bb1d0c5ada541877e95f05"
+}

@@ -1,0 +1,1 @@
+{"conflict":["BARS","AMPLITUDE","CLEARANCE"],"explanation":"With the bottom fixed at y=145, a peak height of 115 puts each odd bar’s top at y=30. Clearance requires y≥55, so the maximum height is 90."}

@@ -1,0 +1,29 @@
+{
+  "scenario": "wave_4",
+  "family": "wave",
+  "method": "gsap",
+  "step": 4,
+  "promptSha256": "c7f283c04cd4a463f1c6a1d042d23a71ccc0db059dc7d006d3d861fc538813a0",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "edit",
+  "request": "Give even bars peak height 90 so their tops just touch the fixed clearance line at peak. Give odd bars peak height 69. Keep their accepted timing, baseline and scanner behavior.",
+  "usage": {
+    "input_tokens": 26090,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 45,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 8945,
+  "infrastructure": [],
+  "previousSha256": "43c2be2aa174ed330f33207cc8c545ff4eb3ba807b68043b7e5b2ec6c73d0c65",
+  "tools": [],
+  "status": "accepted",
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  },
+  "acceptedSha256": "75ebccb7216e3146489d2852531b53ff88e5d48af1e7728812de389d9df8022a"
+}

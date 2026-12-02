@@ -1,0 +1,17 @@
+nsl 0.1
+scene 320 180 duration 4 fps 20 bg #F3EFE8
+rect leftRail x=98 y=19 w=5 h=144 fill=#355066
+rect rightRail x=202 y=19 w=5 h=144 fill=#355066
+rect gaugeRail x=55 y=27 w=8 h=118 fill=#355066
+rect weightRail x=248 y=19 w=8 h=143 fill=#355066
+rect roof x=99 y=17 w=108 h=10 fill=#253747
+rect cabin x=111 w=76 h=41 fill=#BF593F
+rect window x=121 w=34 h=12 fill=#80C8AD
+circle cabinLight x=174 r=4 fill=#EEAB57
+rect counterweight x=245 w=14 h=18 fill=#6259A3
+circle gaugeDot x=59 r=5 fill=#EEAB57
+track cabin.y = 0:110 -> 1.27:32 -> 2.27:32 -> 4:110
+bind window.y = cabin.y + 7
+bind cabinLight.y = cabin.y + 13
+bind counterweight.y = 194 - cabin.bottom - counterweight.h
+bind gaugeDot.y = 0.75 * cabin.bottom + 18

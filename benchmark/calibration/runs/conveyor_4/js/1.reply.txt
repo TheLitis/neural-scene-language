@@ -1,0 +1,24 @@
+FULL
+function build({scene, rect, circle, path, value, event, bind, track, place, covered}) {
+  scene({width:320, height:180, duration:4, fps:20, bg:"#F3EFE8"});
+  rect("rail", {x:15, y:138, w:290, h:5, fill:"#355066"});
+  rect("housing", {x:14, y:14, w:192, h:20, fill:"#253747"});
+  rect("trolley", {y:148, w:18, h:12, fill:"#6259A3"});
+  rect("cargo", {w:60, h:54, fill:"#BF593F"});
+  circle("label", {r:4, fill:"#FDFBF6"});
+  rect("screen", {x:122, y:62, w:88, h:78, fill:"#355066"});
+  circle("indicator", {y:24, r:5, fill:"#EEAB57"});
+
+  const arrival = 1.54;
+  const departure = 2.16;
+  const centeredX = "screen.left + (screen.w - cargo.w) / 2";
+
+  place("cargo", "rail");
+  track("cargo.x", [[0, 20], [arrival, centeredX], [departure, centeredX], [4, "300 - cargo.w"]]);
+  bind("label.x", "cargo.left + cargo.w / 4");
+  bind("label.y", "cargo.top + cargo.h / 2");
+  covered("cargo", "screen", arrival);
+
+  track("indicator.x", [[0, 24], [arrival, 112], [departure, 112], [4, 196]]);
+  track("trolley.x", [[0, 275], [2.45, 144], [4, 36]]);
+}

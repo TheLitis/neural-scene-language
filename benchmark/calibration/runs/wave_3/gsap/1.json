@@ -1,0 +1,29 @@
+{
+  "scenario": "wave_3",
+  "family": "wave",
+  "method": "gsap",
+  "step": 1,
+  "promptSha256": "62cb299885ddae6cf56dc2424f631ae8a323e0bf38b221637a53771441e004b1",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "edit",
+  "request": "Reverse the wave to run right to left. Use peak height 78 for even-indexed bars and 60 for odd-indexed bars, preserving the original timing durations. Keep the scanner synchronized to the first and last peaks.",
+  "usage": {
+    "input_tokens": 26282,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 605,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 21543,
+  "infrastructure": [],
+  "previousSha256": "28e27f197473be238e7a3d2a718cc6a24a4bdba1c89979c5981b82392e4c03ec",
+  "tools": [],
+  "status": "accepted",
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  },
+  "acceptedSha256": "dee159f577fa226858c86bcfee85f4cde42ea8c5bea29706b01c6a43757d4339"
+}

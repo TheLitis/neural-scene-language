@@ -1,0 +1,38 @@
+function build(svg, gsap) {
+  const ns = "http://www.w3.org/2000/svg";
+  const nodes = Object.create(null);
+  function add(tag, id, fields) {
+    const element = document.createElementNS(ns, tag);
+    if (id) element.id = id;
+    for (const [name, value] of Object.entries(fields)) element.setAttribute(name, value);
+    svg.append(element);
+    nodes[id] = element;
+  }
+  const tl = gsap.timeline({ paused: true });
+  add("rect", "", { x: 0, y: 0, width: 320, height: 180, fill: "#F3EFE8" });
+  add("rect", "leftRail", {"x":98,"y":19,"width":5,"height":144,"fill":"#355066"});
+  add("rect", "rightRail", {"x":202,"y":19,"width":5,"height":144,"fill":"#355066"});
+  add("rect", "gaugeRail", {"x":55,"y":27,"width":8,"height":118,"fill":"#355066"});
+  add("rect", "weightRail", {"x":248,"y":19,"width":8,"height":143,"fill":"#355066"});
+  add("rect", "roof", {"x":99,"y":17,"width":108,"height":10,"fill":"#253747"});
+  add("rect", "cabin", {"x":111,"y":109,"width":74,"height":42,"fill":"#BF593F"});
+  add("rect", "window", {"x":121,"y":116,"width":34,"height":12,"fill":"#80C8AD"});
+  add("circle", "cabinLight", {"cx":172,"cy":122,"r":4,"fill":"#EEAB57"});
+  add("rect", "counterweight", {"x":245,"y":25,"width":14,"height":18,"fill":"#6259A3"});
+  add("circle", "gaugeDot", {"cx":59,"cy":131.25,"r":5,"fill":"#EEAB57"});
+  function tween(id, prop, keys) {
+    for (let i = 1; i < keys.length; i++) {
+      const [start] = keys[i - 1];
+      const [end, value] = keys[i];
+      const tween = prop === "pathX" ? { x: value } : prop === "pathY" ? { y: value } : {attr: {[prop]: value}};
+      tl.to(nodes[id], {...tween, duration: end - start, ease: "none", overwrite: false}, start);
+    }
+  }
+  tween("cabin", "y", [[0,109],[1.27,33],[2.27,33],[4,109]]);
+  tween("window", "y", [[0,116],[1.27,40],[2.27,40],[4,116]]);
+  tween("cabinLight", "cy", [[0,122],[1.27,46],[2.27,46],[4,122]]);
+  tween("counterweight", "y", [[0,25],[1.27,101],[2.27,101],[4,25]]);
+  tween("gaugeDot", "cy", [[0,131.25],[1.27,74.25],[2.27,74.25],[4,131.25]]);
+  tl.to({}, { duration: 4 }, 0);
+  return tl;
+}

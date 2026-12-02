@@ -1,0 +1,1 @@
+{"conflict":["CABIN","STOPS","CEILING"],"explanation":"At the top stop, the cabin bottom is at y=76. A height of 60 puts its top at y=16, violating the required y≥27 clearance by 11 pixels."}

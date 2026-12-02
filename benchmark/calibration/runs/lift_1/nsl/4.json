@@ -1,0 +1,29 @@
+{
+  "scenario": "lift_1",
+  "family": "lift",
+  "method": "nsl",
+  "step": 4,
+  "promptSha256": "d503ac4392d151801e538277be20652ba98b05c108ec06e4e569f5dada72fb74",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "expected": "edit",
+  "request": "Change only the cabin dimensions to 78 × 40. Keep the accepted timing and its bottom edge. Reapply the interior fittings and roof clearance.",
+  "usage": {
+    "input_tokens": 25730,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 105,
+    "reasoning_output_tokens": 0
+  },
+  "elapsedMs": 12284,
+  "infrastructure": [],
+  "previousSha256": "7c3355e6766ca96e3925224a08cd9289626d949f3ca82089db26fd3211218426",
+  "tools": [],
+  "status": "accepted",
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  },
+  "acceptedSha256": "4d67eaf3d5cd80711a9d24a93fe0176d8fe1ad7faa189924ed275e2533921cbe"
+}

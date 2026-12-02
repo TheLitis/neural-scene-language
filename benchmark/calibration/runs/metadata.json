@@ -1,0 +1,19 @@
+{
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "browser": {
+    "browser": "158.0.8127.91",
+    "geometryTolerance": 0.025,
+    "edgeColorTolerance": 16,
+    "flatColorTolerance": 2
+  },
+  "cli": "codex-cli 0.171.0-alpha.13.2",
+  "protocol": {
+    "scenarios.mjs": "129278427109a157922d77886c3db17dce928d5655782f0aee5c2e545cdfc662",
+    "fixtures.mjs": "a505c07f12568549d588a9cb61caf8365933d9f7a18de3c0613bcbf564666896",
+    "controls.mjs": "eb5e3ab9542624ae2fa24e3a4c52dfd1e3717aa47dae7e78ad914076441f533a",
+    "evaluate.mjs": "3c3d2925929b49891c896d77b8ba5a05a4f95a4d48da928533a40c1394543750",
+    "model.mjs": "8fd3550aff168e02196d9d631496e4c84081aab57bfd22b99d59432898cc1b9c",
+    "run.mjs": "496c795af909a6e17ac10ada70c0afd0a773d26658b0a2b94524e9e52cb7b3ef"
+  }
+}

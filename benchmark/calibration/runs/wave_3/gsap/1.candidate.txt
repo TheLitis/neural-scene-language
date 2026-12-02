@@ -1,0 +1,44 @@
+function build(svg, gsap) {
+  const ns = "http://www.w3.org/2000/svg";
+  const nodes = Object.create(null);
+  function add(tag, id, fields) {
+    const element = document.createElementNS(ns, tag);
+    if (id) element.id = id;
+    for (const [name, value] of Object.entries(fields)) element.setAttribute(name, value);
+    svg.append(element);
+    nodes[id] = element;
+  }
+  const tl = gsap.timeline({ paused: true });
+  add("rect", "", { x: 0, y: 0, width: 320, height: 180, fill: "#F3EFE8" });
+  add("rect", "board", {"x":20,"y":33,"width":278,"height":124,"fill":"#253747"});
+  add("rect", "baseRail", {"x":29,"y":145,"width":258,"height":3,"fill":"#80C8AD"});
+  add("rect", "clearanceLine", {"x":29,"y":51,"width":258,"height":2,"fill":"#355066"});
+  add("rect", "scannerHousing", {"x":28,"y":12,"width":258,"height":12,"fill":"#253747"});
+  add("rect", "bar0", {"x":34,"y":130,"width":24,"height":15,"fill":"#EEAB57"});
+  add("rect", "bar1", {"x":77,"y":130,"width":24,"height":15,"fill":"#80C8AD"});
+  add("rect", "bar2", {"x":120,"y":130,"width":24,"height":15,"fill":"#EEAB57"});
+  add("rect", "bar3", {"x":163,"y":130,"width":24,"height":15,"fill":"#80C8AD"});
+  add("rect", "bar4", {"x":206,"y":130,"width":24,"height":15,"fill":"#EEAB57"});
+  add("rect", "bar5", {"x":249,"y":130,"width":24,"height":15,"fill":"#80C8AD"});
+  add("circle", "scanner", {"cx":261,"cy":18,"r":4,"fill":"#BF593F"});
+  function tween(id, prop, keys) {
+    for (let i = 1; i < keys.length; i++) {
+      const [start] = keys[i - 1];
+      const [end, value] = keys[i];
+      const tween = prop === "pathX" ? { x: value } : prop === "pathY" ? { y: value } : {attr: {[prop]: value}};
+      tl.to(nodes[id], {...tween, duration: end - start, ease: "none", overwrite: false}, start);
+    }
+  }
+  for (let i = 5; i >= 0; i--) {
+    const id = "bar" + i;
+    const start = 0.25 + (5 - i) * 0.36;
+    const peak = start + 0.51;
+    const end = peak + 0.57;
+    const height = i % 2 === 0 ? 78 : 60;
+    tween(id, "y", [[start, 130], [peak, 145 - height], [end, 130]]);
+    tween(id, "height", [[start, 15], [peak, height], [end, 15]]);
+  }
+  tween("scanner", "cx", [[0.76, 261], [2.56, 46]]);
+  tl.to({}, { duration: 4 }, 0);
+  return tl;
+}

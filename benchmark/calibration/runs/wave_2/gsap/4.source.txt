@@ -1,0 +1,51 @@
+function build(svg, gsap) {
+  const ns = "http://www.w3.org/2000/svg";
+  const nodes = Object.create(null);
+
+  function add(tag, id, fields) {
+    const element = document.createElementNS(ns, tag);
+    if (id) element.id = id;
+    for (const [name, value] of Object.entries(fields)) {
+      element.setAttribute(name, value);
+    }
+    svg.append(element);
+    nodes[id] = element;
+  }
+
+  const tl = gsap.timeline({ paused: true });
+  add("rect", "", { x: 0, y: 0, width: 320, height: 180, fill: "#F3EFE8" });
+  add("rect", "board", { x: 20, y: 33, width: 278, height: 124, fill: "#253747" });
+  add("rect", "baseRail", { x: 29, y: 145, width: 258, height: 3, fill: "#80C8AD" });
+  add("rect", "clearanceLine", { x: 29, y: 49, width: 258, height: 2, fill: "#355066" });
+  add("rect", "scannerHousing", { x: 28, y: 12, width: 258, height: 12, fill: "#253747" });
+
+  for (let i = 0; i < 6; i++) {
+    const id = "bar" + i;
+    const even = i % 2 === 0;
+    add("rect", id, {
+      x: 34 + 43 * i,
+      y: 125,
+      width: 24,
+      height: 20,
+      fill: even ? "#EEAB57" : "#80C8AD"
+    });
+
+    const start = 0.245 + 0.3 * (5 - i);
+    const peakHeight = even ? 94 : 65;
+    tl.to(nodes[id], {
+      attr: { y: 145 - peakHeight, height: peakHeight },
+      duration: 0.69,
+      ease: "none"
+    }, start);
+    tl.to(nodes[id], {
+      attr: { y: 125, height: 20 },
+      duration: 0.62,
+      ease: "none"
+    }, start + 0.69);
+  }
+
+  add("circle", "scanner", { cx: 261, cy: 18, r: 4, fill: "#BF593F" });
+  tl.to(nodes.scanner, { attr: { cx: 46 }, duration: 1.5, ease: "none" }, 0.935);
+  tl.to({}, { duration: 4 }, 0);
+  return tl;
+}

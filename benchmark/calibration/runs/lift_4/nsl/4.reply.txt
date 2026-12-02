@@ -1,0 +1,1 @@
+{"replace":[["rect cabin x=111 w=76 h=43","rect cabin x=111 w=72 h=43"],["circle cabinLight x=174","circle cabinLight x=170"]]}
