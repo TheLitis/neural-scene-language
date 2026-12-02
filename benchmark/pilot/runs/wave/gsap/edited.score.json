@@ -1,0 +1,34 @@
+{
+  "case": "wave",
+  "method": "gsap",
+  "stage": "edited",
+  "browser": "158.0.8127.91",
+  "sha256": "b3ec26ba76306abd9ca8248581168349c51e38f8a2d65c31f212bc8386f6d80b",
+  "checks": [
+    {
+      "name": "Фон",
+      "pass": true
+    },
+    {
+      "name": "Опорная линия",
+      "pass": true
+    },
+    {
+      "name": "Чётные столбцы в покое",
+      "pass": true
+    },
+    {
+      "name": "Нечётные столбцы в покое",
+      "pass": true
+    },
+    {
+      "name": "Движение чётных столбцов",
+      "pass": true
+    },
+    {
+      "name": "Движение нечётных столбцов",
+      "pass": true
+    }
+  ],
+  "status": "ok"
+}

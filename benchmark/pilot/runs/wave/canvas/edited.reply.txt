@@ -1,0 +1,1 @@
+{"replace":[["t - i * 0.25","t - (5 - i) * 0.25"],["const height = 20 + 72 * pulse;","const peak = i % 2 === 0 ? 112 : 72;\n    const height = 20 + (peak - 20) * pulse;"]]}

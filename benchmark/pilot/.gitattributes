@@ -1,0 +1,2 @@
+# Preserve the exact bytes hashed in the generation and scoring receipts.
+runs/**/*.txt text eol=lf

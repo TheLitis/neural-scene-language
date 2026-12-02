@@ -1,0 +1,14 @@
+{
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "promptSha256": "9c2d635a967e7e23f1f9553696784540bb8722e963304623653fc1df622f7c00",
+  "elapsedMs": 9709,
+  "usage": {
+    "input_tokens": 25284,
+    "cached_input_tokens": 22784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 92,
+    "reasoning_output_tokens": 0
+  },
+  "tools": []
+}

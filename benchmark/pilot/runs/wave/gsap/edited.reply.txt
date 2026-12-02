@@ -1,0 +1,1 @@
+{"replace":[["const start = i * 0.25;","const start = (5 - i) * 0.25;\n    const peak = i % 2 ? 72 : 112;"],["y: 53, height: 92","y: 145 - peak, height: peak"]]}

@@ -1,0 +1,34 @@
+{
+  "case": "plane",
+  "method": "canvas",
+  "stage": "base",
+  "browser": "158.0.8127.91",
+  "sha256": "8d5c3262121d3fa86d56be0b818ca7b8f810a3b7e4bd7f873bec9553a22e2d22",
+  "checks": [
+    {
+      "name": "Небо",
+      "pass": true
+    },
+    {
+      "name": "Облако",
+      "pass": true
+    },
+    {
+      "name": "Корпус в начале и конце",
+      "pass": true
+    },
+    {
+      "name": "Крыло в начале и конце",
+      "pass": true
+    },
+    {
+      "name": "Путь самолёта",
+      "pass": true
+    },
+    {
+      "name": "Положение относительно облака в середине",
+      "pass": true
+    }
+  ],
+  "status": "ok"
+}

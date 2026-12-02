@@ -1,0 +1,21 @@
+function draw(svg, d3, t) {
+  const root = d3.select(svg);
+
+  function rect(x, y, width, height, fill) {
+    root.append("rect")
+      .attr("x", x).attr("y", y)
+      .attr("width", width).attr("height", height)
+      .attr("fill", fill).attr("stroke", "none");
+  }
+
+  rect(0, 0, 320, 180, "#172A38");
+  rect(26, 145, 268, 4, "#598099");
+
+  for (let i = 0; i < 6; i++) {
+    const elapsed = t - i * 0.25;
+    const pulse = Math.max(0, 1 - Math.abs(2 * elapsed - 1));
+    const height = 20 + 72 * pulse;
+    rect(40 + 42 * i, 145 - height, 24, height,
+      i % 2 === 0 ? "#F29754" : "#75CFBE");
+  }
+}

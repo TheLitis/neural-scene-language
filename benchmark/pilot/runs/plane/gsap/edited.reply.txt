@@ -1,0 +1,1 @@
+{"replace":[["duration: 1.5","duration: 1"],["    .to(plane, { attr: { transform: \"translate(160 64)\" } })","    .to(plane, { attr: { transform: \"translate(124 112)\" } })\n    .to(plane, { attr: { transform: \"translate(196 112)\" } })"]]}

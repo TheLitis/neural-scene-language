@@ -1,0 +1,23 @@
+function draw(svg, d3, t) {
+  const root = d3.select(svg).attr("viewBox", "0 0 320 180").attr("stroke", "none");
+  root.append("rect")
+    .attr("width", 320).attr("height", 180)
+    .attr("fill", "#C8E6EA");
+
+  const x = 44 + 232 * t / 3;
+  const y = t <= 1.5 ? 124 - 40 * t : 64 + 40 * (t - 1.5) / 1.5;
+  const plane = root.append("g").attr("transform", `translate(${x},${y})`);
+  plane.append("polygon")
+    .attr("points", "-18,-8 20,0 -18,10 -9,0")
+    .attr("fill", "#BA4B32");
+  plane.append("polygon")
+    .attr("points", "-9,0 20,0 -18,10")
+    .attr("fill", "#EB9250");
+
+  const cloud = root.append("g").attr("fill", "#FFFAE9");
+  cloud.append("rect")
+    .attr("x", 120).attr("y", 56)
+    .attr("width", 80).attr("height", 24);
+  cloud.append("circle").attr("cx", 144).attr("cy", 55).attr("r", 18);
+  cloud.append("circle").attr("cx", 169).attr("cy", 50).attr("r", 23);
+}

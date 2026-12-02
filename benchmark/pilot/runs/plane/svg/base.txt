@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
+  <rect width="320" height="180" fill="#C8E6EA"/>
+  <g transform="translate(44 124)">
+    <animateTransform attributeName="transform" type="translate"
+      values="44 124;160 64;276 104" keyTimes="0;0.5;1"
+      dur="3s" calcMode="linear" fill="freeze"/>
+    <polygon points="-18,-8 20,0 -18,10 -9,0" fill="#BA4B32"/>
+    <polygon points="-9,0 20,0 -18,10" fill="#EB9250"/>
+  </g>
+  <g fill="#FFFAE9">
+    <rect x="120" y="56" width="80" height="24"/>
+    <circle cx="144" cy="55" r="18"/>
+    <circle cx="169" cy="50" r="23"/>
+  </g>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
+  <rect width="320" height="180" fill="#172A38"/>
+  <rect x="26" y="145" width="268" height="4" fill="#598099"/>
+  <g transform="translate(0 145) scale(1 -1)">
+    <rect x="40" width="24" height="20" fill="#F29754">
+      <animate attributeName="height" values="20;112;20" begin="1.25s" dur="1s" fill="freeze"/>
+    </rect>
+    <rect x="82" width="24" height="20" fill="#75CFBE">
+      <animate attributeName="height" values="20;72;20" begin="1s" dur="1s" fill="freeze"/>
+    </rect>
+    <rect x="124" width="24" height="20" fill="#F29754">
+      <animate attributeName="height" values="20;112;20" begin="0.75s" dur="1s" fill="freeze"/>
+    </rect>
+    <rect x="166" width="24" height="20" fill="#75CFBE">
+      <animate attributeName="height" values="20;72;20" begin="0.5s" dur="1s" fill="freeze"/>
+    </rect>
+    <rect x="208" width="24" height="20" fill="#F29754">
+      <animate attributeName="height" values="20;112;20" begin="0.25s" dur="1s" fill="freeze"/>
+    </rect>
+    <rect x="250" width="24" height="20" fill="#75CFBE">
+      <animate attributeName="height" values="20;72;20" begin="0s" dur="1s" fill="freeze"/>
+    </rect>
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+nsl 0.1
+scene 320 180 duration 3 fps 20 bg #172A38
+rect baseline w=268 h=4 x=26 y=145 fill=#598099
+rect bar0 w=24 x=40 fill=#F29754
+rect bar1 w=24 x=82 fill=#75CFBE
+rect bar2 w=24 x=124 fill=#F29754
+rect bar3 w=24 x=166 fill=#75CFBE
+rect bar4 w=24 x=208 fill=#F29754
+rect bar5 w=24 x=250 fill=#75CFBE
+track bar0.h = 0:20 -> 0.5:92 -> 1:20
+track bar1.h = 0.25:20 -> 0.75:92 -> 1.25:20
+track bar2.h = 0.5:20 -> 1:92 -> 1.5:20
+track bar3.h = 0.75:20 -> 1.25:92 -> 1.75:20
+track bar4.h = 1:20 -> 1.5:92 -> 2:20
+track bar5.h = 1.25:20 -> 1.75:92 -> 2.25:20
+place bar0 on baseline
+place bar1 on baseline
+place bar2 on baseline
+place bar3 on baseline
+place bar4 on baseline
+place bar5 on baseline

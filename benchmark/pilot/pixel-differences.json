@@ -1,0 +1,178 @@
+{
+  "reference": "nsl",
+  "pixelFormat": "rgb24",
+  "width": 320,
+  "height": 180,
+  "frames": 60,
+  "pixelFrames": 3456000,
+  "comparisons": [
+    {
+      "case": "lift",
+      "stage": "base",
+      "method": "svg",
+      "differentPixelFrames": 0,
+      "maxChannelDelta": 0
+    },
+    {
+      "case": "lift",
+      "stage": "base",
+      "method": "gsap",
+      "differentPixelFrames": 0,
+      "maxChannelDelta": 0
+    },
+    {
+      "case": "lift",
+      "stage": "base",
+      "method": "canvas",
+      "differentPixelFrames": 0,
+      "maxChannelDelta": 0
+    },
+    {
+      "case": "lift",
+      "stage": "base",
+      "method": "d3",
+      "differentPixelFrames": 0,
+      "maxChannelDelta": 0
+    },
+    {
+      "case": "lift",
+      "stage": "edited",
+      "method": "svg",
+      "differentPixelFrames": 0,
+      "maxChannelDelta": 0
+    },
+    {
+      "case": "lift",
+      "stage": "edited",
+      "method": "gsap",
+      "differentPixelFrames": 0,
+      "maxChannelDelta": 0
+    },
+    {
+      "case": "lift",
+      "stage": "edited",
+      "method": "canvas",
+      "differentPixelFrames": 0,
+      "maxChannelDelta": 0
+    },
+    {
+      "case": "lift",
+      "stage": "edited",
+      "method": "d3",
+      "differentPixelFrames": 0,
+      "maxChannelDelta": 0
+    },
+    {
+      "case": "wave",
+      "stage": "base",
+      "method": "svg",
+      "differentPixelFrames": 0,
+      "maxChannelDelta": 0
+    },
+    {
+      "case": "wave",
+      "stage": "base",
+      "method": "gsap",
+      "differentPixelFrames": 0,
+      "maxChannelDelta": 0
+    },
+    {
+      "case": "wave",
+      "stage": "base",
+      "method": "canvas",
+      "differentPixelFrames": 0,
+      "maxChannelDelta": 0
+    },
+    {
+      "case": "wave",
+      "stage": "base",
+      "method": "d3",
+      "differentPixelFrames": 0,
+      "maxChannelDelta": 0
+    },
+    {
+      "case": "wave",
+      "stage": "edited",
+      "method": "svg",
+      "differentPixelFrames": 0,
+      "maxChannelDelta": 0
+    },
+    {
+      "case": "wave",
+      "stage": "edited",
+      "method": "gsap",
+      "differentPixelFrames": 0,
+      "maxChannelDelta": 0
+    },
+    {
+      "case": "wave",
+      "stage": "edited",
+      "method": "canvas",
+      "differentPixelFrames": 0,
+      "maxChannelDelta": 0
+    },
+    {
+      "case": "wave",
+      "stage": "edited",
+      "method": "d3",
+      "differentPixelFrames": 0,
+      "maxChannelDelta": 0
+    },
+    {
+      "case": "plane",
+      "stage": "base",
+      "method": "svg",
+      "differentPixelFrames": 0,
+      "maxChannelDelta": 0
+    },
+    {
+      "case": "plane",
+      "stage": "base",
+      "method": "gsap",
+      "differentPixelFrames": 0,
+      "maxChannelDelta": 0
+    },
+    {
+      "case": "plane",
+      "stage": "base",
+      "method": "canvas",
+      "differentPixelFrames": 8100,
+      "maxChannelDelta": 19
+    },
+    {
+      "case": "plane",
+      "stage": "base",
+      "method": "d3",
+      "differentPixelFrames": 0,
+      "maxChannelDelta": 0
+    },
+    {
+      "case": "plane",
+      "stage": "edited",
+      "method": "svg",
+      "differentPixelFrames": 0,
+      "maxChannelDelta": 0
+    },
+    {
+      "case": "plane",
+      "stage": "edited",
+      "method": "gsap",
+      "differentPixelFrames": 0,
+      "maxChannelDelta": 0
+    },
+    {
+      "case": "plane",
+      "stage": "edited",
+      "method": "canvas",
+      "differentPixelFrames": 8100,
+      "maxChannelDelta": 19
+    },
+    {
+      "case": "plane",
+      "stage": "edited",
+      "method": "d3",
+      "differentPixelFrames": 0,
+      "maxChannelDelta": 0
+    }
+  ]
+}

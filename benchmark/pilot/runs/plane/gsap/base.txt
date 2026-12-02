@@ -1,0 +1,25 @@
+function build(svg, gsap) {
+  function shape(tag, attrs, parent = svg) {
+    const node = svg.ownerDocument.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    parent.appendChild(node);
+    return node;
+  }
+
+  svg.setAttribute("viewBox", "0 0 320 180");
+  svg.setAttribute("stroke", "none");
+  shape("rect", { width: 320, height: 180, fill: "#C8E6EA" });
+
+  const plane = shape("g", { transform: "translate(44 124)" });
+  shape("polygon", { points: "-18,-8 20,0 -18,10 -9,0", fill: "#BA4B32" }, plane);
+  shape("polygon", { points: "-9,0 20,0 -18,10", fill: "#EB9250" }, plane);
+
+  const cloud = shape("g", { fill: "#FFFAE9" });
+  shape("rect", { x: 120, y: 56, width: 80, height: 24 }, cloud);
+  shape("circle", { cx: 144, cy: 55, r: 18 }, cloud);
+  shape("circle", { cx: 169, cy: 50, r: 23 }, cloud);
+
+  return gsap.timeline({ paused: true, defaults: { duration: 1.5, ease: "none" } })
+    .to(plane, { attr: { transform: "translate(160 64)" } })
+    .to(plane, { attr: { transform: "translate(276 104)" } });
+}

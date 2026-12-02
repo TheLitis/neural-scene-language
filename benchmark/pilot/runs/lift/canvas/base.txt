@@ -1,0 +1,21 @@
+function draw(ctx, t) {
+  const y = 32 + 56 * Math.abs(t - 1.5);
+
+  ctx.fillStyle = "#F3EEE3";
+  ctx.fillRect(0, 0, 320, 180);
+
+  ctx.fillStyle = "#435569";
+  ctx.fillRect(94, 16, 8, 148);
+  ctx.fillRect(218, 16, 8, 148);
+
+  ctx.fillStyle = "#CD532F";
+  ctx.fillRect(113, y, 94, 40);
+
+  ctx.fillStyle = "#A3DADA";
+  ctx.fillRect(123, y + 8, 46, 16);
+
+  ctx.fillStyle = "#F3C54C";
+  ctx.beginPath();
+  ctx.arc(191, y + 16, 5, 0, 2 * Math.PI);
+  ctx.fill();
+}

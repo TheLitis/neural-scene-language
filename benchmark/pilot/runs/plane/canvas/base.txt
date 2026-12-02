@@ -1,0 +1,37 @@
+function draw(ctx, t) {
+  ctx.fillStyle = "#C8E6EA";
+  ctx.fillRect(0, 0, 320, 180);
+
+  const x = 44 + 232 * t / 3;
+  const y = t <= 1.5 ? 124 - 40 * t : 64 + 40 * (t - 1.5) / 1.5;
+
+  ctx.save();
+  ctx.translate(x, y);
+
+  ctx.fillStyle = "#BA4B32";
+  ctx.beginPath();
+  ctx.moveTo(-18, -8);
+  ctx.lineTo(20, 0);
+  ctx.lineTo(-18, 10);
+  ctx.lineTo(-9, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "#EB9250";
+  ctx.beginPath();
+  ctx.moveTo(-9, 0);
+  ctx.lineTo(20, 0);
+  ctx.lineTo(-18, 10);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle = "#FFFAE9";
+  ctx.beginPath();
+  ctx.rect(120, 56, 80, 24);
+  ctx.moveTo(162, 55);
+  ctx.arc(144, 55, 18, 0, 2 * Math.PI);
+  ctx.moveTo(192, 50);
+  ctx.arc(169, 50, 23, 0, 2 * Math.PI);
+  ctx.fill();
+}

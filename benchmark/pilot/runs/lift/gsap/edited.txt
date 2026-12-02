@@ -1,0 +1,27 @@
+function build(svg, gsap) {
+  function add(tag, attrs, parent = svg) {
+    const el = svg.ownerDocument.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+    parent.appendChild(el);
+    return el;
+  }
+
+  function rect(x, y, width, height, fill, parent) {
+    return add("rect", { x, y, width, height, fill }, parent);
+  }
+
+  svg.setAttribute("viewBox", "0 0 320 180");
+  rect(0, 0, 320, 180, "#F3EEE3");
+  rect(94, 16, 8, 148, "#435569");
+  rect(218, 16, 8, 148, "#435569");
+
+  const cabin = add("g", { transform: "translate(113 104)" });
+  rect(0, 0, 94, 52, "#CD532F", cabin);
+  rect(10, 8, 46, 16, "#A3DADA", cabin);
+  add("circle", { cx: 78, cy: 16, r: 5, fill: "#F3C54C" }, cabin);
+
+  const timeline = gsap.timeline({ paused: true, defaults: { duration: 1, ease: "none" } });
+  timeline.to(cabin, { attr: { transform: "translate(113 20)" } });
+  timeline.to(cabin, { attr: { transform: "translate(113 104)" } }, 2);
+  return timeline;
+}

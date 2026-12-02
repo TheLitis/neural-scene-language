@@ -1,0 +1,12 @@
+nsl 0.1
+scene 320 180 duration 3 fps 20 bg #F3EEE3
+rect leftRail w=8 h=148 x=94 y=16 fill=#435569
+rect rightRail w=8 h=148 x=218 y=16 fill=#435569
+rect cabin w=94 h=52 x=113 fill=#CD532F
+rect window w=46 h=16 fill=#A3DADA
+circle signal r=5 fill=#F3C54C
+track cabin.y = 0:104 -> 1:20 -> 2:20 -> 3:104
+bind window.x = cabin.x + 10
+bind window.y = cabin.y + 8
+bind signal.x = cabin.x + 78
+bind signal.y = cabin.y + 16

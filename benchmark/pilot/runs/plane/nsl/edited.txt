@@ -1,0 +1,11 @@
+nsl 0.1
+scene 320 180 duration 3 fps 20 bg #C8E6EA
+path body d="M -18 -8 L 20 0 L -18 10 L -9 0 Z" fill=#BA4B32
+track body.x = 0:44 -> 1:124 -> 2:196 -> 3:276
+track body.y = 0:124 -> 1:112 -> 2:112 -> 3:104
+path wing d="M -9 0 L 20 0 L -18 10 Z" fill=#EB9250
+bind wing.x = body.x
+bind wing.y = body.y
+rect cloudBase w=80 h=24 x=120 y=56 fill=#FFFAE9
+circle cloudLeft r=18 x=144 y=55 fill=#FFFAE9
+circle cloudRight r=23 x=169 y=50 fill=#FFFAE9

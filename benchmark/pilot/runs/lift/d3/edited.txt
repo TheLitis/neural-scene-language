@@ -1,0 +1,21 @@
+function draw(svg, d3, t) {
+  const root = d3.select(svg);
+  function rect(parent, x, y, width, height, fill) {
+    return parent.append("rect")
+      .attr("x", x).attr("y", y)
+      .attr("width", width).attr("height", height)
+      .attr("fill", fill);
+  }
+
+  rect(root, 0, 0, 320, 180, "#F3EEE3");
+  rect(root, 94, 16, 8, 148, "#435569");
+  rect(root, 218, 16, 8, 148, "#435569");
+
+  const y = 20 + 84 * Math.max(1 - t, 0, t - 2);
+  const cabin = root.append("g").attr("transform", `translate(113,${y})`);
+  rect(cabin, 0, 0, 94, 52, "#CD532F");
+  rect(cabin, 10, 8, 46, 16, "#A3DADA");
+  cabin.append("circle")
+    .attr("cx", 78).attr("cy", 16).attr("r", 5)
+    .attr("fill", "#F3C54C");
+}

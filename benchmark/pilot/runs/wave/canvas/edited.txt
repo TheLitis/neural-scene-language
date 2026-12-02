@@ -1,0 +1,16 @@
+function draw(ctx, t) {
+  ctx.fillStyle = "#172A38";
+  ctx.fillRect(0, 0, 320, 180);
+
+  ctx.fillStyle = "#598099";
+  ctx.fillRect(26, 145, 268, 4);
+
+  for (let i = 0; i < 6; i++) {
+    const elapsed = t - (5 - i) * 0.25;
+    const pulse = Math.max(0, 1 - Math.abs(2 * elapsed - 1));
+    const peak = i % 2 === 0 ? 112 : 72;
+    const height = 20 + (peak - 20) * pulse;
+    ctx.fillStyle = i % 2 === 0 ? "#F29754" : "#75CFBE";
+    ctx.fillRect(40 + 42 * i, 145 - height, 24, height);
+  }
+}
