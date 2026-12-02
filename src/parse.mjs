@@ -44,13 +44,13 @@ function sourceLines(text) {
   })).filter(row => row.text.length > 0);
 }
 
-function objectName(raw, line) {
-  if (!identifier.test(raw) || reserved.has(raw)) fail(line, 'Invalid name: ' + raw);
+export function objectName(raw, line) {
+  if (typeof raw !== 'string' || !identifier.test(raw) || reserved.has(raw)) fail(line, 'Invalid name: ' + raw);
   return raw;
 }
 
-function targetName(raw, line) {
-  if (!targetPattern.test(raw)) fail(line, 'Expected object.property, got ' + raw);
+export function targetName(raw, line) {
+  if (typeof raw !== 'string' || !targetPattern.test(raw)) fail(line, 'Expected object.property, got ' + raw);
   objectName(raw.split('.')[0], line);
   return raw;
 }
@@ -113,7 +113,7 @@ export function validateLiteral(prop, raw, line) {
 
 // Each precedence level consumes only its own operators. All input must be
 // consumed, including text after a well-formed prefix such as "1 junk".
-function expression(source, line) {
+export function expression(source, line) {
   const scanner = new RegExp(numberPattern + '|' + namePattern + '|[()+*/.\\-]|\\S', 'g');
   const tokens = source.match(scanner) ?? [];
   let cursor = 0;

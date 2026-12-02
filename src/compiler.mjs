@@ -198,7 +198,7 @@ function build(model) {
       case 'require': {
         const a = getShape(stmt.a, line), b = getShape(stmt.b, line);
         if (a.type === 'path' || b.type !== 'rect') fail('E_TYPE', `Unsupported covered(${a.id},${b.id})`, line);
-        const when = `@require-line-${line}`;
+        const when = `@require-${requirements.length}`;
         addExpr(when, stmt.time, line, 'require-time');
         requirements.push({ ...stmt, when });
         break;
@@ -273,7 +273,13 @@ function build(model) {
 }
 
 export function compile(text) {
-  let model = parseScene(text);
+  return compileModel(parseScene(text));
+}
+
+// Both source formats lower to this scene representation before resolving
+// dependencies or checking requirements. The caller owns input validation.
+export function compileModel(input) {
+  let model = structuredClone(input);
   let current = build(model);
   let revision = 0;
   const { width, height, duration, fps, bg } = model;
