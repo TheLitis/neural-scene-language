@@ -1,0 +1,38 @@
+# Neural Scene Language
+
+Локальный прототип [NSL 0.1](NSL-0.1-draft.md) компилирует текстовую 2D-сцену, вычисляет её состояние в заданный момент и рисует фигуры в порядке объявления. Исходная геометрия сохраняет дробные координаты. SVG используется как векторный формат вывода, resvg выполняет растеризацию, FFmpeg кодирует анимацию.
+
+![Слева колесо радиусом 20, справа — та же сцена после правки радиуса до 40](examples/wheel-comparison.gif)
+
+[Исходная анимация (MP4)](examples/wheel-before.mp4) · [После правки (MP4)](examples/wheel-after.mp4)
+
+## Запуск
+
+Требуется Node.js 20 или новее. Для GIF и MP4 установите FFmpeg с поддержкой PNG, GIF и libx264 и добавьте его в PATH. После установки npm-зависимостей компиляция и рендеринг работают офлайн.
+
+```sh
+npm ci
+npm test
+node src/cli.mjs check examples/wheel.nsl
+node src/cli.mjs render examples/wheel.nsl wheel.svg --time 2
+node src/cli.mjs render examples/wheel.nsl wheel.png --time 4 --scale 2
+node src/cli.mjs render examples/wheel.nsl wheel.mp4
+node src/cli.mjs compare examples/wheel.nsl comparison.gif --edit "set wheel.r = 40"
+```
+
+Для [сцены с колесом](examples/wheel.nsl) команда сравнения выводит исходную и изменённую сцены на общей шкале времени. Индивидуальный экспорт изменённой сцены поддерживает тот же параметр `--edit`. Несколько таких параметров объединяются в один пакет. Неверный пакет завершает команду с ошибкой. При GIF-экспорте интервалы кадров округляются кодеком до сотых секунды. MP4 поддерживает исходную частоту 30 кадров/с.
+
+## Вызов из JavaScript
+
+```js
+import { readFileSync } from 'node:fs';
+import { compile } from './src/compiler.mjs';
+import { renderSvg } from './src/render.mjs';
+
+const scene = compile(readFileSync('examples/wheel.nsl', 'utf8'));
+const before = renderSvg(scene.frame(2));
+scene.applyPatch('set wheel.r = 40', scene.revision);
+const after = renderSvg(scene.frame(2));
+```
+
+`frame(t)` возвращает фон, размеры и фигуры с вычисленными свойствами в порядке отрисовки. Можно запросить конечную позу при `t = duration`. В анимацию входят моменты от нуля строго до конца сцены. Пакет правок проверяется до смены ревизии. Ошибки компилятора содержат код и сведения о месте нарушения.

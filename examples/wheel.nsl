@@ -1,0 +1,15 @@
+nsl 0.1
+scene 600 260 duration 4 fps 30 bg #F5F1E8
+rect table x=40 y=200 w=520 h=12 fill=#745642
+circle wheel r=20 fill=#CA482D
+circle mark r=2 fill=#FFFFFF
+rect post x=255 y=70 w=90 h=130 fill=#33495C
+
+event middle = 2
+event finish = 4
+track wheel.x = 0:table.left+wheel.r -> finish:table.right-wheel.r
+place wheel on table
+let angle = (wheel.x-table.left-wheel.r)/wheel.r
+bind mark.x = wheel.x+0.75*wheel.r*sin(angle)
+bind mark.y = wheel.y-0.75*wheel.r*cos(angle)
+require covered(wheel,post) at middle
