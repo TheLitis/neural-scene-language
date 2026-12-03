@@ -1,0 +1,303 @@
+nsl 0.1
+scene 896 504 duration 12 fps 24 bg #080F20
+
+// Patch the hangar, the surveyed release line and the lead hull as a batch.
+// The service skiff, both release channels and the instrument panel use the
+// actual movement events. The frame rate is only the presentation rate.
+
+component star(x, y, radius, coreColor)
+  circle halo x=@x y=@y fill=#243855
+  circle core x=@x y=@y r=@radius fill=@coreColor
+  bind halo.r = core.r + 1.2
+end
+
+component solar(x, y, glass)
+  rect tray x=@x y=@y w=110 h=35 fill=#0C192C
+  rect rim w=110 h=2 fill=#60859C
+  rect inset w=104 h=26 fill=@glass
+  rect dividerA w=1.5 h=26 fill=#0F2338
+  rect dividerB w=1.5 h=26 fill=#0F2338
+  rect dividerC w=1.5 h=26 fill=#0F2338
+  rect crossbar w=104 h=1 fill=#79AFC0
+  rect beam w=2 h=6 fill=#66899E
+  bind rim.x = tray.x
+  bind rim.y = tray.y
+  bind inset.x = tray.x + 3
+  bind inset.y = tray.y + 5
+  bind dividerA.x = inset.x + 25
+  bind dividerB.x = inset.x + 51
+  bind dividerC.x = inset.x + 77
+  bind dividerA.y = inset.y
+  bind dividerB.y = inset.y
+  bind dividerC.y = inset.y
+  bind crossbar.x = inset.x
+  bind crossbar.y = inset.y + 12
+  bind beam.x = tray.x + 54
+  bind beam.y = tray.bottom
+end
+
+component truss(x, y)
+  rect base x=@x y=@y w=128 h=18 fill=#16273A
+  rect upper w=128 h=2 fill=#637D90
+  rect lower w=128 h=1.5 fill=#2D495E
+  path diagonalA d="M 0 0 L 4 0 L 58 13 L 54 13 Z" fill=#486379
+  path diagonalB d="M 0 13 L 6 13 L 60 0 L 54 0 Z" fill=#486379
+  rect rib w=4 h=16 fill=#203D51
+  bind upper.x = base.x
+  bind upper.y = base.y
+  bind lower.x = base.x
+  bind lower.y = base.bottom - 1.5
+  bind diagonalA.x = base.x + 5
+  bind diagonalA.y = base.y + 2.5
+  bind diagonalB.x = base.x + 61
+  bind diagonalB.y = base.y + 2.5
+  bind rib.x = base.x + 125
+  bind rib.y = base.y + 1
+end
+
+component carriage(origin, laneY, width, body, light)
+  let startX = @origin
+  rect hull y=@laneY w=@width h=26 fill=@body
+  rect sill h=4 fill=#0D1D30
+  rect plating h=2 fill=#F1E3C9
+  rect glass w=12 h=7 fill=#213F5A
+  rect glassGlint w=7 h=1 fill=#F2F4DB
+  rect cargo h=8 fill=#385A6E
+  rect cargoInset h=3 fill=@light
+  circle boltA r=2 fill=#0D2433
+  circle boltB r=2 fill=#0D2433
+  circle pilot r=2.3 fill=@light
+  path fin d="M 0 0 L 8 0 L 12 4 L 0 4 Z" fill=#D5DEE0
+  bind sill.x = hull.x
+  bind sill.y = hull.bottom - 4
+  bind sill.w = hull.w
+  bind plating.x = hull.x + 2
+  bind plating.y = hull.y + 1
+  bind plating.w = hull.w - 4
+  bind glass.x = hull.right - 15
+  bind glass.y = hull.y + 5
+  bind glassGlint.x = glass.x + 2
+  bind glassGlint.y = glass.y + 1
+  bind cargo.x = hull.x + 5
+  bind cargo.y = hull.y + 5
+  bind cargo.w = hull.w - 24
+  bind cargoInset.x = cargo.x + 1
+  bind cargoInset.y = cargo.y + 2
+  bind cargoInset.w = cargo.w - 2
+  bind boltA.x = hull.x + 5
+  bind boltA.y = hull.bottom - 5
+  bind boltB.x = hull.right - 6
+  bind boltB.y = hull.bottom - 5
+  bind pilot.x = hull.right - 3.2
+  bind pilot.y = hull.y + 17
+  bind fin.x = hull.x + 5
+  bind fin.y = hull.y + 13
+end
+
+component rack(x, y)
+  rect casework x=@x y=@y w=104 h=41 fill=#182C3F
+  rect rim w=104 h=2 fill=#658497
+  rect foot w=98 h=2 fill=#0D1C2C
+  rect ventA w=14 h=3 fill=#365367
+  rect ventB w=14 h=3 fill=#365367
+  rect ventC w=14 h=3 fill=#365367
+  bind rim.x = casework.x
+  bind rim.y = casework.y
+  bind foot.x = casework.x + 3
+  bind foot.y = casework.bottom - 4
+  bind ventA.x = casework.x + 9
+  bind ventB.x = casework.x + 29
+  bind ventC.x = casework.x + 49
+  bind ventA.y = casework.y + 16
+  bind ventB.y = casework.y + 16
+  bind ventC.y = casework.y + 16
+end
+
+// Sky, planet and distant markers.
+path upperNebula d="M 0 0 L 896 0 L 896 67 C 640 133 268 59 0 111 Z" fill=#101B33
+path lowerNebula d="M 0 163 C 202 103 605 176 896 89 L 896 147 C 651 225 343 153 0 193 Z" fill=#111F35
+circle planetRadiance x=745 y=12 r=217 fill=#152C49
+circle planetAtmosphere x=752 y=7 r=208 fill=#254867
+circle planetCloud x=755 y=4 r=198 fill=#3A6279
+circle planetBody x=760 y=0 r=193 fill=#30546D
+path planetBands d="M 568 32 C 642 57 760 52 896 26 L 896 51 C 768 76 648 79 581 57 Z" fill=#3B647C
+path planetHaze d="M 580 72 C 678 110 806 86 896 65 L 896 77 C 777 122 686 121 593 93 Z" fill=#426B81
+path planetNight d="M 582 110 C 691 141 825 128 896 103 L 896 137 C 805 187 675 193 602 148 Z" fill=#284962
+path planetShade d="M 624 143 C 735 179 799 163 896 137 L 896 171 C 820 228 682 211 633 175 Z" fill=#26435D
+path lowHaze d="M 0 395 C 273 362 669 424 896 368 L 896 504 L 0 504 Z" fill=#111D33
+use star as star01 (41, 28, 1.2, #AAC8D8)
+use star as star02 (76, 82, 0.7, #9CB3CA)
+use star as star03 (111, 21, 0.9, #D3DCD6)
+use star as star04 (164, 52, 1.6, #C6E4E5)
+use star as star05 (198, 104, 0.8, #9DBAD6)
+use star as star06 (247, 25, 0.8, #A8CBDB)
+use star as star07 (279, 87, 1.2, #EFE2C8)
+use star as star08 (312, 44, 0.7, #A1B5CA)
+use star as star09 (352, 19, 0.8, #A1B5CA)
+use star as star10 (385, 104, 1.1, #C4DCCB)
+use star as star11 (401, 57, 0.7, #B5C9DB)
+use star as star12 (448, 79, 1.5, #D4DBDE)
+use star as star13 (498, 29, 0.7, #AEC5CE)
+use star as star14 (523, 96, 1.0, #9BC0D1)
+use star as star15 (21, 179, 1.2, #9FBAD0)
+use star as star16 (868, 214, 1.5, #D4E1E4)
+use star as star17 (51, 384, 0.8, #ADC4D9)
+use star as star18 (845, 377, 1.0, #ADC4D9)
+
+// Station spars and idle equipment.
+path stabilizerA d="M 59 211 L 247 160 L 257 160 L 102 215 Z" fill=#233E54
+path stabilizerB d="M 651 218 L 792 158 L 806 158 L 697 217 Z" fill=#2C4A5E
+rect solarMast x=180 y=101 w=9 h=115 fill=#203449
+rect solarMastLight x=182 y=104 w=3 h=84 fill=#637D90
+rect topDeck x=80 y=143 w=258 h=5 fill=#59778B
+use solar as wing0 (66, 104, #246078)
+use solar as wing1 (195, 104, #286E7F)
+use solar as wing2 (327, 114, #30556E)
+use solar as wing3 (730, 127, #2F6074)
+rect uplinkTower x=717 y=116 w=8 h=103 fill=#233F56
+circle uplinkBeacon x=721 y=115 r=4 fill=#F9C98A
+path uplinkDish d="M 0 8 C 10 20 24 20 35 6 L 32 19 C 22 26 9 23 0 15 Z" x=687 y=91 fill=#688E9F
+path uplinkDishLight d="M 0 7 C 10 19 24 19 35 5 L 35 8 C 26 21 9 24 0 11 Z" x=687 y=91 fill=#A5C3C9
+rect commandBlock x=544 y=161 w=145 h=65 fill=#243B53
+path commandRoof d="M 0 6 L 19 0 L 126 0 L 145 6 Z" x=544 y=155 fill=#628094
+rect commandWindows x=555 y=171 w=123 h=11 fill=#11253A
+rect windowLane x=558 y=175 w=117 h=2 fill=#83B6A8
+rect commandBelt x=544 y=194 w=145 h=3 fill=#39596E
+use rack as rackA (208, 187)
+use rack as rackB (324, 187)
+use rack as rackC (439, 187)
+use rack as rackD (731, 204)
+
+rect upperDeckShadow x=32 y=223 w=832 h=89 fill=#112035
+path upperDeckPlane d="M 0 6 L 34 0 L 797 0 L 829 8 L 829 19 L 1 19 Z" x=33 y=216 fill=#2F4B61
+rect upperDeckEdge x=35 y=234 w=827 h=3 fill=#78A0AE
+rect transferWall x=36 y=239 w=826 h=65 fill=#14263A
+rect transferHorizon x=36 y=260 w=826 h=1.2 fill=#32516A
+rect mainGuide x=23 y=299 w=849 h=7 fill=#6E8D97
+rect mainGuideInset x=24 y=300.5 w=845 h=1.5 fill=#A0BEBC
+use truss as spanA (37, 306)
+use truss as spanB (165, 306)
+use truss as spanC (293, 306)
+use truss as spanD (421, 306)
+use truss as spanE (549, 306)
+use truss as spanF (677, 306)
+rect endCap x=805 y=306 w=57 h=18 fill=#263F54
+rect endCapInset x=810 y=309 w=42 h=3 fill=#516F80
+rect serviceRail x=103 y=373 w=692 h=6 fill=#4F7285
+rect serviceRailGlint x=103 y=373 w=692 h=1.2 fill=#83A4AB
+rect serviceRailShadow x=103 y=379 w=692 h=3 fill=#0A182A
+use truss as lowSpanA (105, 382)
+use truss as lowSpanB (233, 382)
+use truss as lowSpanC (361, 382)
+use truss as lowSpanD (489, 382)
+use truss as lowSpanE (617, 382)
+
+// The three edited literal fields are on lead_hull, hangar and releaseGate.
+use carriage as lead (80, 274, 57, #D98652, #F3D0A0)
+use carriage as relief (12, 274, 46, #4DABB1, #B6F1DF)
+use carriage as service (175, 347, 39, #9D7BB0, #EDCFE4)
+rect hangar x=451 y=246 w=100 h=78 fill=#2A4B61
+rect hangarShadow y=255 w=94 h=66 fill=#153146
+rect hangarInset y=264 w=84 h=51 fill=#264A5F
+rect hangarRoof y=242 w=106 h=9 fill=#7393A4
+rect hangarRoofGlint y=241 w=106 h=2 fill=#DBD6B2
+rect hangarLeftJamb y=250 w=5 h=73 fill=#60889A
+rect hangarRightJamb y=250 w=5 h=73 fill=#60889A
+rect hangarSill y=319 w=100 h=4 fill=#446C7E
+rect hangarInsetA y=270 w=1.5 h=40 fill=#3D6072
+rect hangarInsetB y=270 w=1.5 h=40 fill=#3D6072
+rect hangarInsetC y=270 w=1.5 h=40 fill=#3D6072
+rect hangarStripe y=258 w=82 h=2 fill=#A59168
+path cautionA d="M 0 5 L 4 0 L 8 0 L 4 5 Z" y=258 fill=#F3C87A
+path cautionB d="M 0 5 L 4 0 L 8 0 L 4 5 Z" y=258 fill=#F3C87A
+path cautionC d="M 0 5 L 4 0 L 8 0 L 4 5 Z" y=258 fill=#F3C87A
+circle hatchStatusA y=272 r=3 fill=#77B7AA
+circle hatchStatusB y=272 r=3 fill=#E5B471
+rect releaseGate x=540 y=306 w=2 h=20 fill=#F1BD7C
+path releaseHead d="M 0 0 L 11 0 L 5.5 6 Z" y=306 fill=#F4D6A1
+
+bind hangarShadow.x = hangar.x + 3
+bind hangarInset.x = hangar.x + 8
+bind hangarRoof.x = hangar.x - 3
+bind hangarRoofGlint.x = hangarRoof.x
+bind hangarLeftJamb.x = hangar.x
+bind hangarRightJamb.x = hangar.right - 5
+bind hangarSill.x = hangar.x
+bind hangarInsetA.x = hangar.x + 23
+bind hangarInsetB.x = hangar.x + 49
+bind hangarInsetC.x = hangar.x + 75
+bind hangarStripe.x = hangar.x + 9
+bind cautionA.x = hangar.x + 14
+bind cautionB.x = hangar.x + 24
+bind cautionC.x = hangar.x + 34
+bind hatchStatusA.x = hangar.right - 20
+bind hatchStatusB.x = hangar.right - 12
+bind releaseHead.x = releaseGate.x - 4.5
+
+// Foreground telemetry. Each dot shares the motion of the mapped vehicle.
+path telemetryShadow d="M 0 6 L 35 0 L 838 0 L 865 7 L 865 60 L 0 60 Z" x=16 y=422 fill=#081321
+rect telemetryGlass x=25 y=428 w=846 h=47 fill=#182D42
+rect telemetryTop x=25 y=428 w=846 h=2 fill=#688C9D
+rect telemetryRule x=37 y=450 w=821 h=1 fill=#2A455B
+path telemetryMark d="M 0 6 L 9 0 L 19 0 L 10 6 L 19 12 L 9 12 Z" x=44 y=438 fill=#8FC7C6
+path telemetryMarkInner d="M 0 6 L 9 0 L 13 0 L 5 6 L 13 12 L 9 12 Z" x=58 y=438 fill=#E5B980
+rect readoutA x=93 y=440 w=211 h=3 fill=#385771
+rect readoutB x=362 y=440 w=211 h=3 fill=#385771
+rect readoutC x=628 y=440 w=211 h=3 fill=#385771
+rect readoutEdgeA x=93 y=438 w=1 h=7 fill=#8297A0
+rect readoutEdgeB x=362 y=438 w=1 h=7 fill=#8297A0
+rect readoutEdgeC x=628 y=438 w=1 h=7 fill=#8297A0
+rect leadTravel x=93 y=440 h=3 fill=#E59A6D
+rect reliefTravel x=362 y=440 h=3 fill=#65D1C8
+rect serviceTravel x=628 y=440 h=3 fill=#D0A6D7
+circle leadDial y=441.5 r=4 fill=#F9D7A7
+circle reliefDial y=441.5 r=4 fill=#B7EADF
+circle serviceDial y=441.5 r=4 fill=#E5C5EE
+rect signalRailA x=92 y=459 w=211 h=1.5 fill=#3B5A70
+rect signalRailB x=362 y=459 w=211 h=1.5 fill=#3B5A70
+rect signalRailC x=628 y=459 w=211 h=1.5 fill=#3B5A70
+path signalA d="M 0 3 L 4 0 L 8 3 L 4 6 Z" y=456.5 fill=#F2BD7E
+path signalB d="M 0 3 L 4 0 L 8 3 L 4 6 Z" y=456.5 fill=#93D7CB
+path signalC d="M 0 3 L 4 0 L 8 3 L 4 6 Z" y=456.5 fill=#D4A8E3
+
+let leadSpeed = 108
+let reliefSpeed = 155
+let serviceSpeed = 245
+let leadFinish = 776
+let reliefFinish = 680
+let serviceFinish = 422
+let leadDock = hangar.x + (hangar.w - lead_hull.w) / 2
+event leadDepart = 0.5
+event leadDockIn = leadDepart + (leadDock - lead_startX) / leadSpeed
+event leadDockOut = leadDockIn + 1.1
+event leadPark = leadDockOut + (leadFinish - leadDock) / leadSpeed
+track lead_hull.x = leadDepart:lead_startX -> leadDockIn:leadDock -> leadDockOut:leadDock -> leadPark:leadFinish
+
+event leadRelease = crossing(lead_hull.x, releaseGate.x)
+event reliefDepart = leadRelease + 0.34
+event reliefPark = reliefDepart + (reliefFinish - relief_startX) / reliefSpeed
+track relief_hull.x = reliefDepart:relief_startX -> reliefPark:reliefFinish
+
+event reliefClear = crossing(relief_hull.x, hangar.right)
+event serviceDepart = reliefClear + 0.11
+event servicePark = serviceDepart + (serviceFinish - service_startX) / serviceSpeed
+track service_hull.x = serviceDepart:service_startX -> servicePark:serviceFinish
+
+event signalAStart = leadDockOut + 0.12
+event signalAEnd = signalAStart + 0.62
+event signalBStart = leadRelease + 0.14
+event signalBEnd = signalBStart + 0.75
+event signalCStart = serviceDepart + 0.08
+event signalCEnd = signalCStart + 0.62
+track signalA.x = signalAStart:92 -> signalAEnd:293
+track signalB.x = signalBStart:362 -> signalBEnd:563
+track signalC.x = signalCStart:628 -> signalCEnd:829
+bind leadTravel.w = 1 + 209 * (lead_hull.x - lead_startX) / (leadFinish - lead_startX)
+bind reliefTravel.w = 1 + 209 * (relief_hull.x - relief_startX) / (reliefFinish - relief_startX)
+bind serviceTravel.w = 1 + 209 * (service_hull.x - service_startX) / (serviceFinish - service_startX)
+bind leadDial.x = leadTravel.right
+bind reliefDial.x = reliefTravel.right
+bind serviceDial.x = serviceTravel.right
+
+require covered(lead_hull,hangar) from leadDockIn to leadDockOut
+require gap(relief_hull,lead_hull) >= 16 from 0 to 12

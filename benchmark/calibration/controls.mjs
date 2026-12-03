@@ -4,7 +4,7 @@ import { compile, compileModel } from '../../src/compiler.mjs';
 import { eventExpression, expression, NSLError, objectName, targetName, validateLiteral } from '../../src/parse.mjs';
 
 export const jsInstructions = `Return a complete plain JavaScript function with this signature:
-function build({scene, rect, circle, path, value, event, bind, track, place, covered}) { /* declare scene */ }
+function build({scene, rect, circle, path, value, event, bind, track, place, covered, coveredDuring, gap}) { /* declare scene */ }
 
 Call scene({width,height,duration,fps,bg}) once, before the other calls.
 Draw shapes back to front using rect(id,{x,y,w,h,fill}), circle(id,{x,y,r,fill}),
@@ -25,6 +25,9 @@ The bounds left/right/top/bottom are computed for circles and rectangles. Track 
 event times are constant. place("object","surface") puts a circle or rectangle on a
 rectangular surface by binding its y. covered("object","screen",time) requires the
 object to be fully covered by a later rectangle at that time.
+coveredDuring("object","screen",start,end) requires coverage throughout an inclusive interval.
+gap("a","b",minimum,start,end) requires b.left - a.right >= minimum throughout it.
+Interval bounds use affine combinations of tracks and constants. Times and the minimum are constant.
 
 Use ordinary JavaScript constants, arrays, functions, and loops as useful when
 declaring the scene. The function runs synchronously. Return no value from build.
@@ -97,7 +100,7 @@ function shape(type, rawId, rawFields, line) {
 
 const arity = new Map([
   ['scene', 1], ['rect', 2], ['circle', 2], ['path', 2], ['value', 2], ['event', 2],
-  ['bind', 2], ['track', 2], ['place', 2], ['covered', 3],
+  ['bind', 2], ['track', 2], ['place', 2], ['covered', 3], ['coveredDuring', 4], ['gap', 5],
 ]);
 
 function keys(points, line) {
@@ -108,7 +111,7 @@ function keys(points, line) {
   });
 }
 
-function statement({ command, args: [a, b, t], line }) {
+function statement({ command, args: [a, b, t, u, v], line }) {
   switch (command) {
     case 'rect': case 'circle': case 'path':
       return shape(command, a, b, line);
@@ -125,6 +128,12 @@ function statement({ command, args: [a, b, t], line }) {
       return { kind: command, a: objectName(a, line), b: objectName(b, line), line };
     case 'covered':
       return { kind: 'require', a: objectName(a, line), b: objectName(b, line), time: numericExpression(t, line), line };
+    case 'coveredDuring':
+      return { kind: 'require', operator: 'covered', a: objectName(a, line), b: objectName(b, line),
+        start: numericExpression(t, line), end: numericExpression(u, line), line };
+    case 'gap':
+      return { kind: 'require', operator: 'gap', a: objectName(a, line), b: objectName(b, line),
+        minimum: numericExpression(t, line), start: numericExpression(u, line), end: numericExpression(v, line), line };
     default:
       fail('Use a single scene header at the start', line);
   }

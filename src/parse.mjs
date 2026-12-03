@@ -1,4 +1,6 @@
 // NSL 0.1 source parser. Expressions are data, and never run as JavaScript.
+import { expandComponents, qualifyComponentStatement } from './components.mjs';
+
 const namePattern = '[A-Za-z_][A-Za-z0-9_]*';
 const numberPattern = '(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)';
 const identifier = new RegExp('^' + namePattern + '$');
@@ -213,6 +215,46 @@ function assignment(body, line) {
   return [match[1], match[2]];
 }
 
+// Boundary words are contextual. For example, an expression can refer to a
+// constant named "to" without making the first occurrence the delimiter.
+function splitExpressions(source, keyword, before, after, line) {
+  const separator = new RegExp('(?<=\\s)' + keyword + '(?=\\s)', 'g');
+  for (const match of source.matchAll(separator)) {
+    try {
+      return [
+        before(source.slice(0, match.index), line),
+        after(source.slice(match.index + keyword.length).trim(), line),
+      ];
+    } catch (error) {
+      if (!(error instanceof NSLError) || error.code !== 'E_SYNTAX') throw error;
+    }
+  }
+  fail(line, 'Expected expressions separated by ' + keyword);
+}
+
+function interval(source, line) {
+  const [start, end] = splitExpressions(source, 'to', expression, expression, line);
+  return { start, end };
+}
+
+function requirement(body, line) {
+  const match = /^(covered|gap)\s*\(\s*(\w+)\s*,\s*(\w+)\s*\)\s+(.+)$/.exec(body);
+  if (!match) fail(line, 'Expected require covered(a,b) or require gap(a,b)');
+  const [, operator, a, b, clause] = match;
+  const result = { kind: 'require', operator, a: objectName(a, line), b: objectName(b, line), line };
+  if (operator === 'covered') {
+    const at = /^at\s+(.+)$/.exec(clause);
+    if (at) return { ...result, time: expression(at[1], line) };
+    const from = /^from\s+(.+)$/.exec(clause);
+    if (from) return { ...result, ...interval(from[1], line) };
+    fail(line, 'Expected covered(a,b) at time or covered(a,b) from start to end');
+  }
+  const minimumClause = /^>=\s*(.+)$/.exec(clause);
+  if (!minimumClause) fail(line, 'Expected gap(a,b) >= minimum from start to end');
+  const [minimum, range] = splitExpressions(minimumClause[1], 'from', expression, interval, line);
+  return { ...result, minimum, ...range };
+}
+
 function sceneStatement({ text, line }) {
   const [, kind, body = ''] = /^(\S+)(?:\s+(.*))?$/.exec(text);
   if (shapeFields.has(kind)) return shape(kind, body, line);
@@ -238,12 +280,7 @@ function sceneStatement({ text, line }) {
     if (!match) fail(line, 'Expected place a on b');
     return { kind, a: objectName(match[1], line), b: objectName(match[2], line), line };
   }
-  if (kind === 'require') {
-    const match = /^covered\s*\(\s*(\w+)\s*,\s*(\w+)\s*\)\s+at\s+(.+)$/.exec(body);
-    if (!match) fail(line, 'Expected require covered(a,b) at time');
-    return { kind, a: objectName(match[1], line), b: objectName(match[2], line),
-      time: expression(match[3], line), line };
-  }
+  if (kind === 'require') return requirement(body, line);
   fail(line, 'Unknown scene command: ' + kind);
 }
 
@@ -261,7 +298,7 @@ export function parseScene(source) {
   return {
     width: positiveInteger(match[1], line), height: positiveInteger(match[2], line),
     duration, fps: positiveInteger(match[4], line), bg: validateLiteral('fill', match[5], line),
-    statements: body.map(sceneStatement),
+    statements: expandComponents(body, fail, objectName).map(row => qualifyComponentStatement(sceneStatement(row), row)),
   };
 }
 

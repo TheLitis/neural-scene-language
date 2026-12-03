@@ -13,6 +13,7 @@ const operations = new Map([
 ]);
 const literalProperty = prop => prop === 'd' || prop === 'fill';
 const geometryTolerance = 1e-6;
+const staticTracks = new Set();
 
 function fail(code, message, line, time) {
   throw new NSLError(code, message, line, time);
@@ -140,6 +141,54 @@ function firstReach(points, level, target, name, line) {
   fail('E_EVENT', `${name}: track ${target} does not reach ${level}`, line);
 }
 
+// A set contains the tracks whose keys partition an affine expression.
+// null means the available proof cannot establish an affine expression.
+function affineTracks(expr, tracksByName) {
+  switch (expr.kind) {
+    case 'number': return staticTracks;
+    case 'ref': return tracksByName.get(expr.name);
+    case 'unary': return affineTracks(expr.arg, tracksByName);
+    case 'call': return affineTracks(expr.arg, tracksByName)?.size === 0 ? staticTracks : null;
+    case 'extremum':
+      return affineTracks(expr.left, tracksByName)?.size === 0 &&
+        affineTracks(expr.right, tracksByName)?.size === 0 ? staticTracks : null;
+    case 'binary': {
+      const left = affineTracks(expr.left, tracksByName);
+      const right = affineTracks(expr.right, tracksByName);
+      if (!left || !right) return null;
+      if (expr.op === '*' && left.size && right.size) return null;
+      if (expr.op === '/' && right.size) return null;
+      if (left.size === 0) return right;
+      if (right.size === 0) return left;
+      return new Set([...left, ...right]);
+    }
+    default: throw new Error(`Unknown expression kind ${expr.kind}`);
+  }
+}
+
+function proofTimes(requirement, constants, tracksByName, graph) {
+  const { operator, a, b, line, startKey, endKey } = requirement;
+  const start = constants.get(startKey);
+  const end = constants.get(endKey);
+  if (start > end) fail('E_INTERVAL', `Interval starts at ${start}s after it ends at ${end}s`, line);
+  if (start === end) return [start];
+  const names = operator === 'gap' ? [`${a}.right`, `${b}.left`]
+    : [a, b].flatMap(id => ['left', 'right', 'top', 'bottom'].map(bound => `${id}.${bound}`));
+  const times = new Set([start, end]);
+  // The difference between two affine bounds is affine on each segment.
+  // It can take its greatest or least value at a segment boundary.
+  for (const name of names) {
+    const tracks = tracksByName.get(name);
+    if (!tracks) fail('E_INTERVAL', `${operator}(${a},${b}) requires piecewise-linear bounds, including ${name}`, line);
+    for (const track of tracks) {
+      for (const { t } of graph.get(track).points) {
+        if (t > start && t < end) times.add(t);
+      }
+    }
+  }
+  return times;
+}
+
 function build(model) {
   const { statements, width, height, duration, bg } = model;
   const shapes = new Map(), ids = new Set(), graph = new Map(), sources = new Map();
@@ -172,7 +221,7 @@ function build(model) {
   }
   function addExpr(name, expr, line, kind = 'expr') {
     const deps = new Set();
-    graph.set(name, { kind, line, deps, run: expression(expr, deps, name, line) });
+    graph.set(name, { kind, line, deps, expr, run: expression(expr, deps, name, line) });
   }
   for (const stmt of statements) {
     if (!['shape', 'event', 'let'].includes(stmt.kind)) continue;
@@ -232,11 +281,23 @@ function build(model) {
         break;
       }
       case 'require': {
+        const operator = stmt.operator ?? 'covered';
         const a = getShape(stmt.a, line), b = getShape(stmt.b, line);
-        if (a.type === 'path' || b.type !== 'rect') fail('E_TYPE', `Unsupported covered(${a.id},${b.id})`, line);
+        const invalid = a.type === 'path' || (operator === 'gap' ? b.type === 'path' : b.type !== 'rect');
+        if (invalid) fail('E_TYPE', `Unsupported ${operator}(${a.id},${b.id})`, line);
         const when = `@require-${requirements.length}`;
-        addExpr(when, stmt.time, line, 'require-time');
-        requirements.push({ ...stmt, when });
+        if (stmt.time) {
+          addExpr(when, stmt.time, line, 'require-time');
+          requirements.push({ ...stmt, operator, when });
+          break;
+        }
+        const startKey = when + '-start';
+        const endKey = when + '-end';
+        addExpr(startKey, stmt.start, line, 'require-time');
+        addExpr(endKey, stmt.end, line, 'require-time');
+        const minimumKey = operator === 'gap' ? when + '-minimum' : undefined;
+        if (minimumKey) addExpr(minimumKey, stmt.minimum, line, 'require-minimum');
+        requirements.push({ ...stmt, operator, startKey, endKey, minimumKey });
         break;
       }
       default: throw new Error(`Unexpected statement ${kind}`);
@@ -252,7 +313,8 @@ function build(model) {
   }
 
   const constants = new Map(), dynamic = new Set();
-  for (const name of orderedNodes(graph)) {
+  const order = orderedNodes(graph);
+  for (const name of order) {
     const node = graph.get(name);
     if (node.kind === 'crossing-event') {
       const track = graph.get(node.target);
@@ -264,7 +326,7 @@ function build(model) {
       continue;
     }
     const moving = [...node.deps].some(dep => dynamic.has(dep));
-    if (moving && ['track', 'event', 'require-time'].includes(node.kind))
+    if (moving && ['track', 'event', 'require-time', 'require-minimum'].includes(node.kind))
       fail('E_CONSTANT', `${name} requires constant inputs`, node.line);
     if (node.kind === 'track') {
       node.points = trackPoints(node.keys, name, node.line, duration, constants);
@@ -280,11 +342,24 @@ function build(model) {
     }
   }
 
+  const tracksByName = new Map();
+  if (requirements.some(req => req.startKey)) {
+    for (const name of order) {
+      const node = graph.get(name);
+      if (!dynamic.has(name)) tracksByName.set(name, staticTracks);
+      else if (node.kind === 'track') tracksByName.set(name, new Set([name]));
+      else tracksByName.set(name, affineTracks(node.expr, tracksByName));
+    }
+  }
   const poses = new Map([[0, []], [duration, []]]);
   for (const req of requirements) {
-    const time = constants.get(req.when);
-    if (!poses.has(time)) poses.set(time, []);
-    poses.get(time).push(req);
+    const minimum = req.minimumKey ? constants.get(req.minimumKey) : undefined;
+    if (minimum < 0) fail('E_INTERVAL', `gap(${req.a},${req.b}) minimum must be nonnegative`, req.line);
+    const times = req.when ? [constants.get(req.when)] : proofTimes(req, constants, tracksByName, graph);
+    for (const time of times) {
+      if (!poses.has(time)) poses.set(time, []);
+      poses.get(time).push({ ...req, minimum });
+    }
   }
   const drawOrder = new Map([...shapes.keys()].map((name, i) => [name, i]));
   function frame(time) {
@@ -304,7 +379,14 @@ function build(model) {
       }
       output.push({ type: shape.type, id: shape.id, ...fields });
     }
-    for (const { a, b, line } of poses.get(time) ?? []) {
+    for (const { a, b, line, operator, minimum } of poses.get(time) ?? []) {
+      if (operator === 'gap') {
+        const right = values.get(`${a}.right`);
+        const left = values.get(`${b}.left`);
+        if (minimum - (left - right) > geometryTolerance)
+          fail('E_REQUIRE', `gap(${a},${b}): ${b}.left ${left} - ${a}.right ${right} is below minimum ${minimum}`, line, time);
+        continue;
+      }
       if (drawOrder.get(a) >= drawOrder.get(b))
         fail('E_REQUIRE', `covered(${a},${b}): ${b} must be drawn after ${a} (indices ${drawOrder.get(b)} and ${drawOrder.get(a)})`, line, time);
       for (const [axis, min, max] of [['x', 'left', 'right'], ['y', 'top', 'bottom']]) {
@@ -316,7 +398,7 @@ function build(model) {
     }
     return { width, height, bg, time, shapes: output };
   }
-  for (const t of poses.keys()) frame(t);
+  for (const t of [...poses.keys()].sort((a, b) => a - b)) frame(t);
   return { frame, checkTarget, sources };
 }
 

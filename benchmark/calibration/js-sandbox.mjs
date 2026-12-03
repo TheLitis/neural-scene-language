@@ -11,7 +11,7 @@ const prelude = `(() => {
   const ErrorType = Error;
   const lineOf = stack => Number(/submission\\.js:(\\d+):\\d+/.exec(stack)?.[1]) || 1;
   const api = Object.freeze(Object.fromEntries(
-    ['scene', 'circle', 'rect', 'path', 'bind', 'track', 'value', 'event', 'place', 'covered']
+    ['scene', 'circle', 'rect', 'path', 'bind', 'track', 'value', 'event', 'place', 'covered', 'coveredDuring', 'gap']
       .map(command => [command, (...args) => {
         if (calls.length >= 4096) throw new ErrorType('Too many scene declarations');
         calls[calls.length] = {command, args, line: lineOf(new ErrorType().stack)};
