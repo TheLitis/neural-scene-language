@@ -1,5 +1,6 @@
 // NSL 0.1 source parser. Expressions are data, and never run as JavaScript.
 import { expandComponents, qualifyComponentStatement } from './components.mjs';
+import { shapeProperties } from './shapes.mjs';
 
 const namePattern = '[A-Za-z_][A-Za-z0-9_]*';
 const numberPattern = '(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)';
@@ -9,11 +10,6 @@ const decimal = new RegExp('^-?' + numberPattern + '$');
 const reserved = new Set(
   'nsl scene duration fps bg circle rect path let event bind place on track require covered at set sin cos'.split(' ')
 );
-const shapeFields = new Map([
-  ['circle', ['x', 'y', 'r', 'fill']],
-  ['rect', ['x', 'y', 'w', 'h', 'fill']],
-  ['path', ['x', 'y', 'd', 'fill']],
-]);
 
 export class NSLError extends Error {
   constructor(code, message, line, time) {
@@ -203,7 +199,7 @@ function shape(type, body, line, exact) {
     const pair = field.exec(rest);
     if (!pair) fail(line, 'Invalid field on ' + id + ': ' + rest.slice(start));
     const [, prop, raw] = pair;
-    if (!shapeFields.get(type).includes(prop)) fail(line, 'Unknown property: ' + id + '.' + prop);
+    if (!shapeProperties.get(type).includes(prop)) fail(line, 'Unknown property: ' + id + '.' + prop);
     if (Object.hasOwn(fields, prop)) fail(line, 'Duplicate property: ' + id + '.' + prop, 'E_SOURCE');
     fields[prop] = validateLiteral(prop, raw, line, exact);
   }
@@ -260,7 +256,7 @@ function requirement(body, line, exact) {
 
 function sceneStatement({ text, line }, exact) {
   const [, kind, body = ''] = /^(\S+)(?:\s+(.*))?$/.exec(text);
-  if (shapeFields.has(kind)) return shape(kind, body, line, exact);
+  if (shapeProperties.has(kind)) return shape(kind, body, line, exact);
   if (kind === 'let' || kind === 'event') {
     const [name, raw] = assignment(body, line);
     const parse = kind === 'event' ? eventExpression : expression;

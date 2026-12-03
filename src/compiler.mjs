@@ -1,11 +1,6 @@
 import { NSLError, parsePatch, parseScene } from './parse.mjs';
 import { rational } from './rational.mjs';
-
-const properties = new Map([
-  ['circle', ['x', 'y', 'r', 'fill']],
-  ['rect', ['x', 'y', 'w', 'h', 'fill']],
-  ['path', ['x', 'y', 'd', 'fill']],
-]);
+import { shapeProperties as properties } from './shapes.mjs';
 const ref = name => ({ kind: 'ref', name });
 const binary = (op, left, right) => ({ kind: 'binary', op, left, right });
 const operations = { '+': 'add', '-': 'sub', '*': 'mul', '/': 'div' };
@@ -24,6 +19,7 @@ const approximate = {
 };
 const literalProperty = prop => prop === 'd' || prop === 'fill';
 const dimensionProperties = new Set(['w', 'h', 'r']);
+const boundedShapes = new Set(['circle', 'rect', 'glow']);
 const geometryTolerance = 1e-6;
 const staticTracks = new Set();
 
@@ -124,7 +120,7 @@ function orderedNodes(graph) {
 
 function bounds(shape) {
   const p = key => ref(`${shape.id}.${key}`);
-  if (shape.type === 'circle') {
+  if (shape.type === 'circle' || shape.type === 'glow') {
     return {
       left: binary('-', p('x'), p('r')), right: binary('+', p('x'), p('r')),
       top: binary('-', p('y'), p('r')), bottom: binary('+', p('y'), p('r')),
@@ -321,7 +317,7 @@ function build(model, numeric) {
       }
       case 'place': {
         const a = getShape(stmt.a, line), b = getShape(stmt.b, line);
-        if (a.type === 'path' || b.type !== 'rect') fail('E_TYPE', `Unsupported placement of ${a.id} on ${b.id}`, line);
+        if (!boundedShapes.has(a.type) || b.type !== 'rect') fail('E_TYPE', `Unsupported placement of ${a.id} on ${b.id}`, line);
         const target = `${a.id}.y`;
         claim(target, kind, line);
         addExpr(target, binary('-', ref(`${b.id}.top`), ref(`${a.id}.${a.type === 'rect' ? 'h' : 'r'}`)), line);
@@ -330,7 +326,7 @@ function build(model, numeric) {
       case 'require': {
         const operator = stmt.operator ?? 'covered';
         const a = getShape(stmt.a, line), b = getShape(stmt.b, line);
-        const invalid = a.type === 'path' || (operator === 'gap' ? b.type === 'path' : b.type !== 'rect');
+        const invalid = !boundedShapes.has(a.type) || (operator === 'gap' ? !boundedShapes.has(b.type) : b.type !== 'rect');
         if (invalid) fail('E_TYPE', `Unsupported ${operator}(${a.id},${b.id})`, line);
         const when = `@require-${requirements.length}`;
         if (stmt.time) {

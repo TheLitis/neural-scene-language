@@ -1,8 +1,11 @@
+import { shapeProperties } from './shapes.mjs';
+
 const identifier = '[A-Za-z_][A-Za-z0-9_]*';
 const validIdentifier = new RegExp('^' + identifier + '$');
 const componentHeader = new RegExp('^component\\s+(' + identifier + ')\\s*\\(([^()]*)\\)$');
 const useStatement = new RegExp('^use\\s+(' + identifier + ')\\s+as\\s+(' + identifier + ')\\s*\\(([^()]*)\\)$');
-const localDeclaration = new RegExp('^(?:circle|rect|path|let|event)\\s+(' + identifier + ')(?=\\s|=|$)');
+const declarationKinds = [...shapeProperties.keys(), 'let', 'event'].join('|');
+const localDeclaration = new RegExp('^(?:' + declarationKinds + ')\\s+(' + identifier + ')(?=\\s|=|$)');
 const templateToken = new RegExp('"[^"]*"|@' + identifier, 'g');
 const decimal = /^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)$/;
 const color = /^#[0-9A-Fa-f]{6}$/;

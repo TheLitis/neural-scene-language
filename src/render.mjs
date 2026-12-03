@@ -7,7 +7,9 @@ function escapeXml(value) {
 
 function drawShape(shape) {
   const { type, id, x, y, fill } = shape;
-  const style = `id="${escapeXml(id)}" fill="${escapeXml(fill)}"`;
+  const shapeId = escapeXml(id);
+  const color = escapeXml(fill);
+  const style = `id="${shapeId}" fill="${color}"`;
   switch (type) {
     case 'circle':
       return `<circle ${style} cx="${x}" cy="${y}" r="${shape.r}"/>`;
@@ -15,6 +17,16 @@ function drawShape(shape) {
       return `<rect ${style} x="${x}" y="${y}" width="${shape.w}" height="${shape.h}"/>`;
     case 'path':
       return `<path ${style} transform="translate(${x} ${y})" d="${escapeXml(shape.d)}" fill-rule="nonzero"/>`;
+    case 'segment':
+      return `<line id="${shapeId}" x1="${x}" y1="${y}" x2="${shape.x2}" y2="${shape.y2}" stroke="${color}" stroke-width="${shape.w}" stroke-linecap="round"/>`;
+    case 'glow': {
+      const gradient = `${shapeId}-gradient`;
+      const stops = [[0, 0.95], [0.22, 0.46], [0.56, 0.12], [0.79, 0.025], [1, 0]];
+      const colors = stops.map(([offset, opacity]) =>
+        `<stop offset="${offset}" stop-color="${color}" stop-opacity="${opacity}"/>`).join('');
+      return `<defs><radialGradient id="${gradient}">${colors}</radialGradient></defs>` +
+        `<circle id="${shapeId}" cx="${x}" cy="${y}" r="${shape.r}" fill="url(#${gradient})"/>`;
+    }
     default:
       throw new Error(`Unsupported shape: ${type}`);
   }
