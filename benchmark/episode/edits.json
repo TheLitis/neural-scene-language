@@ -1,0 +1,441 @@
+{
+  "nsl": {
+    "initial": [
+      {
+        "id": "arrival",
+        "start": 0,
+        "end": 4.08
+      },
+      {
+        "id": "current",
+        "start": 4.08,
+        "end": 8.54
+      },
+      {
+        "id": "gullReaction",
+        "start": 8.54,
+        "end": 10.54
+      },
+      {
+        "id": "keeperReaction",
+        "start": 10.54,
+        "end": 12.42
+      },
+      {
+        "id": "intercept",
+        "start": 12.42,
+        "end": 16.27
+      },
+      {
+        "id": "carry",
+        "start": 16.27,
+        "end": 18.48
+      },
+      {
+        "id": "release",
+        "start": 18.48,
+        "end": 20.17
+      },
+      {
+        "id": "stillWater",
+        "start": 20.17,
+        "end": 24
+      }
+    ],
+    "originalContact": {
+      "samples": 99,
+      "maxAnchorErrorPx": 5.684341886080802e-14,
+      "approachErrorPxAtOneMicrosecondBefore": 0.00010780641811905071,
+      "departureErrorPxAtOneMicrosecondAfter": 0.000053136495579629526
+    },
+    "edits": [
+      {
+        "event": "gullAlert",
+        "time": 12.4,
+        "expected": "accept",
+        "actual": "accept",
+        "revision": 1,
+        "cuts": [
+          {
+            "id": "arrival",
+            "start": 0,
+            "end": 4.08
+          },
+          {
+            "id": "current",
+            "start": 4.08,
+            "end": 10.54
+          },
+          {
+            "id": "keeperReaction",
+            "start": 10.54,
+            "end": 11.94
+          },
+          {
+            "id": "gullReaction",
+            "start": 11.94,
+            "end": 12.42
+          },
+          {
+            "id": "intercept",
+            "start": 12.42,
+            "end": 16.27
+          },
+          {
+            "id": "carry",
+            "start": 16.27,
+            "end": 18.48
+          },
+          {
+            "id": "release",
+            "start": 18.48,
+            "end": 20.17
+          },
+          {
+            "id": "stillWater",
+            "start": 20.17,
+            "end": 24
+          }
+        ]
+      },
+      {
+        "event": "release",
+        "time": 14,
+        "expected": "reject",
+        "actual": "reject",
+        "error": "Event release must follow catch by at least 0.6s",
+        "unchangedState": true,
+        "unchangedFrame": true
+      },
+      {
+        "event": "catch",
+        "time": 16.2,
+        "expected": "accept",
+        "actual": "accept",
+        "revision": 2,
+        "cuts": [
+          {
+            "id": "arrival",
+            "start": 0,
+            "end": 4.08
+          },
+          {
+            "id": "current",
+            "start": 4.08,
+            "end": 10.54
+          },
+          {
+            "id": "keeperReaction",
+            "start": 10.54,
+            "end": 11.94
+          },
+          {
+            "id": "gullReaction",
+            "start": 11.94,
+            "end": 12.42
+          },
+          {
+            "id": "intercept",
+            "start": 12.42,
+            "end": 17.089
+          },
+          {
+            "id": "carry",
+            "start": 17.089,
+            "end": 18.636
+          },
+          {
+            "id": "release",
+            "start": 18.636,
+            "end": 20.17
+          },
+          {
+            "id": "stillWater",
+            "start": 20.17,
+            "end": 24
+          }
+        ]
+      }
+    ],
+    "finalEvents": {
+      "gullAlert": 12.4,
+      "keeperAlert": 11,
+      "catch": 16.2,
+      "release": 19
+    },
+    "finalContact": {
+      "samples": 70,
+      "maxAnchorErrorPx": 2.2737367544323206e-13,
+      "approachErrorPxAtOneMicrosecondBefore": 0.0001078064183530299,
+      "departureErrorPxAtOneMicrosecondAfter": 0.000053136495579629526
+    },
+    "finalReactionWindows": [
+      {
+        "id": "gullReaction",
+        "event": "gullAlert",
+        "beginsBeforeCue": true,
+        "secondsAfterCue": 0.019999999999999574
+      },
+      {
+        "id": "keeperReaction",
+        "event": "keeperAlert",
+        "beginsBeforeCue": true,
+        "secondsAfterCue": 0.9399999999999995
+      }
+    ],
+    "checks": {
+      "expectedOutcomes": true,
+      "reorderLimitedToTwoReactions": true,
+      "conflictPreservesStateAndFrame": true,
+      "retakeKeepsFirstEdit": true,
+      "contactAndSeams": true
+    }
+  },
+  "svg": {
+    "initial": [
+      {
+        "id": "canal",
+        "start": 0,
+        "end": 4.12
+      },
+      {
+        "id": "quay",
+        "start": 4.12,
+        "end": 7.12
+      },
+      {
+        "id": "race",
+        "start": 7.12,
+        "end": 8.42
+      },
+      {
+        "id": "gull",
+        "start": 8.42,
+        "end": 9.74
+      },
+      {
+        "id": "race",
+        "start": 9.74,
+        "end": 10.42
+      },
+      {
+        "id": "keeper",
+        "start": 10.42,
+        "end": 11.74
+      },
+      {
+        "id": "race",
+        "start": 11.74,
+        "end": 13.43
+      },
+      {
+        "id": "catch",
+        "start": 13.43,
+        "end": 15.92
+      },
+      {
+        "id": "carry",
+        "start": 15.92,
+        "end": 17.82
+      },
+      {
+        "id": "release",
+        "start": 17.82,
+        "end": 20.3
+      },
+      {
+        "id": "still",
+        "start": 20.3,
+        "end": 24
+      }
+    ],
+    "originalContact": {
+      "samples": 99,
+      "maxAnchorErrorPx": 0.044721359549955125,
+      "approachErrorPxAtOneMicrosecondBefore": 0.11704699910719665,
+      "departureErrorPxAtOneMicrosecondAfter": 0.044721359549955125
+    },
+    "edits": [
+      {
+        "event": "gullAlert",
+        "time": 12.4,
+        "expected": "accept",
+        "actual": "accept",
+        "cuts": [
+          {
+            "id": "canal",
+            "start": 0,
+            "end": 4.12
+          },
+          {
+            "id": "quay",
+            "start": 4.12,
+            "end": 7.12
+          },
+          {
+            "id": "race",
+            "start": 7.12,
+            "end": 10.42
+          },
+          {
+            "id": "keeper",
+            "start": 10.42,
+            "end": 11.74
+          },
+          {
+            "id": "race",
+            "start": 11.74,
+            "end": 11.82
+          },
+          {
+            "id": "gull",
+            "start": 11.82,
+            "end": 13.14
+          },
+          {
+            "id": "race",
+            "start": 13.14,
+            "end": 13.43
+          },
+          {
+            "id": "catch",
+            "start": 13.43,
+            "end": 15.92
+          },
+          {
+            "id": "carry",
+            "start": 15.92,
+            "end": 17.82
+          },
+          {
+            "id": "release",
+            "start": 17.82,
+            "end": 20.3
+          },
+          {
+            "id": "still",
+            "start": 20.3,
+            "end": 24
+          }
+        ]
+      },
+      {
+        "event": "release",
+        "time": 14,
+        "expected": "reject",
+        "actual": "reject",
+        "error": "The catch, carry and release need a continuous passage between the two basins",
+        "unchangedState": true,
+        "unchangedFrame": true
+      },
+      {
+        "event": "catch",
+        "time": 16.2,
+        "expected": "accept",
+        "actual": "reject",
+        "error": "The catch, carry and release need a continuous passage between the two basins",
+        "unchangedState": true,
+        "unchangedFrame": true
+      }
+    ],
+    "finalEvents": {
+      "gullAlert": 12.4,
+      "keeperAlert": 11,
+      "catch": 15,
+      "release": 19
+    },
+    "finalContact": {
+      "samples": 99,
+      "maxAnchorErrorPx": 0.044721359549955125,
+      "approachErrorPxAtOneMicrosecondBefore": 0.11704699910719665,
+      "departureErrorPxAtOneMicrosecondAfter": 0.044721359549955125
+    },
+    "finalReactionWindows": [
+      {
+        "id": "gull",
+        "event": "gullAlert",
+        "beginsBeforeCue": true,
+        "secondsAfterCue": 0.7400000000000002
+      },
+      {
+        "id": "keeper",
+        "event": "keeperAlert",
+        "beginsBeforeCue": true,
+        "secondsAfterCue": 0.7400000000000002
+      }
+    ],
+    "checks": {
+      "expectedOutcomes": false,
+      "reorderLimitedToTwoReactions": true,
+      "conflictPreservesStateAndFrame": true,
+      "retakeKeepsFirstEdit": false,
+      "contactAndSeams": true
+    }
+  },
+  "postStudy": {
+    "protectedRetimeRejected": true,
+    "cueRejection": "Shot gullReaction needs 0.35s before and 0.7s after cue gullAlert",
+    "correctedCuts": [
+      {
+        "id": "arrival",
+        "start": 0,
+        "end": 4.08
+      },
+      {
+        "id": "current",
+        "start": 4.08,
+        "end": 10.54
+      },
+      {
+        "id": "keeperReaction",
+        "start": 10.54,
+        "end": 11.94
+      },
+      {
+        "id": "gullReaction",
+        "start": 11.94,
+        "end": 13.26
+      },
+      {
+        "id": "intercept",
+        "start": 13.26,
+        "end": 17.089
+      },
+      {
+        "id": "carry",
+        "start": 17.089,
+        "end": 18.636
+      },
+      {
+        "id": "release",
+        "start": 18.636,
+        "end": 20.17
+      },
+      {
+        "id": "stillWater",
+        "start": 20.17,
+        "end": 24
+      }
+    ],
+    "reactionWindows": [
+      {
+        "id": "gullReaction",
+        "event": "gullAlert",
+        "beginsBeforeCue": true,
+        "secondsAfterCue": 0.8599999999999994
+      },
+      {
+        "id": "keeperReaction",
+        "event": "keeperAlert",
+        "beginsBeforeCue": true,
+        "secondsAfterCue": 0.9399999999999995
+      }
+    ],
+    "contact": {
+      "samples": 70,
+      "maxAnchorErrorPx": 2.2737367544323206e-13,
+      "approachErrorPxAtOneMicrosecondBefore": 0.0001078064183530299,
+      "departureErrorPxAtOneMicrosecondAfter": 0.000053136495579629526
+    }
+  }
+}

@@ -1,0 +1,7 @@
+# SVG preview notes
+
+I sampled 15 frames from the opening through the final drift for each pass. The draft used cool green stone, a bright red paper fold and an ochre jacket so the eye could follow the boat and courier through each cut. The keeper's cap and jaw crossed during the turn, and the gull's folded wings already looked half-raised. The spillway read as a flat blue panel and the basin used broad light shapes.
+
+I redrew the keeper's face and cap across the turn, gave the gull distinct folded and raised silhouettes, and added spray at the spillway and small reflections across the basin. I tied the rendered paper fold to the same contact point as the rendered hand, so a change in posture or boat tilt preserves the hold. The revised samples include both states of each reaction, the reach and catch, the standing carry, the release and the closing drift.
+
+`film.mjs` exports `frame`, `metadata`, `retime`, `anchors` and `DEFAULT_EVENTS`. `frame` is deterministic and self-contained. `metadata` names and times each cut, with the two reaction cuts identified by their event. `anchors` returns the hand and paper fold in screen coordinates during the catch, carry and release shots. On the original schedule and two valid schedule changes, the largest measured contact gap was 0.045 pixels at 240 samples per second. The three schedules included a reversal of the two reactions. The proximity measurement uses the geometry that draws each frame and its coordinates restart with each camera cut.

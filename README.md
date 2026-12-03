@@ -61,8 +61,11 @@ NSL is an experimental 2D prototype. The studies evaluate authoring, edit reliab
 | Continuous handle contact and exact reaction timing under a door retime | [Depot Reveal Study](benchmark/film/research/protocol.md) |
 | The same motion and edit with a 3D set, lighting, and camera | [3D depot experiment](benchmark/film/research/cinematic3d/README.md) |
 | Story-driven cuts and framing shared across two illustrated looks | [Direction experiment and authoring protocol](benchmark/film/research/direction/quality-protocol.md) |
+| Original 24-second illustrated episode, retimed cuts, and a blind visual review | [Paper Passage](benchmark/episode/README.md) |
 
 ## Documentation
+
+The [2D project profile](NSL-project.md) adds layered artwork, articulated actors, camera cuts, and revisioned edits over an entire episode.
 
 - [NSL 0.1 language draft](NSL-0.1-draft.md)
 - [Components and interval constraints](NSL-components-and-intervals.md)
