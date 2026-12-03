@@ -33,6 +33,17 @@ Use ordinary JavaScript constants, arrays, functions, and loops as useful when
 declaring the scene. The function runs synchronously. Return no value from build.
 Use no imports, I/O, DOM, or external assets in the submission.`;
 
+// Calibration and derived-motion reruns retain their original instructions.
+export const jsResearchInstructions = `${jsInstructions}
+
+For this study also destructure segment, glow, and attach in the build signature.
+Draw a round-capped line using segment(id,{x,y,x2,y2,w,fill}) and a soft radial glow
+using glow(id,{x,y,r,fill}). Use attach(child,parent) to bind the child's x and y
+to the parent's x and y. Omit both child coordinates in its declaration.
+An event string "reveal(shutter, viewer, target)" for an upward-moving rectangular
+shutter names the first time its lower edge reaches the ray from a stationary
+viewer to a stationary target on opposite sides of the shutter's fixed x plane.`;
+
 const sandbox = fileURLToPath(new URL('./js-sandbox.mjs', import.meta.url));
 
 function fail(message, line = 1) {
@@ -99,8 +110,9 @@ function shape(type, rawId, rawFields, line) {
 }
 
 const arity = new Map([
-  ['scene', 1], ['rect', 2], ['circle', 2], ['path', 2], ['value', 2], ['event', 2],
-  ['bind', 2], ['track', 2], ['place', 2], ['covered', 3], ['coveredDuring', 4], ['gap', 5],
+  ['scene', 1], ['rect', 2], ['circle', 2], ['path', 2], ['segment', 2], ['glow', 2],
+  ['value', 2], ['event', 2], ['bind', 2], ['track', 2], ['place', 2], ['attach', 2],
+  ['covered', 3], ['coveredDuring', 4], ['gap', 5],
 ]);
 
 function keys(points, line) {
@@ -113,7 +125,7 @@ function keys(points, line) {
 
 function statement({ command, args: [a, b, t, u, v], line }) {
   switch (command) {
-    case 'rect': case 'circle': case 'path':
+    case 'rect': case 'circle': case 'path': case 'segment': case 'glow':
       return shape(command, a, b, line);
     case 'value': case 'event': {
       const expr = command === 'event' && typeof b === 'string'
@@ -124,7 +136,7 @@ function statement({ command, args: [a, b, t, u, v], line }) {
       return { kind: command, target: targetName(a, line), expr: numericExpression(b, line), line };
     case 'track':
       return { kind: command, target: targetName(a, line), keys: keys(b, line), line };
-    case 'place':
+    case 'place': case 'attach':
       return { kind: command, a: objectName(a, line), b: objectName(b, line), line };
     case 'covered':
       return { kind: 'require', a: objectName(a, line), b: objectName(b, line), time: numericExpression(t, line), line };

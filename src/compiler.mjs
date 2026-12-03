@@ -177,6 +177,33 @@ function firstReach(points, level, target, name, line, numeric) {
   fail('E_EVENT', `${name}: track ${target} does not reach ${numeric.format(level)}`, line);
 }
 
+function firstReveal(node, name, track, constants, numeric) {
+  const { shutter, viewer, target, line } = node;
+  const read = (id, prop) => constants.get(`${id}.${prop}`);
+  const x = read(shutter, 'x'), height = read(shutter, 'h');
+  const eyeX = read(viewer, 'x'), cueX = read(target, 'x');
+  const eyeSide = numeric.cmp(eyeX, x), cueSide = numeric.cmp(cueX, x);
+  if (eyeSide * cueSide !== -1)
+    fail('E_EVENT', `${name}: ${viewer} and ${target} must lie on opposite sides of ${shutter}.x`, line);
+  if (numeric.cmp(height, numeric.zero) <= 0)
+    fail('E_DOMAIN', `${shutter}.h must be positive`, line);
+  const weight = crossingWeight(eyeX, cueX, x, numeric);
+  const ray = numeric.add(numeric.mul(numeric.sub(numeric.one, weight), read(viewer, 'y')),
+    numeric.mul(weight, read(target, 'y')));
+  const threshold = numeric.sub(ray, height);
+  if (numeric !== rational) finite(threshold, name, line);
+  const start = track.points[0].v;
+  if (numeric.cmp(start, ray) > 0 || numeric.cmp(start, threshold) <= 0)
+    fail('E_EVENT', `${name}: ${shutter} must initially block the sight line at y=${numeric.format(ray)}`, line);
+  for (let i = 1; i < track.points.length; i++) {
+    if (numeric.cmp(track.points[i].v, track.points[i - 1].v) > 0)
+      fail('E_EVENT', `${name}: ${shutter}.y must be nonincreasing`, line);
+  }
+  if (numeric.cmp(track.points.at(-1).v, threshold) > 0)
+    fail('E_EVENT', `${name}: ${shutter} never clears the sight line at y=${numeric.format(ray)}`, line);
+  return firstReach(track.points, threshold, `${shutter}.y`, name, line, numeric);
+}
+
 // A set contains the tracks whose keys partition an affine expression.
 // null means the available proof cannot establish an affine expression.
 function affineTracks(expr, tracksByName) {
@@ -295,6 +322,16 @@ function build(model, numeric) {
             kind: 'crossing-event', line, deps: new Set([target, ...thresholdDeps]),
             thresholdDeps, target, level,
           });
+        } else if (kind === 'event' && stmt.expr.kind === 'reveal') {
+          const { shutter, viewer, target } = stmt.expr;
+          if (getShape(shutter, line).type !== 'rect')
+            fail('E_TYPE', `${stmt.id}: reveal requires a rectangular shutter`, line);
+          getShape(viewer, line);
+          getShape(target, line);
+          const trackName = `${shutter}.y`;
+          const fixed = [`${shutter}.x`, `${shutter}.h`, `${viewer}.x`, `${viewer}.y`, `${target}.x`, `${target}.y`];
+          graph.set(stmt.id, { kind: 'reveal-event', line, deps: new Set([trackName, ...fixed]),
+            trackName, fixed, shutter, viewer, target });
         } else {
           addExpr(stmt.id, stmt.expr, line, kind);
         }
@@ -321,6 +358,15 @@ function build(model, numeric) {
         const target = `${a.id}.y`;
         claim(target, kind, line);
         addExpr(target, binary('-', ref(`${b.id}.top`), ref(`${a.id}.${a.type === 'rect' ? 'h' : 'r'}`)), line);
+        break;
+      }
+      case 'attach': {
+        const a = getShape(stmt.a, line), b = getShape(stmt.b, line);
+        for (const axis of ['x', 'y']) {
+          const target = `${a.id}.${axis}`;
+          claim(target, kind, line);
+          addExpr(target, ref(`${b.id}.${axis}`), line);
+        }
         break;
       }
       case 'require': {
@@ -366,6 +412,15 @@ function build(model, numeric) {
       if ([...node.thresholdDeps].some(dep => dynamic.has(dep)))
         fail('E_CONSTANT', `${name}: crossing requires a constant threshold`, node.line);
       constants.set(name, firstReach(track.points, node.level(constants), node.target, name, node.line, numeric));
+      continue;
+    }
+    if (node.kind === 'reveal-event') {
+      const track = graph.get(node.trackName);
+      if (track.kind !== 'track')
+        fail('E_TYPE', `${name}: reveal requires a direct track on ${node.trackName}`, node.line);
+      if (node.fixed.some(dep => dynamic.has(dep)))
+        fail('E_CONSTANT', `${name}: reveal requires a fixed sight line and shutter x and height`, node.line);
+      constants.set(name, firstReveal(node, name, track, constants, numeric));
       continue;
     }
     const moving = [...node.deps].some(dep => dynamic.has(dep));
@@ -481,7 +536,7 @@ function build(model, numeric) {
   }
   for (const { time } of [...poses.values()].sort((a, b) => numeric.cmp(a.time, b.time))) frame(time);
   function readEvent(name) {
-    if (!['event', 'crossing-event'].includes(graph.get(name)?.kind))
+    if (!['event', 'crossing-event', 'reveal-event'].includes(graph.get(name)?.kind))
       fail('E_EVENT', `Unknown event ${String(name)}`);
     return constants.get(name);
   }

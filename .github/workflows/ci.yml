@@ -29,3 +29,4 @@ jobs:
       - run: node src/cli.mjs check examples/freight-terminal.nsl --exact
       - run: node src/cli.mjs render examples/wheel.nsl wheel.png --time 2
       - run: node examples/verify-orbital-relay.mjs
+      - run: node benchmark/film/research/verify.mjs

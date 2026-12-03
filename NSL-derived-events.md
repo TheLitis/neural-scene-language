@@ -23,3 +23,15 @@ The lamp starts moving at 4 seconds. The edit `set gate.x = 29` delays the start
 - `min(a,b)` and `max(a,b)` each take two numeric expressions. For the intersection of two intervals, use `max(aStart,bStart)` as the start and `min(aEnd,bEnd)` as the end. Disjoint intervals produce an end earlier than the start.
 
 The JavaScript interface to the same engine uses a string expression, as in `event("hit", "crossing(probe.x, gate.x + 1)")`. It follows the same evaluation rules as NSL.
+
+## Shutter Reveal
+
+```nsl
+attach hand to handle
+event seen = reveal(shutter, viewer, cue)
+track response.x = seen:0 -> seen + 0.4:1
+```
+
+`reveal` occupies the whole event expression. The viewer and cue are named shape origins that stay fixed on opposite sides of the rectangular shutter's x-coordinate. The shutter has constant x and height and a nonincreasing direct track on y. The shutter starts by blocking the ray on the sight plane `x = shutter.x`. The event is the first time its lower edge reaches or rises past the ray at that plane. An edit that leaves the ray blocked produces `E_EVENT` and preserves the accepted revision. The exact profile computes the crossing as a rational time.
+
+This visibility model uses a single plane and one static ray per observer. The [depot study](benchmark/film/research/protocol.md) specifies its geometric assumptions, verification, and the separate authoring comparison.

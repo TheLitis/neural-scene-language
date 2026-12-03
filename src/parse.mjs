@@ -177,6 +177,12 @@ export function expression(source, line, exact = false) {
 }
 
 export function eventExpression(source, line, exact = false) {
+  if (/^\s*reveal\s*\(/.test(source)) {
+    const match = /^\s*reveal\s*\(\s*(\w+)\s*,\s*(\w+)\s*,\s*(\w+)\s*\)\s*$/.exec(source);
+    if (!match) fail(line, 'Expected reveal(shutter, viewer, target) as the complete event expression');
+    const [shutter, viewer, target] = match.slice(1).map(name => objectName(name, line));
+    return { kind: 'reveal', shutter, viewer, target };
+  }
   if (!/^\s*crossing\s*\(/.test(source)) return expression(source, line, exact);
   const match = /^\s*crossing\s*\(\s*([^\s,()]+)\s*,\s*(.+)\)\s*$/.exec(source);
   if (!match) fail(line, 'Expected crossing(track, threshold) as the complete event expression');
@@ -277,6 +283,11 @@ function sceneStatement({ text, line }, exact) {
   if (kind === 'place') {
     const match = /^(\S+)\s+on\s+(\S+)$/.exec(body);
     if (!match) fail(line, 'Expected place a on b');
+    return { kind, a: objectName(match[1], line), b: objectName(match[2], line), line };
+  }
+  if (kind === 'attach') {
+    const match = /^(\S+)\s+to\s+(\S+)$/.exec(body);
+    if (!match) fail(line, 'Expected attach child to parent');
     return { kind, a: objectName(match[1], line), b: objectName(match[2], line), line };
   }
   if (kind === 'require') return requirement(body, line, exact);

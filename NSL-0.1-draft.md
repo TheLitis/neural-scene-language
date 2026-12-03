@@ -54,6 +54,7 @@ Source files use UTF-8 with one statement per line. The parser skips blank lines
 | `let name = expr` | Named numeric expression evaluated at the requested time. |
 | `event name = expr` | Named time in seconds within the scene. The expression can reference other constant events and expressions. |
 | `bind id.prop = expr` | Assigns the evaluated expression to the property whenever the scene is evaluated. |
+| `attach child to parent` | Gives the child the parent's x and y coordinates throughout the scene. The child's x and y must have no other explicit source. |
 | `place a on b` | Aligns the bottom of shape a with the top of rectangle b by controlling a's y-coordinate. |
 | `track id.prop = time:value -> time:value …` | Two or more keys. Key times and values are constant expressions that are recomputed after an edit. |
 | `require covered(a,b) at time` | Checks coverage at the given time, including the end of the scene. |
@@ -66,6 +67,8 @@ Expressions support numbers, declared names, `id.prop` references, parentheses, 
 A path accepts the absolute commands `M x y`, `L x y`, `C x1 y1 x2 y2 x y`, and `Z`. Use space-separated numeric literals and write each command explicitly. Each subpath starts with `M`, contains at least one segment, and closes with `Z`. The fill uses the nonzero winding rule. For example, `path sail d="M 0 0 L 0 60 C 20 55 38 40 45 30 Z" x=110 y=25 fill=#31547C` defines a custom sail contour.
 
 `place` expands to an equivalent binding. It uses `bind a.y = b.top-a.r` for a circle and `bind a.y = b.top-a.h` for a rectangle. The author sets x independently, which lets an object move past the edge of the support. The compiler includes the expanded binding when checking for multiple sources and dependency cycles.
+
+`attach` binds the child's coordinate origin to the parent's origin. Geometry, drawing order, and other properties are independent. Events can also use the restricted [shutter reveal model](NSL-derived-events.md#shutter-reveal) to start actions at a sight-line crossing.
 
 ## 4. Evaluation and Conflicts
 

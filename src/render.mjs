@@ -53,17 +53,24 @@ export function renderPng(svgText) {
 
 // Each panel has its own viewport so geometry outside one canvas cannot
 // paint into its neighbour. Prefix IDs to keep the combined SVG valid.
-export function compareSvg(before, after, scale = 1) {
+export function compareSvg(before, after, scale = 1, viewport) {
   const header = 44;
   const gap = 2;
   const width = before.width + gap + after.width;
   const height = header + Math.max(before.height, after.height);
+  let viewBox = '';
+  if (viewport) {
+    const { x, y, width, height } = viewport;
+    if (![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0)
+      throw new RangeError('Viewport requires finite coordinates and positive dimensions');
+    viewBox = ` viewBox="${x} ${y} ${width} ${height}"`;
+  }
   const panels = [before, after].map((frame, i) => {
     const x = i === 0 ? 0 : before.width + gap;
     const shapes = frame.shapes.map(shape => ({ ...shape, id: `panel${i}-${shape.id}` }));
     const label = i === 0 ? 'Before edit' : 'After edit';
     return `<text x="${x + 16}" y="29" font-family="Arial, sans-serif" font-size="21" fill="white">${label}</text>
-<svg x="${x}" y="${header}" width="${frame.width}" height="${frame.height}" overflow="hidden">${sceneContent({ ...frame, shapes })}</svg>`;
+<svg x="${x}" y="${header}" width="${frame.width}" height="${frame.height}"${viewBox} overflow="hidden">${sceneContent({ ...frame, shapes })}</svg>`;
   });
   return svg(width, height, `<rect width="${width}" height="${height}" fill="#243441"/>${panels.join('\n')}`, scale);
 }

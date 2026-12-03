@@ -54,6 +54,9 @@ function qualifyExpression(node, namespace) {
       node.target = qualify(node.target, namespace);
       qualifyExpression(node.threshold, namespace);
       break;
+    case 'reveal':
+      for (const field of ['shutter', 'viewer', 'target']) node[field] = qualify(node[field], namespace);
+      break;
   }
 }
 
