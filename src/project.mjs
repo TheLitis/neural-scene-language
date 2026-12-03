@@ -327,7 +327,8 @@ export function compileProject(source) {
     const boxHeight = viewport.width * aspect;
     const viewBox = `${viewport.x} ${viewport.y} ${viewport.width} ${boxHeight}`;
     const fields = `x="${viewport.x}" y="${viewport.y}" width="${viewport.width}" height="${boxHeight}"`;
-    const artwork = drawn.map(([, pose], index) => drawDrawnAsset(pose, `${prefix}-actor${index}`)).join('');
+    const bounds = { ...viewport, height: boxHeight };
+    const artwork = drawn.map(([, pose], index) => drawDrawnAsset(pose, `${prefix}-actor${index}`, bounds)).join('');
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${viewBox}"><rect ${fields} fill="${background}"/>${artwork}</svg>`;
   }
 

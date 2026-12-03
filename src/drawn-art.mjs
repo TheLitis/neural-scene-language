@@ -221,9 +221,11 @@ function compileShape(shape, paints, location) {
     else markup += attribute(field, number(value, here, kind.startsWith('size') ? 0 : -Infinity));
   }
   for (const [field, name] of Object.entries(styleAttributes)) {
-    if (shape[field] !== undefined) markup += attribute(name, shapeStyle(field, shape[field], paints, `${location}.${field}`));
+    if (field !== 'opacity' && shape[field] !== undefined) {
+      markup += attribute(name, shapeStyle(field, shape[field], paints, `${location}.${field}`));
+    }
   }
-  return `${markup}/>`;
+  return { markup: `${markup}/>`, opacity: number(shape.opacity ?? 1, `${location}.opacity`, 0, 1) };
 }
 
 export function compileDrawnAsset(asset, name = 'drawn') {
@@ -242,8 +244,15 @@ export function compileDrawnAsset(asset, name = 'drawn') {
       id: layerId,
       parent: entry.parent === undefined ? undefined : id(entry.parent, `${here}.parent`),
       transform: transform(entry.transform ?? {}, `${here}.transform`),
-      markup: entry.shapes.map((shape, shapeIndex) => compileShape(shape, paints, `${here}.shapes[${shapeIndex}]`)).join(''),
+      runs: [],
     };
+    for (const [shapeIndex, shape] of entry.shapes.entries()) {
+      const compiled = compileShape(shape, paints, `${here}.shapes[${shapeIndex}]`);
+      const previous = layer.runs.at(-1);
+      if (compiled.opacity === 0) continue;
+      if (compiled.opacity === 1 && previous?.opacity === 1) previous.markup += compiled.markup;
+      else layer.runs.push(compiled);
+    }
     byId.set(layerId, layer);
     return layer;
   });
@@ -325,17 +334,23 @@ export function poseDrawnAsset(compiled, root = {}, parts = {}) {
   return { compiled, matrices, anchors, opacity };
 }
 
-export function drawDrawnAsset({ compiled, matrices, opacity }, prefix = compiled.id) {
+export function drawDrawnAsset({ compiled, matrices, opacity }, prefix = compiled.id, viewport) {
   id(prefix, 'drawing prefix');
   if (opacity === 0) return '';
   const paintPrefix = `p${prefix.length}-${prefix}-`;
+  // Resvg 2.6.2 aborts when an isolated opacity group's bounds do not
+  // intersect its raster buffer. A transparent in-view rect contributes
+  // bounds while leaving the group's compositing and output pixels intact.
+  const bounds = viewport ? `<rect x="${viewport.x}" y="${viewport.y}" width="${viewport.width}" height="${viewport.height}" fill="#000" fill-opacity="0"/>` : '';
+  const fade = (content, amount) => amount < 1 ? `<g opacity="${amount}">${bounds}${content}</g>` : content;
   const markup = compiled.layers.map(layer => {
     const { a, b, c, d, x, y, opacity } = matrices.get(layer.id);
-    if (!layer.markup || opacity === 0) return '';
-    const paint = layer.markup.replaceAll(paintMarker, paintPrefix);
-    const fade = opacity < 1 ? attribute('opacity', opacity) : '';
-    return `<g transform="matrix(${a} ${b} ${c} ${d} ${x} ${y})"${fade}>${paint}</g>`;
+    if (!layer.runs.length || opacity === 0) return '';
+    const matrix = `matrix(${a} ${b} ${c} ${d} ${x} ${y})`;
+    const content = layer.runs.map(run => fade(
+      `<g transform="${matrix}">${run.markup.replaceAll(paintMarker, paintPrefix)}</g>`, run.opacity)).join('');
+    return fade(content, opacity);
   }).join('');
   const definitions = compiled.definitions.replaceAll(paintMarker, paintPrefix);
-  return definitions + (opacity < 1 ? `<g opacity="${opacity}">${markup}</g>` : markup);
+  return definitions + fade(markup, opacity);
 }

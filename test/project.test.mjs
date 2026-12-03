@@ -107,6 +107,18 @@ test('interval-relative keys and cuts stay within the retimed event span', () =>
   assert.equal(scene.frame(17.6).drawn[0][1].matrices.get('body').x, 60);
 });
 
+test('off-camera opacity groups do not abort the rasterizer or change pixels', () => {
+  const onlyFrame = fixture().project;
+  const empty = { ...onlyFrame, actors: [], attachments: [] };
+  const source = structuredClone(empty);
+  source.assets.dust = {
+    layers: [{ id: 'dust', transform: { opacity: 0.6 },
+      shapes: [{ type: 'rect', width: 4, height: 7, fill: '#f55344', opacity: 0.5 }] }],
+  };
+  source.actors.push({ id: 'dust', asset: 'dust', transform: { x: 2000, opacity: 0.6 } });
+  assert.deepEqual(renderPng(compileProject(source).svg(1)), renderPng(compileProject(empty).svg(1)));
+});
+
 test('CLI rejects a mixed patch byte-for-byte and previews the next accepted revision', () => {
   const directory = mkdtempSync(join(tmpdir(), 'nsl-project-test-'));
   try {
