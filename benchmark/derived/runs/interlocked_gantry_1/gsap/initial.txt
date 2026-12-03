@@ -1,0 +1,42 @@
+function build(svg, gsap) {
+  const ns = "http://www.w3.org/2000/svg";
+  const nodes = Object.create(null);
+  function add(tag, id, fields) {
+    const element = document.createElementNS(ns, tag);
+    if (id) element.id = id;
+    for (const [name, value] of Object.entries(fields)) element.setAttribute(name, value);
+    svg.append(element);
+    nodes[id] = element;
+  }
+  const tl = gsap.timeline({ paused: true });
+  add("rect", "", { x: 0, y: 0, width: 320, height: 180, fill: "#E8F0EC" });
+  add("rect", "runnerRail", {"x":11,"y":64,"width":297,"height":5,"fill":"#A6B8AE"});
+  add("rect", "bridge", {"x":127,"y":53,"width":59,"height":23,"fill":"#36566C"});
+  add("rect", "elevatorLeft", {"x":176,"y":76,"width":5,"height":85,"fill":"#A6B8AE"});
+  add("rect", "elevatorRight", {"x":260,"y":76,"width":5,"height":85,"fill":"#A6B8AE"});
+  add("rect", "roof", {"x":175,"y":81,"width":91,"height":6,"fill":"#182C3C"});
+  add("rect", "meterHousing", {"x":290,"y":76,"width":14,"height":62,"fill":"#182C3C"});
+  add("rect", "flagHousing", {"x":16,"y":113,"width":132,"height":16,"fill":"#36566C"});
+  add("circle", "runner", {"cx":24,"cy":63,"r":8,"fill":"#CB613D"});
+  add("circle", "runnerHub", {"cx":24,"cy":63,"r":3,"fill":"#F7ECDC"});
+  add("rect", "deck", {"x":182,"y":134,"width":77,"height":17,"fill":"#4B9892"});
+  add("rect", "handle", {"x":201,"y":138,"width":35,"height":3,"fill":"#A3D2B9"});
+  add("circle", "meter", {"cx":297,"cy":125.66,"r":4,"fill":"#EFB956"});
+  add("circle", "arrivalFlag", {"cx":28,"cy":121,"r":4,"fill":"#EFB956"});
+  function tween(id, prop, keys) {
+    for (let i = 1; i < keys.length; i++) {
+      const [start] = keys[i - 1];
+      const [end, value] = keys[i];
+      const tween = prop === "pathX" ? { x: value } : prop === "pathY" ? { y: value } : {attr: {[prop]: value}};
+      tl.to(nodes[id], {...tween, duration: end - start, ease: "none", overwrite: false}, start);
+    }
+  }
+  tween("runner", "cx", [[0.31,24],[1.03173913,107],[1.767294686,107],[3.375990338,292]]);
+  tween("runnerHub", "cx", [[0.31,24],[1.03173913,107],[1.767294686,107],[3.375990338,292]]);
+  tween("deck", "y", [[1.03173913,134],[1.587294686,99],[2.763816425,99],[3.319371981,134]]);
+  tween("handle", "y", [[1.03173913,138],[1.587294686,103],[2.763816425,103],[3.319371981,138]]);
+  tween("meter", "cy", [[1.03173913,125.66],[1.587294686,102.56],[2.763816425,102.56],[3.319371981,125.66]]);
+  tween("arrivalFlag", "cx", [[1.03173913,28],[1.587294686,90],[2.763816425,90],[3.319371981,134]]);
+  tl.to({}, { duration: 8 }, 0);
+  return tl;
+}

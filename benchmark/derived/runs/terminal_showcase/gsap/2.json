@@ -1,0 +1,30 @@
+{
+  "scenario": "terminal_showcase",
+  "family": "terminal_showcase",
+  "method": "gsap",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 2,
+  "promptSha256": "e4bbcb9c5eebe831e5bec79234127da824d80ba632967a6af24be7a1497f5ffb",
+  "request": "Shift East to x=173 and increase its inspection to 0.72 seconds. Relief now travels at 98 units per second and should leave 0.39 seconds after lead clears. Delay the local train by 0.51 seconds from actual East clearance.",
+  "expected": "edit",
+  "usage": {
+    "input_tokens": 26924,
+    "cached_input_tokens": 22912,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1661,
+    "reasoning_output_tokens": 37
+  },
+  "tools": [],
+  "elapsedMs": 46844,
+  "infrastructure": [],
+  "previousSha256": "7777b38f2f3bb0721643cb12a56d37068bf205e5b625e33e63f8d7c88002003c",
+  "acceptedSha256": "34fa0f35907018b3bf322359d591b3a85f7d94448ee7bba605807232b52cc9d8",
+  "status": "accepted",
+  "failures": [],
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  }
+}

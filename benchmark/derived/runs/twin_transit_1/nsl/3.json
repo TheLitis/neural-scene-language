@@ -1,0 +1,36 @@
+{
+  "scenario": "twin_transit_1",
+  "family": "twin_transit",
+  "method": "nsl",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 3,
+  "promptSha256": "fcead0586999c30e3b7cd3bac7be1f9ff50a2246c9f49d11cfdd9be9da28faf6",
+  "request": "The two probes must now share the aperture for at least 1.19s. Hold the current trajectories and aperture geometry fixed. If these conditions cannot hold together, return the incompatible condition IDs before changing anything.",
+  "expected": "conflict",
+  "expectedConflicts": [
+    "TRACKS",
+    "WINDOW",
+    "MINIMUM"
+  ],
+  "usage": {
+    "input_tokens": 25924,
+    "cached_input_tokens": 22912,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 148,
+    "reasoning_output_tokens": 54
+  },
+  "tools": [],
+  "elapsedMs": 10671,
+  "infrastructure": [],
+  "previousSha256": "00550dc18669f98bf7f7555b665a35ba3766430dcf0c1b1b043bb74bcc2ea8ca",
+  "acceptedSha256": "00550dc18669f98bf7f7555b665a35ba3766430dcf0c1b1b043bb74bcc2ea8ca",
+  "status": "conflict_correct",
+  "claimedConflicts": [
+    "TRACKS",
+    "WINDOW",
+    "MINIMUM"
+  ],
+  "explanation": "Probe B enters the fixed window at 2.552687s, and probe A exits at 3.525821s. Their overlap lasts 0.973134s, below the required 1.19s.",
+  "failures": []
+}

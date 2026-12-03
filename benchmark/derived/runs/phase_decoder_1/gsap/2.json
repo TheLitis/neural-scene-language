@@ -1,0 +1,30 @@
+{
+  "scenario": "phase_decoder_1",
+  "family": "phase_decoder",
+  "method": "gsap",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 2,
+  "promptSha256": "ffca2e0b40142fd07065a8c61167724d0f44c34b55f266352294eee211fbf985",
+  "request": "Keep the current bend arrival and add a pause there through 1.71s. The scanner still reaches the final position on the accepted schedule. Carry the pause’s consequences through each detector pulse and mix.",
+  "expected": "edit",
+  "usage": {
+    "input_tokens": 26424,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1452,
+    "reasoning_output_tokens": 0
+  },
+  "tools": [],
+  "elapsedMs": 37068,
+  "infrastructure": [],
+  "previousSha256": "5ed8f8262431be7c55add375febce1fff932eb532c22bf634efc513e80b23336",
+  "acceptedSha256": "10d5d30acc1e009080e5daf22e91a1b6b6f0d22cc805fadd9ad4de95f9a72fae",
+  "status": "accepted",
+  "failures": [],
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  }
+}

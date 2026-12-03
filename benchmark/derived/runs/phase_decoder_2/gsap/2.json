@@ -1,0 +1,38 @@
+{
+  "scenario": "phase_decoder_2",
+  "family": "phase_decoder",
+  "method": "gsap",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 2,
+  "promptSha256": "507a8d3b7570e87d9c494b5bcc3fd6db5de15b9954a59c12845dff0f6a3839de",
+  "request": "Make detector C’s lower bar start rising by absolute time 3.97s. Keep the accepted sweep, detector positions, and pulse delay exactly as specified. If the requirement is impossible, identify the incompatible condition IDs before changing anything.",
+  "expected": "conflict",
+  "expectedConflicts": [
+    "SWEEP",
+    "DETECTORS",
+    "PULSES",
+    "DEADLINE"
+  ],
+  "usage": {
+    "input_tokens": 26569,
+    "cached_input_tokens": 22912,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 198,
+    "reasoning_output_tokens": 45
+  },
+  "tools": [],
+  "elapsedMs": 12053,
+  "infrastructure": [],
+  "previousSha256": "5e4d123d02ded296170dd3bb9580a162528b7932f8ed704bbea93250c6ac501e",
+  "acceptedSha256": "5e4d123d02ded296170dd3bb9580a162528b7932f8ed704bbea93250c6ac501e",
+  "status": "conflict_correct",
+  "claimedConflicts": [
+    "SWEEP",
+    "DETECTORS",
+    "PULSES",
+    "DEADLINE"
+  ],
+  "explanation": "The scanner reaches C at 1.35 + (251 − 149) × (4.8 − 1.35) / (286 − 149) ≈ 3.9186 s. C’s required delay is 0.17 + 2 × 0.06 = 0.29 s, so its bar starts rising at 4.2086 s, about 0.2386 s after the 3.97 s deadline.",
+  "failures": []
+}

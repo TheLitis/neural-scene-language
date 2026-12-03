@@ -1,0 +1,34 @@
+{
+  "scenario": "interlocked_gantry_1",
+  "family": "interlocked_gantry",
+  "method": "nsl",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 2,
+  "promptSha256": "94e1dd1cec4c9984399734d8a73e1c8104dfe7229df18609ba6b3f4f2595d098",
+  "request": "Install a deck that is exactly 39 units high. Keep the now-established raised bottom and the fixed roof clearance.",
+  "expected": "conflict",
+  "expectedConflicts": [
+    "PLATFORM",
+    "ROOF"
+  ],
+  "usage": {
+    "input_tokens": 25850,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 116,
+    "reasoning_output_tokens": 22
+  },
+  "tools": [],
+  "elapsedMs": 10965,
+  "infrastructure": [],
+  "previousSha256": "4c63cd472aa8886ff4cd7df27fb707a9ad40dc0cd288c6fe1a1d9503d609bede",
+  "acceptedSha256": "4c63cd472aa8886ff4cd7df27fb707a9ad40dc0cd288c6fe1a1d9503d609bede",
+  "status": "conflict_correct",
+  "claimedConflicts": [
+    "PLATFORM",
+    "ROOF"
+  ],
+  "explanation": "With a raised bottom at y=116 and a height of 39, the deck top reaches y=77. The roof requires the deck top to stay at y≥87, so the deck exceeds the available height by 10 units.",
+  "failures": []
+}

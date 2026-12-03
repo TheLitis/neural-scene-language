@@ -1,0 +1,88 @@
+function build(svg, gsap) {
+  const ns = "http://www.w3.org/2000/svg";
+  const nodes = Object.create(null);
+  function add(tag, id, fields) {
+    const element = document.createElementNS(ns, tag);
+    if (id) element.id = id;
+    for (const [name, value] of Object.entries(fields)) element.setAttribute(name, value);
+    svg.append(element);
+    nodes[id] = element;
+  }
+  const tl = gsap.timeline({ paused: true });
+  add("rect", "", { x: 0, y: 0, width: 320, height: 180, fill: "#E7EEE5" });
+  add("rect", "instrumentPanel", {"x":12,"y":9,"width":296,"height":45,"fill":"#182C3C"});
+  add("rect", "meterRail0", {"x":42,"y":18.2,"width":224,"height":1.6,"fill":"#36566C"});
+  add("rect", "meterRail1", {"x":42,"y":30.2,"width":224,"height":1.6,"fill":"#36566C"});
+  add("rect", "meterRail2", {"x":42,"y":42.2,"width":224,"height":1.6,"fill":"#36566C"});
+  add("rect", "meterStart", {"x":41,"y":15,"width":2,"height":32,"fill":"#A3D2B9"});
+  add("rect", "meterFinish", {"x":265,"y":15,"width":2,"height":32,"fill":"#A3D2B9"});
+  add("rect", "timingPanel", {"x":13,"y":57,"width":292,"height":12,"fill":"#182C3C"});
+  add("rect", "westSignalRail", {"x":39,"y":61,"width":96,"height":2,"fill":"#36566C"});
+  add("rect", "eastSignalRail", {"x":183,"y":61,"width":102,"height":2,"fill":"#36566C"});
+  add("rect", "lineUpper", {"x":7,"y":116,"width":306,"height":6,"fill":"#A6B8AE"});
+  add("rect", "lineLower", {"x":7,"y":153,"width":306,"height":6,"fill":"#A6B8AE"});
+  add("rect", "sleeper0", {"x":31,"y":159,"width":10,"height":4,"fill":"#36566C"});
+  add("rect", "sleeper1", {"x":79,"y":159,"width":10,"height":4,"fill":"#36566C"});
+  add("rect", "sleeper2", {"x":127,"y":159,"width":10,"height":4,"fill":"#36566C"});
+  add("rect", "sleeper3", {"x":175,"y":159,"width":10,"height":4,"fill":"#36566C"});
+  add("rect", "sleeper4", {"x":223,"y":159,"width":10,"height":4,"fill":"#36566C"});
+  add("rect", "sleeper5", {"x":271,"y":159,"width":10,"height":4,"fill":"#36566C"});
+  add("rect", "lead", {"x":62,"y":94,"width":29,"height":23,"fill":"#CB613D"});
+  add("rect", "leadRainstrip", {"x":66.35,"y":97,"width":14.5,"height":3,"fill":"#F7ECDC"});
+  add("circle", "leadLight", {"cx":85.2,"cy":105.5,"r":3.4,"fill":"#EFB956"});
+  add("circle", "leadWheelA", {"cx":68.38,"cy":116,"r":3,"fill":"#182C3C"});
+  add("circle", "leadWheelB", {"cx":83.75,"cy":116,"r":3,"fill":"#182C3C"});
+  add("rect", "relief", {"x":12,"y":94,"width":31,"height":23,"fill":"#4B9892"});
+  add("rect", "reliefRainstrip", {"x":16.65,"y":97,"width":15.5,"height":3,"fill":"#F7ECDC"});
+  add("circle", "reliefLight", {"cx":36.8,"cy":105.5,"r":3.4,"fill":"#EFB956"});
+  add("circle", "reliefWheelA", {"cx":18.82,"cy":116,"r":3,"fill":"#182C3C"});
+  add("circle", "reliefWheelB", {"cx":35.25,"cy":116,"r":3,"fill":"#182C3C"});
+  add("rect", "local", {"x":12,"y":131,"width":25,"height":23,"fill":"#696280"});
+  add("rect", "localRainstrip", {"x":15.75,"y":134,"width":12.5,"height":3,"fill":"#F7ECDC"});
+  add("circle", "localLight", {"cx":32,"cy":142.5,"r":3.4,"fill":"#EFB956"});
+  add("circle", "localWheelA", {"cx":17.5,"cy":153,"r":3,"fill":"#182C3C"});
+  add("circle", "localWheelB", {"cx":30.75,"cy":153,"r":3,"fill":"#182C3C"});
+  add("rect", "west", {"x":101,"y":75,"width":52,"height":48,"fill":"#36566C"});
+  add("rect", "westLintel", {"x":101,"y":71,"width":52,"height":8,"fill":"#182C3C"});
+  add("rect", "westLeftPost", {"x":101,"y":79,"width":3,"height":42,"fill":"#A3D2B9"});
+  add("rect", "westRightPost", {"x":150,"y":79,"width":3,"height":42,"fill":"#A3D2B9"});
+  add("rect", "east", {"x":171,"y":75,"width":48,"height":48,"fill":"#36566C"});
+  add("rect", "eastLintel", {"x":171,"y":71,"width":48,"height":8,"fill":"#182C3C"});
+  add("rect", "eastLeftPost", {"x":171,"y":79,"width":3,"height":42,"fill":"#A3D2B9"});
+  add("rect", "eastRightPost", {"x":216,"y":79,"width":3,"height":42,"fill":"#A3D2B9"});
+  add("circle", "leadMeter", {"cx":42,"cy":19,"r":4,"fill":"#CB613D"});
+  add("circle", "reliefMeter", {"cx":42,"cy":31,"r":4,"fill":"#4B9892"});
+  add("circle", "localMeter", {"cx":42,"cy":43,"r":4,"fill":"#696280"});
+  add("circle", "westSignal", {"cx":44,"cy":62,"r":4.4,"fill":"#EFB956"});
+  add("circle", "eastSignal", {"cx":188,"cy":62,"r":4.4,"fill":"#EFB956"});
+  function tween(id, prop, keys) {
+    for (let i = 1; i < keys.length; i++) {
+      const [start] = keys[i - 1];
+      const [end, value] = keys[i];
+      const tween = prop === "pathX" ? { x: value } : prop === "pathY" ? { y: value } : {attr: {[prop]: value}};
+      tl.to(nodes[id], {...tween, duration: end - start, ease: "none", overwrite: false}, start);
+    }
+  }
+  tween("lead", "x", [[0.42,62],[0.93010101,112.5],[1.40010101,112.5],[3.081919192,279]]);
+  tween("leadRainstrip", "x", [[0.42,66.35],[0.93010101,116.85],[1.40010101,116.85],[3.081919192,283.35]]);
+  tween("leadLight", "cx", [[0.42,85.2],[0.93010101,135.7],[1.40010101,135.7],[3.081919192,302.2]]);
+  tween("leadWheelA", "cx", [[0.42,68.38],[0.93010101,118.88],[1.40010101,118.88],[3.081919192,285.38]]);
+  tween("leadWheelB", "cx", [[0.42,83.75],[0.93010101,134.25],[1.40010101,134.25],[3.081919192,300.75]]);
+  tween("relief", "x", [[2.099191919,12],[4.141874846,179.5],[4.701874846,179.5],[5.256752895,225]]);
+  tween("reliefRainstrip", "x", [[2.099191919,16.65],[4.141874846,184.15],[4.701874846,184.15],[5.256752895,229.65]]);
+  tween("reliefLight", "cx", [[2.099191919,36.8],[4.141874846,204.3],[4.701874846,204.3],[5.256752895,249.8]]);
+  tween("reliefWheelA", "cx", [[2.099191919,18.82],[4.141874846,186.32],[4.701874846,186.32],[5.256752895,231.82]]);
+  tween("reliefWheelB", "cx", [[2.099191919,35.25],[4.141874846,202.75],[4.701874846,202.75],[5.256752895,248.25]]);
+  tween("local", "x", [[5.513582163,12],[8.366213742,283]]);
+  tween("localRainstrip", "x", [[5.513582163,15.75],[8.366213742,286.75]]);
+  tween("localLight", "cx", [[5.513582163,32],[8.366213742,303]]);
+  tween("localWheelA", "cx", [[5.513582163,17.5],[8.366213742,288.5]]);
+  tween("localWheelB", "cx", [[5.513582163,30.75],[8.366213742,301.75]]);
+  tween("leadMeter", "cx", [[0.42,42],[0.93010101,94.129032258],[1.40010101,94.129032258],[3.081919192,266]]);
+  tween("reliefMeter", "cx", [[2.099191919,42],[4.141874846,218.150234742],[4.701874846,218.150234742],[5.256752895,266]]);
+  tween("localMeter", "cx", [[5.513582163,42],[8.366213742,266]]);
+  tween("westSignal", "cx", [[2.009191919,44],[2.349191919,131]]);
+  tween("eastSignal", "cx", [[5.383582163,188],[5.723582163,280]]);
+  tl.to({}, { duration: 12 }, 0);
+  return tl;
+}

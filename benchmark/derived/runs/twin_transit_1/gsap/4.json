@@ -1,0 +1,30 @@
+{
+  "scenario": "twin_transit_1",
+  "family": "twin_transit",
+  "method": "gsap",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 4,
+  "promptSha256": "e6f3c80763a588b54373a3117c6c4d62595b1b3cc1b153a45e5aab0531c6282b",
+  "request": "Move the aperture 11 units left from its accepted center. Widen it by 13 units in total about the new center, and give A a focus weight of 1.5 times B’s. Preserve both probe trajectories and the accepted reset behavior.",
+  "expected": "edit",
+  "usage": {
+    "input_tokens": 20770,
+    "cached_input_tokens": 14080,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1634,
+    "reasoning_output_tokens": 0
+  },
+  "tools": [],
+  "elapsedMs": 40073,
+  "infrastructure": [],
+  "previousSha256": "1595c4f6b137b22b3845905d806c7819e46f77bececdc797ec756d6d042816e3",
+  "acceptedSha256": "142f2994e73d3c97fc08dd39a43c14c6e7eaeb37e749600ae8ec6ed408cdeb2e",
+  "status": "accepted",
+  "failures": [],
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  }
+}

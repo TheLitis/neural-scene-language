@@ -1,0 +1,67 @@
+nsl 0.1
+scene 320 180 duration 12 fps 20 bg #E7EEE5
+rect instrumentPanel x=12 y=9 w=296 h=45 fill=#182C3C
+rect meterRail0 x=42 y=18.2 w=224 h=1.6 fill=#36566C
+rect meterRail1 x=42 y=30.2 w=224 h=1.6 fill=#36566C
+rect meterRail2 x=42 y=42.2 w=224 h=1.6 fill=#36566C
+rect meterStart x=41 y=15 w=2 h=32 fill=#A3D2B9
+rect meterFinish x=265 y=15 w=2 h=32 fill=#A3D2B9
+rect timingPanel x=13 y=57 w=292 h=12 fill=#182C3C
+rect westSignalRail x=39 y=61 w=96 h=2 fill=#36566C
+rect eastSignalRail x=183 y=61 w=102 h=2 fill=#36566C
+rect lineUpper x=7 y=116 w=306 h=6 fill=#A6B8AE
+rect lineLower x=7 y=153 w=306 h=6 fill=#A6B8AE
+rect sleeper0 x=31 y=159 w=10 h=4 fill=#36566C
+rect sleeper1 x=79 y=159 w=10 h=4 fill=#36566C
+rect sleeper2 x=127 y=159 w=10 h=4 fill=#36566C
+rect sleeper3 x=175 y=159 w=10 h=4 fill=#36566C
+rect sleeper4 x=223 y=159 w=10 h=4 fill=#36566C
+rect sleeper5 x=271 y=159 w=10 h=4 fill=#36566C
+rect lead y=94 w=29 h=23 fill=#CB613D
+rect leadRainstrip y=97 w=14.5 h=3 fill=#F7ECDC
+circle leadLight y=105.5 r=3.4 fill=#EFB956
+circle leadWheelA y=116 r=3 fill=#182C3C
+circle leadWheelB y=116 r=3 fill=#182C3C
+rect relief y=94 w=31 h=23 fill=#4B9892
+rect reliefRainstrip y=97 w=15.5 h=3 fill=#F7ECDC
+circle reliefLight y=105.5 r=3.4 fill=#EFB956
+circle reliefWheelA y=116 r=3 fill=#182C3C
+circle reliefWheelB y=116 r=3 fill=#182C3C
+rect local y=131 w=25 h=23 fill=#696280
+rect localRainstrip y=134 w=12.5 h=3 fill=#F7ECDC
+circle localLight y=142.5 r=3.4 fill=#EFB956
+circle localWheelA y=153 r=3 fill=#182C3C
+circle localWheelB y=153 r=3 fill=#182C3C
+rect west x=101 y=75 w=52 h=48 fill=#36566C
+rect westLintel x=101 y=71 w=52 h=8 fill=#182C3C
+rect westLeftPost x=101 y=79 w=3 h=42 fill=#A3D2B9
+rect westRightPost x=150 y=79 w=3 h=42 fill=#A3D2B9
+rect east x=171 y=75 w=48 h=48 fill=#36566C
+rect eastLintel x=171 y=71 w=48 h=8 fill=#182C3C
+rect eastLeftPost x=171 y=79 w=3 h=42 fill=#A3D2B9
+rect eastRightPost x=216 y=79 w=3 h=42 fill=#A3D2B9
+circle leadMeter y=19 r=4 fill=#CB613D
+circle reliefMeter y=31 r=4 fill=#4B9892
+circle localMeter y=43 r=4 fill=#696280
+circle westSignal y=62 r=4.4 fill=#EFB956
+circle eastSignal y=62 r=4.4 fill=#EFB956
+track lead.x = 0.42:62 -> 0.93010101:112.5 -> 1.40010101:112.5 -> 3.081919192:279
+track leadRainstrip.x = 0.42:66.35 -> 0.93010101:116.85 -> 1.40010101:116.85 -> 3.081919192:283.35
+track leadLight.x = 0.42:85.2 -> 0.93010101:135.7 -> 1.40010101:135.7 -> 3.081919192:302.2
+track leadWheelA.x = 0.42:68.38 -> 0.93010101:118.88 -> 1.40010101:118.88 -> 3.081919192:285.38
+track leadWheelB.x = 0.42:83.75 -> 0.93010101:134.25 -> 1.40010101:134.25 -> 3.081919192:300.75
+track relief.x = 2.099191919:12 -> 4.141874846:179.5 -> 4.701874846:179.5 -> 5.256752895:225
+track reliefRainstrip.x = 2.099191919:16.65 -> 4.141874846:184.15 -> 4.701874846:184.15 -> 5.256752895:229.65
+track reliefLight.x = 2.099191919:36.8 -> 4.141874846:204.3 -> 4.701874846:204.3 -> 5.256752895:249.8
+track reliefWheelA.x = 2.099191919:18.82 -> 4.141874846:186.32 -> 4.701874846:186.32 -> 5.256752895:231.82
+track reliefWheelB.x = 2.099191919:35.25 -> 4.141874846:202.75 -> 4.701874846:202.75 -> 5.256752895:248.25
+track local.x = 5.513582163:12 -> 8.366213742:283
+track localRainstrip.x = 5.513582163:15.75 -> 8.366213742:286.75
+track localLight.x = 5.513582163:32 -> 8.366213742:303
+track localWheelA.x = 5.513582163:17.5 -> 8.366213742:288.5
+track localWheelB.x = 5.513582163:30.75 -> 8.366213742:301.75
+track leadMeter.x = 0.42:42 -> 0.93010101:94.129032258 -> 1.40010101:94.129032258 -> 3.081919192:266
+track reliefMeter.x = 2.099191919:42 -> 4.141874846:218.150234742 -> 4.701874846:218.150234742 -> 5.256752895:266
+track localMeter.x = 5.513582163:42 -> 8.366213742:266
+track westSignal.x = 2.009191919:44 -> 2.349191919:131
+track eastSignal.x = 5.383582163:188 -> 5.723582163:280

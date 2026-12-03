@@ -1,0 +1,30 @@
+{
+  "scenario": "twin_transit_2",
+  "family": "twin_transit",
+  "method": "nsl",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 2,
+  "promptSha256": "d7c645e8874835162cfd56cf44b3244143a1ea18722f329d9b692e70d0d379d1",
+  "request": "Delay B’s launch by 0.44s while holding its accepted finish time. Advance A’s finish by 0.18s while holding its accepted launch time. Retain the aperture and recompute the consequences for the transit and tracking marks.",
+  "expected": "edit",
+  "usage": {
+    "input_tokens": 25987,
+    "cached_input_tokens": 22912,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1066,
+    "reasoning_output_tokens": 440
+  },
+  "tools": [],
+  "elapsedMs": 31310,
+  "infrastructure": [],
+  "previousSha256": "1d1213efee49bda540031a516df324575baccc054702e16c50a6628ab1a462b8",
+  "acceptedSha256": "6f9e122b1402db197262ea0bfd72d8cc03da295b1bca6249b1b7662d81f9a960",
+  "status": "accepted",
+  "failures": [],
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  }
+}

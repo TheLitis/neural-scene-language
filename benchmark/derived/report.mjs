@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { methods } from '../calibration/fixtures.mjs';
@@ -84,6 +84,28 @@ const lines = ['# Правки с вычисляемыми последстви�
   ])),
   '[Протокол и воспроизведение](protocol.md) · [Параметры запуска](runs/metadata.json)', '',
 ];
+if (methods.every(m => summary[m].complete[0] === compared.length && compared.length > 0)) {
+  lines.push('## Что удалось различить', '',
+    'Точность достигла потолка во всех трёх методах. Проверка не выявила ошибок геометрии, координации или структуры ответа. Правила сцены и действующие обязательства модель получала на каждом шаге. В такой постановке преимущество в 20 процентных пунктов на этом наборе недостижимо.',
+    '', 'Для следующего сравнения важна сложность связей. Подходящий сценарий включает несколько частей мира, ограничения, действующие на протяжении интервала, и правки, которые меняют одну часть вместе со всеми её последствиями. Модель должна уметь извлекать прежние обязательства из принятого проекта. Сравнение должно давать всем методам одинаковый доступ к этим сведениям.', '');
+}
+const visual = join(root, 'media', 'terminal_showcase.gif');
+if (existsSync(visual)) lines.push('## Терминал из 45 фигур', '',
+  'Три столбца показывают исходную сцену и последние принятые программы модели. Сдвиг пункта пропуска меняет остановки двух поездов, старт третьего, показания панели и задержки сигналов.', '',
+  ...table(['Метод', 'Полная цепочка', 'Выходные токены за четыре шага'],
+    methods.map(m => {
+      const task = all.find(x => x.id === 'terminal_showcase');
+      return [names[m], full(task,m) ? 'Да' : 'Нет', fmt.format(total([task],m,'output_tokens'))];
+    })),
+  '![Сравнение реализаций терминала](media/terminal_showcase.gif)', '',
+  '[Анимация в MP4](media/terminal_showcase.mp4) · [Квитанции исходного NSL](runs/terminal_showcase/nsl/4.json)', '');
+const proofPath = join(root, 'media', 'native-terminal.json');
+if (existsSync(proofPath)) {
+  const proof = json(proofPath);
+  lines.push('## Проверка нового инструмента', '',
+    `В отдельной авторской реализации терминала моменты прохождения ворот вычисляются функцией \`crossing\`. Проверены исходник, три выполнимые правки и атомарный отказ при попытке провести слишком широкий состав. Для каждого состояния сверено ${proof.proofs[0].geometrySamples} поз. Сравнение по модели выше выполнено на исходном NSL 0.1.`,
+    '', '[Авторский исходник](../../examples/freight-terminal.nsl) · [Проверка](media/native-terminal.json) · [Финальная анимация](media/native-terminal.mp4)', '');
+}
 writeFileSync(join(root, 'results.md'), lines.join('\n'), 'utf8');
 writeFileSync(join(root, 'summary.json'), JSON.stringify({model:metadata.model, effort:metadata.effort,
   scenarios:all.length, paired:compared.length, summary, pairs}, null, 2) + '\n');

@@ -1,0 +1,30 @@
+{
+  "scenario": "phase_decoder_2",
+  "family": "phase_decoder",
+  "method": "gsap",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 4,
+  "promptSha256": "da5b7a7a51637635d333512cbea3eeb16c21abf11e13a8a7d0600817747efe66",
+  "request": "Advance the scanner’s finishing time by 0.23s from its accepted value. Set the common rise duration to 0.54s and the fall duration to 0.51s, keeping the detector-specific rise additions. Keep the accepted bend schedule, geometry and mix rule.",
+  "expected": "edit",
+  "usage": {
+    "input_tokens": 26568,
+    "cached_input_tokens": 22912,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1564,
+    "reasoning_output_tokens": 0
+  },
+  "tools": [],
+  "elapsedMs": 38243,
+  "infrastructure": [],
+  "previousSha256": "e54fc928fdce90387a50f671c8b4f3c6e362131c776c6ace23ba86cecab19eb1",
+  "acceptedSha256": "1ddd2a2989cba5c7c6033a6750c5bd6ae992b2a10c8f67c334fc57203ae21c7c",
+  "status": "accepted",
+  "failures": [],
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "scenario": "phase_decoder_1",
+  "family": "phase_decoder",
+  "method": "js",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 2,
+  "promptSha256": "82c1499e3a94e2af1a8ebbaa45f99e8a7dd155f777bc2c7eabd8ae113849c7ab",
+  "request": "Keep the current bend arrival and add a pause there through 1.71s. The scanner still reaches the final position on the accepted schedule. Carry the pause’s consequences through each detector pulse and mix.",
+  "expected": "edit",
+  "usage": {
+    "input_tokens": 26360,
+    "cached_input_tokens": 22912,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1050,
+    "reasoning_output_tokens": 0
+  },
+  "tools": [],
+  "elapsedMs": 31773,
+  "infrastructure": [],
+  "previousSha256": "83a81a2b69efc15c2c631e8ac4fdc947af86abb9c74ec7cba3084bffd8c6e315",
+  "acceptedSha256": "1cff5c5e125d2e5e738e19005f590101e9faa05131d96ac586235f49f700a4a4",
+  "status": "accepted",
+  "failures": [],
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  }
+}

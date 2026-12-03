@@ -1,0 +1,52 @@
+function build({scene, rect, circle, path, value, event, bind, track, place, covered}) {
+  scene({width:320, height:180, duration:6, fps:24, bg:'#101D32'});
+
+  const center = 169;
+  const span = 68;
+  const left = center - span / 2;
+  const right = center + span / 2;
+
+  rect('field', {x:13, y:19, w:294, h:102, fill:'#1C2E48'});
+  rect('readout', {x:13, y:131, w:294, h:35, fill:'#1C2E48'});
+  rect('gateWash', {x:left, y:24, w:span, h:92, fill:'#273C5B'});
+  rect('gateLeft', {x:left - 1, y:24, w:2, h:92, fill:'#AC9AF9'});
+  rect('gateRight', {x:right - 1, y:24, w:2, h:92, fill:'#AC9AF9'});
+  rect('lane_a', {x:19, y:49, w:282, h:2, fill:'#375773'});
+  rect('lane_b', {x:19, y:89, w:282, h:2, fill:'#375773'});
+  rect('scopeGuide', {x:19, y:106, w:282, h:3, fill:'#647D9D'});
+  circle('probe_a', {y:50, r:6, fill:'#56D4B5'});
+  circle('spark_a', {y:50, r:2, fill:'#F3F4EC'});
+  rect('gain_a', {x:42, w:17, fill:'#56D4B5'});
+  circle('probe_b', {y:90, r:6, fill:'#F4B459'});
+  circle('spark_b', {y:90, r:2, fill:'#F3F4EC'});
+  rect('gain_b', {x:73, w:17, fill:'#F4B459'});
+  rect('focus', {y:101, w:6, h:12, fill:'#F3F4EC'});
+  rect('exposure', {x:165, y:143, h:9, fill:'#EE748A'});
+  circle('exposureTip', {y:147.5, r:2, fill:'#F3F4EC'});
+
+  const trajectoryA = [[0.25, 26], [5.21, 294]];
+  const trajectoryB = [[0.95, 294], [5.67, 26]];
+  track('probe_a.x', trajectoryA);
+  track('probe_b.x', trajectoryB);
+  bind('spark_a.x', 'probe_a.x - 10');
+  bind('spark_b.x', 'probe_b.x + 10');
+  bind('focus.x', '(1.75 * probe_a.x + probe_b.x) / 2.75 - focus.w / 2');
+
+  function crossingTime([[t0, x0], [t1, x1]], edge) {
+    return t0 + (edge - x0) * (t1 - t0) / (x1 - x0);
+  }
+  const entryA = crossingTime(trajectoryA, left);
+  const exitA = crossingTime(trajectoryA, right);
+  const entryB = crossingTime(trajectoryB, right);
+  const exitB = crossingTime(trajectoryB, left);
+  const sharedEntry = Math.max(entryA, entryB);
+  const sharedExit = Math.min(exitA, exitB);
+  const decay = 0.36;
+
+  track('gain_a.h', [[entryA, 4], [exitA, 18], [exitA + decay, 4]]);
+  bind('gain_a.y', '156 - gain_a.h');
+  track('gain_b.h', [[entryB, 4], [exitB, 18], [exitB + decay, 4]]);
+  bind('gain_b.y', '156 - gain_b.h');
+  track('exposure.w', [[sharedEntry, 5], [sharedExit, 92], [sharedExit + decay, 5]]);
+  bind('exposureTip.x', 'exposure.right + 4');
+}

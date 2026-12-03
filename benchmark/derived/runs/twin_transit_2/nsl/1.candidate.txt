@@ -1,0 +1,30 @@
+nsl 0.1
+scene 320 180 duration 6 fps 24 bg #101D32
+rect field x=13 y=19 w=294 h=102 fill=#1C2E48
+rect readout x=13 y=131 w=294 h=35 fill=#1C2E48
+rect gateWash x=135.5 y=24 w=75 h=92 fill=#273C5B
+rect gateLeft x=134.5 y=24 w=2 h=92 fill=#AC9AF9
+rect gateRight x=209.5 y=24 w=2 h=92 fill=#AC9AF9
+rect lane_a x=19 y=49 w=282 h=2 fill=#375773
+rect lane_b x=19 y=89 w=282 h=2 fill=#375773
+rect scopeGuide x=19 y=106 w=282 h=3 fill=#647D9D
+circle probe_a y=50 r=6 fill=#56D4B5
+circle spark_a y=50 r=2 fill=#F3F4EC
+rect gain_a x=42 w=17 fill=#56D4B5
+circle probe_b y=90 r=6 fill=#F4B459
+circle spark_b y=90 r=2 fill=#F3F4EC
+rect gain_b x=73 w=17 fill=#F4B459
+rect focus y=101 w=6 h=12 fill=#F3F4EC
+rect exposure x=165 y=143 h=9 fill=#EE748A
+circle exposureTip y=147.5 r=2 fill=#F3F4EC
+track probe_a.x = 0.37:26 -> 5.31:294
+track spark_a.x = 0.37:16 -> 5.31:284
+track gain_a.y = 2.388396:152 -> 3.770858:138 -> 4.130858:152
+track gain_a.h = 2.388396:4 -> 3.770858:18 -> 4.130858:4
+track probe_b.x = 0.63:294 -> 5.6:26
+track spark_b.x = 0.63:304 -> 5.6:36
+track gain_b.y = 2.178489:152 -> 3.569347:138 -> 3.929347:152
+track gain_b.h = 2.178489:4 -> 3.569347:18 -> 3.929347:4
+track focus.x = 0.37:120.454545 -> 0.63:129.430622 -> 5.31:199.231937 -> 5.6:193.545455
+track exposure.w = 2.388396:5 -> 3.569347:92 -> 3.929347:5
+track exposureTip.x = 2.388396:174 -> 3.569347:261 -> 3.929347:174

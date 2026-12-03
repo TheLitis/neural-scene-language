@@ -1,0 +1,6 @@
+{
+  "kind": "conflict",
+  "source": "",
+  "conflicts": ["PLATFORM", "ROOF"],
+  "explanation": "With its bottom at y=116, a 39-unit deck has its top at y=77. The roof requires the top to stay at y≥87, so the maximum deck height is 29 units."
+}

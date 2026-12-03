@@ -1,0 +1,6 @@
+{
+  "kind": "conflict",
+  "source": "",
+  "conflicts": ["SWEEP", "DETECTORS", "PULSES", "DEADLINE"],
+  "explanation": "The scanner reaches C at 1.35 + (251 − 149) × (4.8 − 1.35) / (286 − 149) ≈ 3.9186 s. C’s required delay is 0.17 + 2 × 0.06 = 0.29 s, so its bar starts rising at 4.2086 s, about 0.2386 s after the 3.97 s deadline."
+}

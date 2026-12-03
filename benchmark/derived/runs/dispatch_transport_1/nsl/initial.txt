@@ -1,0 +1,23 @@
+nsl 0.1
+scene 320 180 duration 8 fps 20 bg #E8F0EC
+rect signalPanel x=14 y=14 w=291 h=27 fill=#182C3C
+rect signalRail x=29 y=26 w=255 h=3 fill=#36566C
+rect signalMark x=119 y=22 w=10 h=11 fill=#36566C
+rect upperRail x=8 y=118 w=304 h=5 fill=#A6B8AE
+rect lowerRail x=8 y=153 w=304 h=5 fill=#A6B8AE
+rect carA y=93 w=32 h=25 fill=#CB613D
+rect carAStripe y=98 w=9.28 h=4 fill=#F7ECDC
+circle carALamp y=105.5 r=3 fill=#EFB956
+rect carB y=133 w=34 h=20 fill=#4B9892
+rect carBStripe y=138 w=9.86 h=4 fill=#F7ECDC
+circle carBLamp y=143 r=3 fill=#EFB956
+rect portal x=115 y=75 w=64 h=47 fill=#36566C
+rect portalHeader x=115 y=71 w=64 h=6 fill=#182C3C
+circle dispatch y=27 r=5 fill=#EFB956
+track carA.x = 0.31:16 -> 1.415769231:131 -> 1.835769231:131 -> 3.210769231:274
+track carAStripe.x = 0.31:21.76 -> 1.415769231:136.76 -> 1.835769231:136.76 -> 3.210769231:279.76
+track carALamp.x = 0.31:41.28 -> 1.415769231:156.28 -> 1.835769231:156.28 -> 3.210769231:299.28
+track carB.x = 2.567307692:16 -> 5.20648295:272
+track carBStripe.x = 2.567307692:22.12 -> 5.20648295:278.12
+track carBLamp.x = 2.567307692:42.86 -> 5.20648295:298.86
+track dispatch.x = 2.497307692:30 -> 2.777307692:124 -> 5.20648295:124 -> 5.64648295:283

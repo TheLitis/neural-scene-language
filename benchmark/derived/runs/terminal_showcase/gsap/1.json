@@ -1,0 +1,30 @@
+{
+  "scenario": "terminal_showcase",
+  "family": "terminal_showcase",
+  "method": "gsap",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 1,
+  "promptSha256": "1ee37332a1632433d6852c2b1a4e55b4de59d1047f3a0a639540c1ca53530ffc",
+  "request": "Move West to x=116 without changing its width. Launch the lead at t=0.57, use 91 units per second, and wait 0.78 seconds beneath West. Re-time the entire dispatch, including all dashboard meters and both release signals.",
+  "expected": "edit",
+  "usage": {
+    "input_tokens": 28097,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1622,
+    "reasoning_output_tokens": 0
+  },
+  "tools": [],
+  "elapsedMs": 40833,
+  "infrastructure": [],
+  "previousSha256": "e9189faef5ea70f77824b177e55ec1364fbfec203d3976b1a1ddc47349f065c7",
+  "acceptedSha256": "7777b38f2f3bb0721643cb12a56d37068bf205e5b625e33e63f8d7c88002003c",
+  "status": "accepted",
+  "failures": [],
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  }
+}

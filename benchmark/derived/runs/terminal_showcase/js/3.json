@@ -1,0 +1,36 @@
+{
+  "scenario": "terminal_showcase",
+  "family": "terminal_showcase",
+  "method": "js",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 3,
+  "promptSha256": "74039fb4b3dc8ec91c3049693897d72ee0e0ae591b63d01a1ee7cc9b8bd5cf8c",
+  "request": "Use a rigid lead train of exactly width 60. The West arch dimensions are fixed for this request. The lead may not change height or orientation, and must still fit completely under West while stopped.",
+  "expected": "conflict",
+  "expectedConflicts": [
+    "LOAD",
+    "WEST",
+    "LEAD"
+  ],
+  "usage": {
+    "input_tokens": 27192,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 156,
+    "reasoning_output_tokens": 63
+  },
+  "tools": [],
+  "elapsedMs": 17597,
+  "infrastructure": [],
+  "previousSha256": "e15b1bccab1f7a774c76e148d6887acc99edd27fec975f7c620b9b29fa7afece",
+  "acceptedSha256": "e15b1bccab1f7a774c76e148d6887acc99edd27fec975f7c620b9b29fa7afece",
+  "status": "conflict_correct",
+  "claimedConflicts": [
+    "WEST",
+    "LOAD",
+    "LEAD"
+  ],
+  "explanation": "The fixed West arch spans x=116 to x=168. Centered beneath it, the rigid 60-unit lead spans x=112 to x=172, leaving 4 units exposed on each side throughout the stop.",
+  "failures": []
+}

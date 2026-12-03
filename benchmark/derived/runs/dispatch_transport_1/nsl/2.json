@@ -1,0 +1,30 @@
+{
+  "scenario": "dispatch_transport_1",
+  "family": "dispatch_transport",
+  "method": "nsl",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 2,
+  "promptSha256": "74d14411c1bb0a31c1d0b522271464699e540ab833f4d2b08f0addd09e4ce5bb",
+  "request": "Fit A with a 47-by-30 load and increase the clearance-to-B wait to 0.43 seconds. Keep the established appearance and derived details.",
+  "expected": "edit",
+  "usage": {
+    "input_tokens": 25962,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 850,
+    "reasoning_output_tokens": 202
+  },
+  "tools": [],
+  "elapsedMs": 24977,
+  "infrastructure": [],
+  "previousSha256": "08d228b20ef91544c687b935cb87d83be0ae3cb0850ffdc71679b44e8d468e84",
+  "acceptedSha256": "2c14b4b7c57628ccc4667d4e0a063b70ac44c385604559406531c4662deeec02",
+  "status": "accepted",
+  "failures": [],
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  }
+}

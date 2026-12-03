@@ -1,0 +1,30 @@
+{
+  "scenario": "phase_decoder_1",
+  "family": "phase_decoder",
+  "method": "nsl",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 1,
+  "promptSha256": "1b94839139af19e4065374ed6935fb8c3b4d36010ec161a64809fe5a2d5e634a",
+  "request": "Move detector C’s center to x=246 and move the scanner’s change of speed to 1.23s. Keep the bend position and the scanner’s start/end schedule. Keep the current acquisition and mix rules.",
+  "expected": "edit",
+  "usage": {
+    "input_tokens": 26265,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 863,
+    "reasoning_output_tokens": 187
+  },
+  "tools": [],
+  "elapsedMs": 25050,
+  "infrastructure": [],
+  "previousSha256": "36b9e04f2b1a284e2687aec630988c05dd686ec4ad8ed0730c468dcfd0b3aabd",
+  "acceptedSha256": "800d334bb2fee59e82345a2a3dfe69fe3478fc58059af3ce2d24f32f27f0c5d1",
+  "status": "accepted",
+  "failures": [],
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  }
+}

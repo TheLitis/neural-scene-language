@@ -1,0 +1,30 @@
+{
+  "scenario": "interlocked_gantry_2",
+  "family": "interlocked_gantry",
+  "method": "gsap",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 2,
+  "promptSha256": "993b681cc05f460871119c12b818c03f7de59c19d77e14391ab5c2baee44b607",
+  "request": "Install a 24-unit-high deck and set its raised bottom to 118. Respect the roof and retain the accepted behavior of the runner, meter and flag.",
+  "expected": "edit",
+  "usage": {
+    "input_tokens": 26333,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1291,
+    "reasoning_output_tokens": 0
+  },
+  "tools": [],
+  "elapsedMs": 34083,
+  "infrastructure": [],
+  "previousSha256": "6535c9dc83923b933784bb9638bf7907ac43dd2884e78a9b0adadfe450cc4afa",
+  "acceptedSha256": "f9b80583231d1781e56a3f10b1f7f8011deb35ede77670e1f552cbc7c94afa93",
+  "status": "accepted",
+  "failures": [],
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  }
+}

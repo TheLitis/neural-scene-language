@@ -1,0 +1,37 @@
+{
+  "architecture": "Manually authored NSL program with derived events, verified against the independent terminal oracle",
+  "scenario": "terminal_showcase",
+  "shapes": 45,
+  "proofs": [
+    {
+      "step": 0,
+      "geometrySamples": 481,
+      "changedLiterals": 0,
+      "outcome": "matched"
+    },
+    {
+      "step": 1,
+      "geometrySamples": 481,
+      "changedLiterals": 4,
+      "outcome": "matched"
+    },
+    {
+      "step": 2,
+      "geometrySamples": 481,
+      "changedLiterals": 5,
+      "outcome": "matched"
+    },
+    {
+      "step": 3,
+      "geometrySamples": 481,
+      "changedLiterals": 1,
+      "outcome": "conflict-and-rollback"
+    },
+    {
+      "step": 4,
+      "geometrySamples": 481,
+      "changedLiterals": 4,
+      "outcome": "matched"
+    }
+  ]
+}

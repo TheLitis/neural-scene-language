@@ -1,0 +1,6 @@
+{
+  "kind": "conflict",
+  "source": "",
+  "conflicts": ["PORTAL", "CARS", "COVER"],
+  "explanation": "A is 71 units wide and the fixed portal is 60 units wide. At the centered stop, 5.5 units of A extend beyond each side of the portal, making full concealment impossible."
+}

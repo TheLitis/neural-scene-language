@@ -1,0 +1,6 @@
+{
+  "kind": "conflict",
+  "source": "",
+  "conflicts": ["WEST", "LOAD", "LEAD"],
+  "explanation": "West spans x=116 to x=168. Centered under it, the rigid 60-unit lead spans x=112 to x=172, leaving 4 units exposed on each side throughout the stop."
+}

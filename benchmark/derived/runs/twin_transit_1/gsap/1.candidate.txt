@@ -1,0 +1,64 @@
+function build(svg, gsap) {
+  const ns = "http://www.w3.org/2000/svg";
+  const nodes = Object.create(null);
+  function add(tag, id, fields) {
+    const element = document.createElementNS(ns, tag);
+    if (id) element.id = id;
+    for (const [name, value] of Object.entries(fields)) element.setAttribute(name, value);
+    svg.append(element);
+    nodes[id] = element;
+  }
+  const tl = gsap.timeline({ paused: true });
+  const span = 68;
+  const left = 169 - span / 2;
+  const right = left + span;
+  add("rect", "", { x: 0, y: 0, width: 320, height: 180, fill: "#101D32" });
+  add("rect", "field", { x: 13, y: 19, width: 294, height: 102, fill: "#1C2E48" });
+  add("rect", "readout", { x: 13, y: 131, width: 294, height: 35, fill: "#1C2E48" });
+  add("rect", "gateWash", { x: left, y: 24, width: span, height: 92, fill: "#273C5B" });
+  add("rect", "gateLeft", { x: left - 1, y: 24, width: 2, height: 92, fill: "#AC9AF9" });
+  add("rect", "gateRight", { x: right - 1, y: 24, width: 2, height: 92, fill: "#AC9AF9" });
+  add("rect", "lane_a", { x: 19, y: 49, width: 282, height: 2, fill: "#375773" });
+  add("rect", "lane_b", { x: 19, y: 89, width: 282, height: 2, fill: "#375773" });
+  add("rect", "scopeGuide", { x: 19, y: 106, width: 282, height: 3, fill: "#647D9D" });
+  add("circle", "probe_a", { cx: 26, cy: 50, r: 6, fill: "#56D4B5" });
+  add("circle", "spark_a", { cx: 16, cy: 50, r: 2, fill: "#F3F4EC" });
+  add("rect", "gain_a", { x: 42, y: 152, width: 17, height: 4, fill: "#56D4B5" });
+  add("circle", "probe_b", { cx: 294, cy: 90, r: 6, fill: "#F4B459" });
+  add("circle", "spark_b", { cx: 304, cy: 90, r: 2, fill: "#F3F4EC" });
+  add("rect", "gain_b", { x: 73, y: 152, width: 17, height: 4, fill: "#F4B459" });
+  add("rect", "focus", { x: 120.454545, y: 101, width: 6, height: 12, fill: "#F3F4EC" });
+  add("rect", "exposure", { x: 165, y: 143, width: 5, height: 9, fill: "#EE748A" });
+  add("circle", "exposureTip", { cx: 174, cy: 147.5, r: 2, fill: "#F3F4EC" });
+  function tween(id, prop, keys) {
+    for (let i = 1; i < keys.length; i++) {
+      const [start] = keys[i - 1];
+      const [end, value] = keys[i];
+      tl.to(nodes[id], { attr: { [prop]: value }, duration: end - start, ease: "none", overwrite: false }, start);
+    }
+  }
+  function timeA(x) { return 0.25 + (x - 26) * (5.39 - 0.25) / 268; }
+  function timeB(x) { return 0.51 + (294 - x) * (5.67 - 0.51) / 268; }
+  const entryA = timeA(left);
+  const exitA = timeA(right);
+  const entryB = timeB(right);
+  const exitB = timeB(left);
+  function pulse(id, prop, entry, exit, base, peak) {
+    tween(id, prop, [[entry, base], [exit, peak], [exit + 0.36, base]]);
+  }
+  tween("probe_a", "cx", [[0.25, 26], [5.39, 294]]);
+  tween("spark_a", "cx", [[0.25, 16], [5.39, 284]]);
+  pulse("gain_a", "y", entryA, exitA, 152, 138);
+  pulse("gain_a", "height", entryA, exitA, 4, 18);
+  tween("probe_b", "cx", [[0.51, 294], [5.67, 26]]);
+  tween("spark_b", "cx", [[0.51, 304], [5.67, 36]]);
+  pulse("gain_b", "y", entryB, exitB, 152, 138);
+  pulse("gain_b", "height", entryB, exitB, 4, 18);
+  tween("focus", "x", [[0.25, 120.454545], [0.51, 129.081358], [5.39, 198.833686], [5.67, 193.545455]]);
+  const sharedEntry = Math.max(entryA, entryB);
+  const sharedExit = Math.min(exitA, exitB);
+  pulse("exposure", "width", sharedEntry, sharedExit, 5, 92);
+  pulse("exposureTip", "cx", sharedEntry, sharedExit, 174, 261);
+  tl.to({}, { duration: 6 }, 0);
+  return tl;
+}

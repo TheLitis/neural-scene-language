@@ -1,0 +1,30 @@
+{
+  "scenario": "interlocked_gantry_2",
+  "family": "interlocked_gantry",
+  "method": "js",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 4,
+  "promptSha256": "96143936814539415de60635d366195a140515105a3f46e9d7b5546e7e7ca179",
+  "request": "Make the bridge width 63 and the deck height 25. Depart at 0.58 seconds, leaving the approach clearance and current speeds unchanged. Maintain all dependent movements.",
+  "expected": "edit",
+  "usage": {
+    "input_tokens": 26301,
+    "cached_input_tokens": 22912,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 928,
+    "reasoning_output_tokens": 0
+  },
+  "tools": [],
+  "elapsedMs": 28672,
+  "infrastructure": [],
+  "previousSha256": "45444ad6567313dda9053b9922bfeaee416d1e93c0b0f998cacaf966cfe002ac",
+  "acceptedSha256": "a0c1eaa926dcafcee9537b2c04bbed7df90ca467ea3eef2d6ba51376324099d9",
+  "status": "accepted",
+  "failures": [],
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  }
+}

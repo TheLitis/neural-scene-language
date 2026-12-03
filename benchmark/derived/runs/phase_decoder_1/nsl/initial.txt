@@ -1,0 +1,34 @@
+nsl 0.1
+scene 320 180 duration 6 fps 24 bg #101D32
+rect scannerPanel x=16 y=20 w=288 h=41 fill=#1C2E48
+rect scanAxis x=26 y=40 w=267 h=2 fill=#647D9D
+rect readoutPanel x=16 y=76 w=288 h=87 fill=#1C2E48
+rect readoutAxis x=27 y=149 w=265 h=2 fill=#647D9D
+rect bendMark x=148 y=23 w=2 h=34 fill=#647D9D
+rect gate_a x=84 y=28 w=2 h=27 fill=#56D4B5
+rect gate_b x=181 y=28 w=2 h=27 fill=#EE748A
+rect gate_c x=225 y=28 w=2 h=27 fill=#F4B459
+circle scanner y=41 r=5 fill=#F3F4EC
+circle scannerPilot y=41 r=2 fill=#AC9AF9
+rect bar_a x=56 w=20 fill=#56D4B5
+circle tip_a x=66 r=2.5 fill=#F3F4EC
+rect bar_b x=121 w=20 fill=#EE748A
+circle tip_b x=131 r=2.5 fill=#F3F4EC
+rect bar_c x=186 w=20 fill=#F4B459
+circle tip_c x=196 r=2.5 fill=#F3F4EC
+rect mix x=260 w=18 fill=#AC9AF9
+circle mixTip x=269 r=2.5 fill=#F3F4EC
+track scanner.x = 0.24:32 -> 1.38:149 -> 4.72:286
+track scannerPilot.x = 0.24:23 -> 1.38:140 -> 4.72:277
+track bar_a.y = 0.92641:142 -> 1.29641:117.25 -> 1.75641:142
+track bar_a.h = 0.92641:7 -> 1.29641:31.75 -> 1.75641:7
+track tip_a.y = 0.92641:137 -> 1.29641:112.25 -> 1.75641:137
+track bar_b.y = 2.414526:142 -> 2.824526:109 -> 3.284526:142
+track bar_b.h = 2.414526:7 -> 2.824526:40 -> 3.284526:7
+track tip_b.y = 2.414526:137 -> 2.824526:104 -> 3.284526:137
+track bar_c.y = 3.547226:142 -> 3.997226:100.75 -> 4.457226:142
+track bar_c.h = 3.547226:7 -> 3.997226:48.25 -> 4.457226:7
+track tip_c.y = 3.547226:137 -> 3.997226:95.75 -> 4.457226:137
+track mix.y = 0.92641:144 -> 1.29641:137.8125 -> 1.75641:144 -> 2.414526:144 -> 2.824526:127.5 -> 3.284526:144 -> 3.547226:144 -> 3.997226:133.6875 -> 4.457226:144
+track mix.h = 0.92641:5 -> 1.29641:11.1875 -> 1.75641:5 -> 2.414526:5 -> 2.824526:21.5 -> 3.284526:5 -> 3.547226:5 -> 3.997226:15.3125 -> 4.457226:5
+track mixTip.y = 0.92641:139 -> 1.29641:132.8125 -> 1.75641:139 -> 2.414526:139 -> 2.824526:122.5 -> 3.284526:139 -> 3.547226:139 -> 3.997226:128.6875 -> 4.457226:139

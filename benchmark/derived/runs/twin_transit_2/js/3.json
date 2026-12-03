@@ -1,0 +1,30 @@
+{
+  "scenario": "twin_transit_2",
+  "family": "twin_transit",
+  "method": "js",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 3,
+  "promptSha256": "7b3f132e65743f16503276fb0df9db88c3a34887f8544cb010f3938259d3afe0",
+  "request": "Reweight the focus so A has 2.25 times B’s weight and set the common reset duration to 0.48s. Keep both probe trajectories and the aperture on their accepted values.",
+  "expected": "edit",
+  "usage": {
+    "input_tokens": 26395,
+    "cached_input_tokens": 22912,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1045,
+    "reasoning_output_tokens": 0
+  },
+  "tools": [],
+  "elapsedMs": 28258,
+  "infrastructure": [],
+  "previousSha256": "1b503159fc7725ddf31bee37de9494f0802f9aafe8da2cbb241ad37de465a35a",
+  "acceptedSha256": "e51eeaabee120a579c48c976821539be68c13aa65d2c35a035674696da3ed8ae",
+  "status": "accepted",
+  "failures": [],
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  }
+}

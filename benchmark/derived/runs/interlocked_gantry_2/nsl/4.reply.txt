@@ -1,0 +1,6 @@
+{
+  "kind": "edit",
+  "source": "nsl 0.1\nscene 320 180 duration 8 fps 20 bg #E8F0EC\nrect runnerRail x=11 y=64 w=297 h=5 fill=#A6B8AE\nrect bridge x=147 y=53 w=63 h=23 fill=#36566C\nrect elevatorLeft x=176 y=76 w=5 h=85 fill=#A6B8AE\nrect elevatorRight x=260 y=76 w=5 h=85 fill=#A6B8AE\nrect roof x=175 y=81 w=91 h=6 fill=#182C3C\nrect meterHousing x=290 y=76 w=14 h=62 fill=#182C3C\nrect flagHousing x=16 y=113 w=132 h=16 fill=#36566C\ncircle runner y=63 r=8 fill=#CB613D\ncircle runnerHub y=63 r=3 fill=#F7ECDC\nrect deck x=182 w=77 h=25 fill=#4B9892\nrect handle x=201 w=35 h=3 fill=#A3D2B9\ncircle meter x=297 r=4 fill=#EFB956\ncircle arrivalFlag y=121 r=4 fill=#EFB956\ntrack runner.x = 0.58:24 -> 1.611914893617:121 -> 2.503453355155:121 -> 4.322602291326:292\ntrack runnerHub.x = 0.58:24 -> 1.611914893617:121 -> 2.503453355155:121 -> 4.322602291326:292\ntrack deck.y = 1.611914893617:126 -> 2.323453355155:89 -> 3.775368248773:89 -> 4.486906710311:126\ntrack handle.y = 1.611914893617:130 -> 2.323453355155:93 -> 3.775368248773:93 -> 4.486906710311:130\ntrack meter.y = 1.611914893617:125.66 -> 2.323453355155:101.24 -> 3.775368248773:101.24 -> 4.486906710311:125.66\ntrack arrivalFlag.x = 1.611914893617:28 -> 2.323453355155:90 -> 3.775368248773:90 -> 4.486906710311:134",
+  "conflicts": [],
+  "explanation": ""
+}

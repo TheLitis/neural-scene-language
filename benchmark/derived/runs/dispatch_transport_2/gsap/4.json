@@ -1,0 +1,30 @@
+{
+  "scenario": "dispatch_transport_2",
+  "family": "dispatch_transport",
+  "method": "gsap",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 4,
+  "promptSha256": "97eeac73a306624270a6b59562066b29fedb18b89d95fd272513840133247f68",
+  "request": "Start A at t=0.52 and fit it with a width-56 body. Widen the existing arch to 63 units from its current left edge; carry its header with it. Preserve all active speeds, dwell and timing relationships.",
+  "expected": "edit",
+  "usage": {
+    "input_tokens": 26292,
+    "cached_input_tokens": 22912,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1205,
+    "reasoning_output_tokens": 0
+  },
+  "tools": [],
+  "elapsedMs": 34976,
+  "infrastructure": [],
+  "previousSha256": "174cc16906fcec35207a0ea1218d7ae1b482b3b4618351ecaf3fd34b61d76d83",
+  "acceptedSha256": "f68123d0b7c570616d3ae39931d6fee2b5c79508f190ad8d51946ab24e153016",
+  "status": "accepted",
+  "failures": [],
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  }
+}

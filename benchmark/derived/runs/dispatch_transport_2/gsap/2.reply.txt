@@ -1,0 +1,6 @@
+{
+  "kind": "conflict",
+  "source": "",
+  "conflicts": ["PORTAL", "CARS", "COVER"],
+  "explanation": "At the centered stop, the 71-unit-wide car extends 5.5 units past each side of the 60-unit-wide portal, so the portal cannot fully conceal it."
+}

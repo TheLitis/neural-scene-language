@@ -1,0 +1,97 @@
+{
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "scenarios": 10,
+  "paired": 10,
+  "summary": {
+    "nsl": {
+      "complete": [
+        10,
+        10
+      ],
+      "feasible": [
+        35,
+        35
+      ],
+      "conflicts": [
+        5,
+        5
+      ],
+      "afterConflict": [
+        5,
+        5
+      ],
+      "invalid": 0,
+      "semanticFailures": 0,
+      "unavailable": 0,
+      "input": 1036998,
+      "output": 32002,
+      "total": 1069000,
+      "cached": 495232
+    },
+    "js": {
+      "complete": [
+        10,
+        10
+      ],
+      "feasible": [
+        35,
+        35
+      ],
+      "conflicts": [
+        5,
+        5
+      ],
+      "afterConflict": [
+        5,
+        5
+      ],
+      "invalid": 0,
+      "semanticFailures": 0,
+      "unavailable": 0,
+      "input": 1058305,
+      "output": 38005,
+      "total": 1096310,
+      "cached": 600960
+    },
+    "gsap": {
+      "complete": [
+        10,
+        10
+      ],
+      "feasible": [
+        35,
+        35
+      ],
+      "conflicts": [
+        5,
+        5
+      ],
+      "afterConflict": [
+        5,
+        5
+      ],
+      "invalid": 0,
+      "semanticFailures": 0,
+      "unavailable": 0,
+      "input": 1048550,
+      "output": 52084,
+      "total": 1100634,
+      "cached": 572928
+    }
+  },
+  "pairs": [
+    {
+      "method": "js",
+      "nslOnly": 0,
+      "otherOnly": 0,
+      "differencePoints": 0
+    },
+    {
+      "method": "gsap",
+      "nslOnly": 0,
+      "otherOnly": 0,
+      "differencePoints": 0
+    }
+  ]
+}

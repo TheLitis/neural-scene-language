@@ -1,0 +1,30 @@
+{
+  "scenario": "terminal_showcase",
+  "family": "terminal_showcase",
+  "method": "nsl",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 4,
+  "promptSha256": "82ee2c8b6116d68c439d017be4a481acfa29641638b31f2f03d611af019e955c",
+  "request": "Use a 48-unit lead load and a 55-unit West arch with the same left edge. The two release signals should each wait 0.33 seconds after actual clearance, and the local train travels at 108 units per second. Retain the timing and geometry from the last feasible plan.",
+  "expected": "edit",
+  "usage": {
+    "input_tokens": 27017,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1762,
+    "reasoning_output_tokens": 327
+  },
+  "tools": [],
+  "elapsedMs": 43677,
+  "infrastructure": [],
+  "previousSha256": "5e0d2dbee72159532b80a71e81b733a1c418e4296061e81717de70c0b1ec7a83",
+  "acceptedSha256": "767de80cb556485dfe43c63b0294e25dbdee5b034640ddf633c0c0d599deab79",
+  "status": "accepted",
+  "failures": [],
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  }
+}

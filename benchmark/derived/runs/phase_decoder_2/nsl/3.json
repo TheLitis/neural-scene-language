@@ -1,0 +1,30 @@
+{
+  "scenario": "phase_decoder_2",
+  "family": "phase_decoder",
+  "method": "nsl",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 3,
+  "promptSha256": "87468aa2ecafae79a9295ee6aadf136e2fca754f270fc1f63158a7b1ab966875",
+  "request": "Move B’s center to x=134; set the common response lag to 0.29s and gain to 39. Retain C’s accepted location and the scanner’s active sweep schedule. The three pulses and mix still follow the timing/level rules.",
+  "expected": "edit",
+  "usage": {
+    "input_tokens": 25961,
+    "cached_input_tokens": 22912,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 907,
+    "reasoning_output_tokens": 231
+  },
+  "tools": [],
+  "elapsedMs": 25318,
+  "infrastructure": [],
+  "previousSha256": "1b9539715741d8469e12bb7f0ce1826c87c2f879caf465961b4d42b50daf1b07",
+  "acceptedSha256": "a6a13ea04366eb6e3bfb911aa8057569a2cbfe57b5abb7ca09fcd5faf350f388",
+  "status": "accepted",
+  "failures": [],
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  }
+}

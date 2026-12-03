@@ -1,0 +1,55 @@
+function build({scene, rect, circle, path, value, event, bind, track, place, covered}) {
+  scene({width:320, height:180, duration:8, fps:20, bg:'#E8F0EC'});
+
+  const portalX = 135;
+  const portalWidth = 60;
+  const portalRight = portalX + portalWidth;
+  const startX = 16;
+  const finishRight = 306;
+  const widthA = 32;
+  const widthB = 34;
+  const speedA = 96;
+  const speedB = 104;
+  const stopX = portalX + (portalWidth - widthA) / 2;
+  const finishA = finishRight - widthA;
+  const finishB = finishRight - widthB;
+
+  const departA = 0.31;
+  const stopA = departA + (stopX - startX) / speedA;
+  const resumeA = stopA + 0.67;
+  const clearA = resumeA + (portalRight - stopX) / speedA;
+  const arriveA = resumeA + (finishA - stopX) / speedA;
+  const departB = clearA + 0.27;
+  const arriveB = departB + (finishB - startX) / speedB;
+  const dispatchStart = clearA + 0.32;
+
+  rect('signalPanel', {x:14, y:14, w:291, h:27, fill:'#182C3C'});
+  rect('signalRail', {x:29, y:26, w:255, h:3, fill:'#36566C'});
+  rect('signalMark', {x:119, y:22, w:10, h:11, fill:'#36566C'});
+  rect('upperRail', {x:8, y:118, w:304, h:5, fill:'#A6B8AE'});
+  rect('lowerRail', {x:8, y:153, w:304, h:5, fill:'#A6B8AE'});
+
+  function drawCar(id, rail, width, height, fill) {
+    rect(id, {w:width, h:height, fill});
+    rect(id + 'Stripe', {h:4, fill:'#F7ECDC'});
+    circle(id + 'Lamp', {r:3, fill:'#EFB956'});
+    place(id, rail);
+    bind(id + 'Stripe.x', `${id}.left + ${id}.w * 0.18`);
+    bind(id + 'Stripe.y', `${id}.top + 5`);
+    bind(id + 'Stripe.w', `${id}.w * 0.29`);
+    bind(id + 'Lamp.x', `${id}.left + ${id}.w * 0.79`);
+    bind(id + 'Lamp.y', `${id}.top + ${id}.h / 2`);
+  }
+
+  drawCar('carA', 'upperRail', widthA, 25, '#CB613D');
+  drawCar('carB', 'lowerRail', widthB, 20, '#4B9892');
+  rect('portal', {x:portalX, y:75, w:portalWidth, h:47, fill:'#36566C'});
+  rect('portalHeader', {x:portalX, y:71, w:portalWidth, h:6, fill:'#182C3C'});
+  circle('dispatch', {y:27, r:5, fill:'#EFB956'});
+
+  track('carA.x', [[departA, startX], [stopA, stopX], [resumeA, stopX], [arriveA, finishA]]);
+  track('carB.x', [[departB, startX], [arriveB, finishB]]);
+  track('dispatch.x', [[dispatchStart, 30], [dispatchStart + 0.38, 124], [arriveB, 124], [arriveB + 0.44, 283]]);
+  covered('carA', 'portal', stopA);
+  covered('carA', 'portal', resumeA);
+}

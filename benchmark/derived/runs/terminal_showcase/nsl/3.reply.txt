@@ -1,0 +1,6 @@
+{
+  "kind": "conflict",
+  "source": "",
+  "conflicts": ["WEST", "LOAD", "LEAD"],
+  "explanation": "The fixed West arch is 52 units wide. When centered beneath it, the rigid 60-unit lead extends 4 units beyond each edge, making complete cover impossible."
+}

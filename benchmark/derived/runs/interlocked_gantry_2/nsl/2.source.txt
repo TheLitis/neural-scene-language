@@ -1,0 +1,21 @@
+nsl 0.1
+scene 320 180 duration 8 fps 20 bg #E8F0EC
+rect runnerRail x=11 y=64 w=297 h=5 fill=#A6B8AE
+rect bridge x=147 y=53 w=55 h=23 fill=#36566C
+rect elevatorLeft x=176 y=76 w=5 h=85 fill=#A6B8AE
+rect elevatorRight x=260 y=76 w=5 h=85 fill=#A6B8AE
+rect roof x=175 y=81 w=91 h=6 fill=#182C3C
+rect meterHousing x=290 y=76 w=14 h=62 fill=#182C3C
+rect flagHousing x=16 y=113 w=132 h=16 fill=#36566C
+circle runner y=63 r=8 fill=#CB613D
+circle runnerHub y=63 r=3 fill=#F7ECDC
+rect deck x=182 w=77 h=24 fill=#4B9892
+rect handle x=201 w=35 h=3 fill=#A3D2B9
+circle meter x=297 r=4 fill=#EFB956
+circle arrivalFlag y=121 r=4 fill=#EFB956
+track runner.x = 0.31:24 -> 1.191818181818:121 -> 2.006433566434:121 -> 3.560979020979:292
+track runnerHub.x = 0.31:24 -> 1.191818181818:121 -> 2.006433566434:121 -> 3.560979020979:292
+track deck.y = 1.191818181818:127 -> 1.826433566434:94 -> 3.055524475524:94 -> 3.690139860140:127
+track handle.y = 1.191818181818:131 -> 1.826433566434:98 -> 3.055524475524:98 -> 3.690139860140:131
+track meter.y = 1.191818181818:125.66 -> 1.826433566434:103.88 -> 3.055524475524:103.88 -> 3.690139860140:125.66
+track arrivalFlag.x = 1.191818181818:28 -> 1.826433566434:90 -> 3.055524475524:90 -> 3.690139860140:134

@@ -1,0 +1,23 @@
+{
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "browser": {
+    "browser": "158.0.8127.91",
+    "geometryTolerance": 0.025,
+    "edgeColorTolerance": 16,
+    "flatColorTolerance": 2
+  },
+  "cli": "codex-cli 0.171.0-alpha.13.2",
+  "protocol": {
+    "cases.mjs": "b0f765b64123c801f50682deffae89eaa3322a0e1d0f9e5bd0d6495d704c84f7",
+    "cases-logistics.mjs": "6a5880b1edb9fa3545df525c8703430040ded19ce426e98a5dc4d71bf5f09369",
+    "cases-events.mjs": "892a0121c2bbfd0c87208ff91ccdea5ee3519fc5dc6910f822ab727f86cda683",
+    "model.mjs": "39f1587d567214b60530bff0502eb7353d914d5ae4a0ed309fc4b6203ccc6e34",
+    "response.schema.json": "87234d7bc9dfc4aa0f325bba941c6e882b2846848abcd8dd15f58679576d8417",
+    "run.mjs": "38ea2d9e937114fb93c2496a6c98d0fb92b6fc20ff559d2dea4b632c25dfaa52",
+    "../calibration/fixtures.mjs": "a505c07f12568549d588a9cb61caf8365933d9f7a18de3c0613bcbf564666896",
+    "../calibration/controls.mjs": "eb5e3ab9542624ae2fa24e3a4c52dfd1e3717aa47dae7e78ad914076441f533a",
+    "../calibration/evaluate.mjs": "3c3d2925929b49891c896d77b8ba5a05a4f95a4d48da928533a40c1394543750",
+    "../../src/compiler.mjs": "c44659273ad835fa64ae40b623d9f39ede9cde5417833f8350a3bd2c59db5418"
+  }
+}

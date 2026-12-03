@@ -1,0 +1,30 @@
+{
+  "scenario": "dispatch_transport_2",
+  "family": "dispatch_transport",
+  "method": "js",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 1,
+  "promptSha256": "51eff8bb30ceb01198350f3184457fee43811c5cc4e08f7cc96cbf4ee337e614",
+  "request": "Slide the scanner arch to x=135. A now drives at 96 units per second and pauses for 0.67 seconds. Keep B and dispatch responding to the actual clearance.",
+  "expected": "edit",
+  "usage": {
+    "input_tokens": 26193,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 986,
+    "reasoning_output_tokens": 0
+  },
+  "tools": [],
+  "elapsedMs": 29320,
+  "infrastructure": [],
+  "previousSha256": "4f874f6025881b12043ea0c5707d5312fc3b91f1665e9f166c489d72496a55a0",
+  "acceptedSha256": "2fdd7c02debf1a22e4be3b262ffae36a0c948f28488bee57717fa559e07cfa08",
+  "status": "accepted",
+  "failures": [],
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  }
+}

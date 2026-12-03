@@ -1,0 +1,30 @@
+{
+  "scenario": "dispatch_transport_2",
+  "family": "dispatch_transport",
+  "method": "gsap",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 3,
+  "promptSha256": "d84134155c20c318bb6f64c8aba7284fa4768cd6bc5f2b9f5e1c70e91cef1a8f",
+  "request": "B should drive at 104 units per second. The dispatch light should wait 0.32 seconds after A actually clears the portal and take 0.38 seconds to reach the middle mark.",
+  "expected": "edit",
+  "usage": {
+    "input_tokens": 26282,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1205,
+    "reasoning_output_tokens": 0
+  },
+  "tools": [],
+  "elapsedMs": 31695,
+  "infrastructure": [],
+  "previousSha256": "7b7478bb108605780507a4c2e229ed31a18160f7d3680a8d297231d900c81775",
+  "acceptedSha256": "174cc16906fcec35207a0ea1218d7ae1b482b3b4618351ecaf3fd34b61d76d83",
+  "status": "accepted",
+  "failures": [],
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  }
+}

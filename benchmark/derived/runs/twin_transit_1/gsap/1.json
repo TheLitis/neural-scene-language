@@ -1,0 +1,30 @@
+{
+  "scenario": "twin_transit_1",
+  "family": "twin_transit",
+  "method": "gsap",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 1,
+  "promptSha256": "1e562a404777bb0e7093b3f0a46a2df3d7917ea2d2dd2db2470e21d7057cb007",
+  "request": "Move the aperture center to x=169 and give it a span of 68. Preserve both trajectories and update each readout’s event schedule so it still follows the actual transits.",
+  "expected": "edit",
+  "usage": {
+    "input_tokens": 26330,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1603,
+    "reasoning_output_tokens": 77
+  },
+  "tools": [],
+  "elapsedMs": 41017,
+  "infrastructure": [],
+  "previousSha256": "06ae06cd499f43486a82011429456f6798f07a6341ec2dc9e8414fe7bec3acdc",
+  "acceptedSha256": "175fdb028df39ddac57cbc5e31e623eb0e365ae1909b764dd435c6f5279fdf81",
+  "status": "accepted",
+  "failures": [],
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  }
+}

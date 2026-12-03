@@ -1,0 +1,66 @@
+function build(svg, gsap) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const nodes = Object.create(null);
+  function add(tag, id, fields) {
+    const element = document.createElementNS(ns, tag);
+    if (id) element.id = id;
+    for (const [name, value] of Object.entries(fields)) element.setAttribute(name, value);
+    svg.append(element);
+    nodes[id] = element;
+  }
+
+  const tl = gsap.timeline({ paused: true });
+  const portalX = 135;
+  const portalWidth = 63;
+  const startX = 16;
+  const finishRight = 306;
+  const widthA = 56;
+  const widthB = 34;
+  const speedA = 96;
+  const stopX = portalX + (portalWidth - widthA) / 2;
+  const finishA = finishRight - widthA;
+  const finishB = finishRight - widthB;
+
+  const departA = 0.52;
+  const stopTime = departA + (stopX - startX) / speedA;
+  const resumeTime = stopTime + 0.67;
+  const clearTime = resumeTime + (portalX + portalWidth - stopX) / speedA;
+  const arriveA = resumeTime + (finishA - stopX) / speedA;
+  const departB = clearTime + 0.27;
+  const arriveB = departB + (finishB - startX) / 104;
+
+  add('rect', '', { x: 0, y: 0, width: 320, height: 180, fill: '#E8F0EC' });
+  add('rect', 'signalPanel', { x: 14, y: 14, width: 291, height: 27, fill: '#182C3C' });
+  add('rect', 'signalRail', { x: 29, y: 26, width: 255, height: 3, fill: '#36566C' });
+  add('rect', 'signalMark', { x: 119, y: 22, width: 10, height: 11, fill: '#36566C' });
+  add('rect', 'upperRail', { x: 8, y: 118, width: 304, height: 5, fill: '#A6B8AE' });
+  add('rect', 'lowerRail', { x: 8, y: 153, width: 304, height: 5, fill: '#A6B8AE' });
+
+  function addCar(id, y, width, height, fill) {
+    add('rect', id, { x: startX, y, width, height, fill });
+    add('rect', id + 'Stripe', { x: startX + 0.18 * width, y: y + 5, width: 0.29 * width, height: 4, fill: '#F7ECDC' });
+    add('circle', id + 'Lamp', { cx: startX + 0.79 * width, cy: y + height / 2, r: 3, fill: '#EFB956' });
+  }
+  addCar('carA', 93, widthA, 25, '#CB613D');
+  addCar('carB', 133, widthB, 20, '#4B9892');
+  add('rect', 'portal', { x: portalX, y: 75, width: portalWidth, height: 47, fill: '#36566C' });
+  add('rect', 'portalHeader', { x: portalX, y: 71, width: portalWidth, height: 6, fill: '#182C3C' });
+  add('circle', 'dispatch', { cx: 30, cy: 27, r: 5, fill: '#EFB956' });
+
+  function move(id, prop, value, start, duration) {
+    tl.to(nodes[id], { attr: { [prop]: value }, duration, ease: 'none', overwrite: false }, start);
+  }
+  function drive(id, width, destX, start, end) {
+    const duration = end - start;
+    move(id, 'x', destX, start, duration);
+    move(id + 'Stripe', 'x', destX + 0.18 * width, start, duration);
+    move(id + 'Lamp', 'cx', destX + 0.79 * width, start, duration);
+  }
+  drive('carA', widthA, stopX, departA, stopTime);
+  drive('carA', widthA, finishA, resumeTime, arriveA);
+  drive('carB', widthB, finishB, departB, arriveB);
+  move('dispatch', 'cx', 124, clearTime + 0.32, 0.38);
+  move('dispatch', 'cx', 283, arriveB, 0.44);
+  tl.to({}, { duration: 8 }, 0);
+  return tl;
+}

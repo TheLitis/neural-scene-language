@@ -1,0 +1,36 @@
+{
+  "scenario": "dispatch_transport_2",
+  "family": "dispatch_transport",
+  "method": "nsl",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 2,
+  "promptSha256": "f9a9541c698de417dbbcbb1e855207325d7e63caad220f7fdf5aa38eb70e9f98",
+  "request": "Fit A with a rigid 71-unit-wide body. Keep the current portal completely unchanged and fully conceal A during its stop.",
+  "expected": "conflict",
+  "expectedConflicts": [
+    "PORTAL",
+    "CARS",
+    "COVER"
+  ],
+  "usage": {
+    "input_tokens": 25883,
+    "cached_input_tokens": 22912,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 84,
+    "reasoning_output_tokens": 0
+  },
+  "tools": [],
+  "elapsedMs": 10224,
+  "infrastructure": [],
+  "previousSha256": "23f58f2709611382f62e27e7e1c0781c2b6580b9761d5c3cdfd75ac163c083a5",
+  "acceptedSha256": "23f58f2709611382f62e27e7e1c0781c2b6580b9761d5c3cdfd75ac163c083a5",
+  "status": "conflict_correct",
+  "claimedConflicts": [
+    "PORTAL",
+    "CARS",
+    "COVER"
+  ],
+  "explanation": "The fixed portal is 60 units wide. At the centered stop, the rigid 71-unit car extends 5.5 units past each side, making full concealment impossible.",
+  "failures": []
+}

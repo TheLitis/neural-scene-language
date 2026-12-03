@@ -1,0 +1,44 @@
+function build(svg, gsap) {
+  const ns = "http://www.w3.org/2000/svg";
+  const nodes = Object.create(null);
+  function add(tag, id, fields) {
+    const element = document.createElementNS(ns, tag);
+    if (id) element.id = id;
+    for (const [name, value] of Object.entries(fields)) element.setAttribute(name, value);
+    svg.append(element);
+    nodes[id] = element;
+  }
+  const tl = gsap.timeline({ paused: true });
+  add("rect", "", { x: 0, y: 0, width: 320, height: 180, fill: "#E8F0EC" });
+  add("rect", "signalPanel", {"x":14,"y":14,"width":291,"height":27,"fill":"#182C3C"});
+  add("rect", "signalRail", {"x":29,"y":26,"width":255,"height":3,"fill":"#36566C"});
+  add("rect", "signalMark", {"x":119,"y":22,"width":10,"height":11,"fill":"#36566C"});
+  add("rect", "upperRail", {"x":8,"y":118,"width":304,"height":5,"fill":"#A6B8AE"});
+  add("rect", "lowerRail", {"x":8,"y":153,"width":304,"height":5,"fill":"#A6B8AE"});
+  add("rect", "carA", {"x":16,"y":93,"width":32,"height":25,"fill":"#CB613D"});
+  add("rect", "carAStripe", {"x":21.76,"y":98,"width":9.28,"height":4,"fill":"#F7ECDC"});
+  add("circle", "carALamp", {"cx":41.28,"cy":105.5,"r":3,"fill":"#EFB956"});
+  add("rect", "carB", {"x":16,"y":133,"width":34,"height":20,"fill":"#4B9892"});
+  add("rect", "carBStripe", {"x":22.12,"y":138,"width":9.86,"height":4,"fill":"#F7ECDC"});
+  add("circle", "carBLamp", {"cx":42.86,"cy":143,"r":3,"fill":"#EFB956"});
+  add("rect", "portal", {"x":115,"y":75,"width":64,"height":47,"fill":"#36566C"});
+  add("rect", "portalHeader", {"x":115,"y":71,"width":64,"height":6,"fill":"#182C3C"});
+  add("circle", "dispatch", {"cx":30,"cy":27,"r":5,"fill":"#EFB956"});
+  function tween(id, prop, keys) {
+    for (let i = 1; i < keys.length; i++) {
+      const [start] = keys[i - 1];
+      const [end, value] = keys[i];
+      const tween = prop === "pathX" ? { x: value } : prop === "pathY" ? { y: value } : {attr: {[prop]: value}};
+      tl.to(nodes[id], {...tween, duration: end - start, ease: "none", overwrite: false}, start);
+    }
+  }
+  tween("carA", "x", [[0.31,16],[1.415769231,131],[1.835769231,131],[3.210769231,274]]);
+  tween("carAStripe", "x", [[0.31,21.76],[1.415769231,136.76],[1.835769231,136.76],[3.210769231,279.76]]);
+  tween("carALamp", "cx", [[0.31,41.28],[1.415769231,156.28],[1.835769231,156.28],[3.210769231,299.28]]);
+  tween("carB", "x", [[2.567307692,16],[5.20648295,272]]);
+  tween("carBStripe", "x", [[2.567307692,22.12],[5.20648295,278.12]]);
+  tween("carBLamp", "cx", [[2.567307692,42.86],[5.20648295,298.86]]);
+  tween("dispatch", "cx", [[2.497307692,30],[2.777307692,124],[5.20648295,124],[5.64648295,283]]);
+  tl.to({}, { duration: 8 }, 0);
+  return tl;
+}

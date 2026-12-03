@@ -1,0 +1,6 @@
+{
+  "kind": "conflict",
+  "source": "",
+  "conflicts": ["PLATFORM", "ROOF"],
+  "explanation": "With a raised bottom at y=116 and a height of 39, the deck top reaches y=77. The roof requires the deck top to stay at y≥87, so the deck exceeds the available height by 10 units."
+}

@@ -1,0 +1,49 @@
+function build({scene, rect, circle, path, value, event, bind, track, place, covered}) {
+  scene({width: 320, height: 180, duration: 6, fps: 24, bg: '#101D32'});
+
+  const start = {t: 0.4, x: 32};
+  const bend = {t: 1.47, x: 149};
+  const departure = {t: 1.95, x: bend.x};
+  const end = {t: 4.65, x: 286};
+  const detectors = [
+    {id: 'a', center: 89, barX: 56, weight: 0.75, fill: '#56D4B5'},
+    {id: 'b', center: 130, barX: 121, weight: 1, fill: '#EE748A'},
+    {id: 'c', center: 256, barX: 186, weight: 1.25, fill: '#F4B459'}
+  ];
+
+  rect('scannerPanel', {x: 16, y: 20, w: 288, h: 41, fill: '#1C2E48'});
+  rect('scanAxis', {x: 26, y: 40, w: 267, h: 2, fill: '#647D9D'});
+  rect('readoutPanel', {x: 16, y: 76, w: 288, h: 87, fill: '#1C2E48'});
+  rect('readoutAxis', {x: 27, y: 149, w: 265, h: 2, fill: '#647D9D'});
+  rect('bendMark', {x: bend.x - 1, y: 23, w: 2, h: 34, fill: '#647D9D'});
+  for (const {id, center, fill} of detectors) {
+    rect('gate_' + id, {x: center - 1, y: 28, w: 2, h: 27, fill});
+  }
+  circle('scanner', {y: 41, r: 5, fill: '#F3F4EC'});
+  circle('scannerPilot', {y: 41, r: 2, fill: '#AC9AF9'});
+  for (const {id, barX, fill} of detectors) {
+    rect('bar_' + id, {x: barX, w: 20, fill});
+    circle('tip_' + id, {x: barX + 10, r: 2.5, fill: '#F3F4EC'});
+  }
+  rect('mix', {x: 260, w: 18, fill: '#AC9AF9'});
+  circle('mixTip', {x: 269, r: 2.5, fill: '#F3F4EC'});
+
+  track('scanner.x', [[start.t, start.x], [bend.t, bend.x], [departure.t, departure.x], [end.t, end.x]]);
+  bind('scannerPilot.x', 'scanner.x - 9');
+
+  for (const [i, detector] of detectors.entries()) {
+    const [from, to] = detector.center <= bend.x ? [start, bend] : [departure, end];
+    const fraction = (detector.center - from.x) / (to.x - from.x);
+    const crossing = from.t + fraction * (to.t - from.t);
+    const onset = crossing + 0.32 + i * 0.06;
+    const peak = onset + 0.54 + i * 0.04;
+    const bar = 'bar_' + detector.id;
+    track(bar + '.h', [[onset, 7], [peak, 7 + 43 * detector.weight], [peak + 0.51, 7]]);
+    place(bar, 'readoutAxis');
+    bind('tip_' + detector.id + '.y', bar + '.top - 5');
+  }
+
+  bind('mix.h', '5 + ((bar_a.h - 7) + 2 * (bar_b.h - 7) + (bar_c.h - 7)) / 4');
+  place('mix', 'readoutAxis');
+  bind('mixTip.y', 'mix.top - 5');
+}

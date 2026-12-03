@@ -1,0 +1,79 @@
+function build({scene, rect, circle, path, value, event, bind, track, place, covered}) {
+  scene({width:320, height:180, duration:12, fps:20, bg:'#E7EEE5'});
+
+  const navy = '#182C3C';
+  const steel = '#36566C';
+  const mint = '#A3D2B9';
+  const amber = '#EFB956';
+  rect('instrumentPanel', {x:12, y:9, w:296, h:45, fill:navy});
+  [18.2, 30.2, 42.2].forEach((y, i) => {
+    rect('meterRail' + i, {x:42, y, w:224, h:1.6, fill:steel});
+  });
+  rect('meterStart', {x:41, y:15, w:2, h:32, fill:mint});
+  rect('meterFinish', {x:265, y:15, w:2, h:32, fill:mint});
+  rect('timingPanel', {x:13, y:57, w:292, h:12, fill:navy});
+  rect('westSignalRail', {x:39, y:61, w:96, h:2, fill:steel});
+  rect('eastSignalRail', {x:183, y:61, w:102, h:2, fill:steel});
+  rect('lineUpper', {x:7, y:116, w:306, h:6, fill:'#A6B8AE'});
+  rect('lineLower', {x:7, y:153, w:306, h:6, fill:'#A6B8AE'});
+  for (let i = 0; i < 6; i++) {
+    rect('sleeper' + i, {x:31 + 48 * i, y:159, w:10, h:4, fill:steel});
+  }
+
+  const lead = {id:'lead', y:94, w:29, fill:'#CB613D', start:62, end:308 - 29, speed:91};
+  const relief = {id:'relief', y:94, w:31, fill:'#4B9892', start:12, end:256 - 31, speed:98};
+  const local = {id:'local', y:131, w:25, fill:'#696280', start:12, end:308 - 25, speed:95};
+  const trains = [lead, relief, local];
+  for (const {id, y, w, fill} of trains) {
+    rect(id, {y, w, h:23, fill});
+    rect(id + 'Rainstrip', {y:y + 3, w:w * 0.5, h:3, fill:'#F7ECDC'});
+    circle(id + 'Light', {y:y + 11.5, r:3.4, fill:amber});
+    circle(id + 'WheelA', {y:y + 22, r:3, fill:navy});
+    circle(id + 'WheelB', {y:y + 22, r:3, fill:navy});
+  }
+
+  const west = {id:'west', x:116, w:52};
+  const east = {id:'east', x:173, w:48};
+  for (const {id, x, w} of [west, east]) {
+    rect(id, {x, y:75, w, h:48, fill:steel});
+    rect(id + 'Lintel', {x, y:71, w, h:8, fill:navy});
+    rect(id + 'LeftPost', {x, y:79, w:3, h:42, fill:mint});
+    rect(id + 'RightPost', {x:x + w - 3, y:79, w:3, h:42, fill:mint});
+  }
+  trains.forEach(({id, fill}, i) => {
+    circle(id + 'Meter', {y:19 + 12 * i, r:4, fill});
+  });
+  circle('westSignal', {y:62, r:4.4, fill:amber});
+  circle('eastSignal', {y:62, r:4.4, fill:amber});
+
+  function checkpointRun(train, arch, departure, dwell) {
+    const stopX = arch.x + (arch.w - train.w) / 2;
+    const arrival = departure + (stopX - train.start) / train.speed;
+    const restart = arrival + dwell;
+    const finish = restart + (train.end - stopX) / train.speed;
+    track(train.id + '.x', [[departure, train.start], [arrival, stopX], [restart, stopX], [finish, train.end]]);
+    return {arrival, restart, clear:restart + (arch.x + arch.w - stopX) / train.speed};
+  }
+  const leadRun = checkpointRun(lead, west, 0.57, 0.78);
+  const reliefRun = checkpointRun(relief, east, leadRun.clear + 0.39, 0.72);
+  const localStart = reliefRun.clear + 0.51;
+  const localFinish = localStart + (local.end - local.start) / local.speed;
+  track('local.x', [[localStart, local.start], [localFinish, local.end]]);
+
+  for (const {id, start, end} of trains) {
+    bind(id + 'Rainstrip.x', `${id}.x + 0.15 * ${id}.w`);
+    bind(id + 'Light.x', `${id}.x + 0.8 * ${id}.w`);
+    bind(id + 'WheelA.x', `${id}.x + 0.22 * ${id}.w`);
+    bind(id + 'WheelB.x', `${id}.x + 0.75 * ${id}.w`);
+    bind(id + 'Meter.x', `42 + 224 * (${id}.x - ${start}) / ${end - start}`);
+  }
+  const westRelease = leadRun.clear + 0.2;
+  const eastRelease = reliefRun.clear + 0.2;
+  track('westSignal.x', [[westRelease, 44], [westRelease + 0.34, 131]]);
+  track('eastSignal.x', [[eastRelease, 188], [eastRelease + 0.34, 280]]);
+
+  for (const id of ['lead', 'leadRainstrip', 'leadLight', 'leadWheelA', 'leadWheelB']) {
+    covered(id, 'west', leadRun.arrival);
+    covered(id, 'west', leadRun.restart);
+  }
+}

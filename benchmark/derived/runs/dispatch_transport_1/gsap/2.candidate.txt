@@ -1,0 +1,70 @@
+function build(svg, gsap) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const nodes = Object.create(null);
+  function add(tag, id, fields) {
+    const element = svg.ownerDocument.createElementNS(ns, tag);
+    if (id) {
+      element.id = id;
+      nodes[id] = element;
+    }
+    for (const [name, value] of Object.entries(fields)) element.setAttribute(name, value);
+    svg.append(element);
+  }
+
+  const startX = 16;
+  const finishRight = 306;
+  const portalX = 128;
+  const portalWidth = 64;
+  const portalRight = portalX + portalWidth;
+  const widthA = 47;
+  const heightA = 30;
+  const widthB = 34;
+  const stopX = portalX + (portalWidth - widthA) / 2;
+  const finishA = finishRight - widthA;
+  const finishB = finishRight - widthB;
+
+  add('rect', '', { x: 0, y: 0, width: 320, height: 180, fill: '#E8F0EC' });
+  add('rect', 'signalPanel', { x: 14, y: 14, width: 291, height: 27, fill: '#182C3C' });
+  add('rect', 'signalRail', { x: 29, y: 26, width: 255, height: 3, fill: '#36566C' });
+  add('rect', 'signalMark', { x: 119, y: 22, width: 10, height: 11, fill: '#36566C' });
+  add('rect', 'upperRail', { x: 8, y: 118, width: 304, height: 5, fill: '#A6B8AE' });
+  add('rect', 'lowerRail', { x: 8, y: 153, width: 304, height: 5, fill: '#A6B8AE' });
+
+  function addCar(id, y, width, height, fill) {
+    add('rect', id, { x: startX, y, width, height, fill });
+    add('rect', id + 'Stripe', { x: startX + 0.18 * width, y: y + 5, width: 0.29 * width, height: 4, fill: '#F7ECDC' });
+    add('circle', id + 'Lamp', { cx: startX + 0.79 * width, cy: y + height / 2, r: 3, fill: '#EFB956' });
+  }
+  addCar('carA', 118 - heightA, widthA, heightA, '#CB613D');
+  addCar('carB', 133, widthB, 20, '#4B9892');
+  add('rect', 'portal', { x: portalX, y: 75, width: portalWidth, height: 47, fill: '#36566C' });
+  add('rect', 'portalHeader', { x: portalX, y: 71, width: portalWidth, height: 6, fill: '#182C3C' });
+  add('circle', 'dispatch', { cx: 30, cy: 27, r: 5, fill: '#EFB956' });
+
+  const speedA = 96;
+  const departA = 0.31;
+  const stopTime = departA + (stopX - startX) / speedA;
+  const resumeTime = stopTime + 0.67;
+  const clearTime = resumeTime + (portalRight - stopX) / speedA;
+  const arriveA = resumeTime + (finishA - stopX) / speedA;
+  const departB = clearTime + 0.43;
+  const arriveB = departB + (finishB - startX) / 97;
+  const dispatchStart = clearTime + 0.2;
+
+  const tl = gsap.timeline({ paused: true });
+  function move(id, prop, value, start, end) {
+    tl.to(nodes[id], { attr: { [prop]: value }, duration: end - start, ease: 'none', overwrite: false }, start);
+  }
+  function moveCar(id, width, x, start, end) {
+    move(id, 'x', x, start, end);
+    move(id + 'Stripe', 'x', x + 0.18 * width, start, end);
+    move(id + 'Lamp', 'cx', x + 0.79 * width, start, end);
+  }
+  moveCar('carA', widthA, stopX, departA, stopTime);
+  moveCar('carA', widthA, finishA, resumeTime, arriveA);
+  moveCar('carB', widthB, finishB, departB, arriveB);
+  move('dispatch', 'cx', 124, dispatchStart, dispatchStart + 0.28);
+  move('dispatch', 'cx', 283, arriveB, arriveB + 0.44);
+  tl.to({}, { duration: 8 }, 0);
+  return tl;
+}

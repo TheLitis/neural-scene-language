@@ -1,0 +1,36 @@
+{
+  "scenario": "twin_transit_1",
+  "family": "twin_transit",
+  "method": "gsap",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 3,
+  "promptSha256": "6b05197cdbcda86e629dc239d1b16d7a44cfc404080672e5cba381724e9feb72",
+  "request": "The two probes must now share the aperture for at least 1.19s. Hold the current trajectories and aperture geometry fixed. If these conditions cannot hold together, return the incompatible condition IDs before changing anything.",
+  "expected": "conflict",
+  "expectedConflicts": [
+    "TRACKS",
+    "WINDOW",
+    "MINIMUM"
+  ],
+  "usage": {
+    "input_tokens": 26661,
+    "cached_input_tokens": 22912,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 211,
+    "reasoning_output_tokens": 113
+  },
+  "tools": [],
+  "elapsedMs": 12462,
+  "infrastructure": [],
+  "previousSha256": "1595c4f6b137b22b3845905d806c7819e46f77bececdc797ec756d6d042816e3",
+  "acceptedSha256": "1595c4f6b137b22b3845905d806c7819e46f77bececdc797ec756d6d042816e3",
+  "status": "conflict_correct",
+  "claimedConflicts": [
+    "TRACKS",
+    "WINDOW",
+    "MINIMUM"
+  ],
+  "explanation": "The shared interval begins when B reaches x=203 at 2.553 s and ends when A reaches x=203 at 3.526 s. It lasts about 0.973 s, below the required 1.19 s.",
+  "failures": []
+}

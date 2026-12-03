@@ -1,0 +1,6 @@
+{
+  "kind": "conflict",
+  "source": "",
+  "conflicts": ["TRACKS", "WINDOW", "MINIMUM"],
+  "explanation": "The shared interval begins when B reaches x=203 at 2.553 s and ends when A reaches x=203 at 3.526 s. It lasts about 0.973 s, below the required 1.19 s."
+}

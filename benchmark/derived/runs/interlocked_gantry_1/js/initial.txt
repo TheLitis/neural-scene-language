@@ -1,0 +1,22 @@
+function build({scene, rect, circle, path, track}) {
+  scene({"width":320,"height":180,"duration":8,"fps":20,"bg":"#E8F0EC"});
+  rect("runnerRail", {"x":11,"y":64,"w":297,"h":5,"fill":"#A6B8AE"});
+  rect("bridge", {"x":127,"y":53,"w":59,"h":23,"fill":"#36566C"});
+  rect("elevatorLeft", {"x":176,"y":76,"w":5,"h":85,"fill":"#A6B8AE"});
+  rect("elevatorRight", {"x":260,"y":76,"w":5,"h":85,"fill":"#A6B8AE"});
+  rect("roof", {"x":175,"y":81,"w":91,"h":6,"fill":"#182C3C"});
+  rect("meterHousing", {"x":290,"y":76,"w":14,"h":62,"fill":"#182C3C"});
+  rect("flagHousing", {"x":16,"y":113,"w":132,"h":16,"fill":"#36566C"});
+  circle("runner", {"y":63,"r":8,"fill":"#CB613D"});
+  circle("runnerHub", {"y":63,"r":3,"fill":"#F7ECDC"});
+  rect("deck", {"x":182,"w":77,"h":17,"fill":"#4B9892"});
+  rect("handle", {"x":201,"w":35,"h":3,"fill":"#A3D2B9"});
+  circle("meter", {"x":297,"r":4,"fill":"#EFB956"});
+  circle("arrivalFlag", {"y":121,"r":4,"fill":"#EFB956"});
+  track("runner.x", [[0.31,24],[1.03173913,107],[1.767294686,107],[3.375990338,292]]);
+  track("runnerHub.x", [[0.31,24],[1.03173913,107],[1.767294686,107],[3.375990338,292]]);
+  track("deck.y", [[1.03173913,134],[1.587294686,99],[2.763816425,99],[3.319371981,134]]);
+  track("handle.y", [[1.03173913,138],[1.587294686,103],[2.763816425,103],[3.319371981,138]]);
+  track("meter.y", [[1.03173913,125.66],[1.587294686,102.56],[2.763816425,102.56],[3.319371981,125.66]]);
+  track("arrivalFlag.x", [[1.03173913,28],[1.587294686,90],[2.763816425,90],[3.319371981,134]]);
+}

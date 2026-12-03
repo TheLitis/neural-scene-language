@@ -1,0 +1,30 @@
+{
+  "scenario": "interlocked_gantry_1",
+  "family": "interlocked_gantry",
+  "method": "gsap",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 1,
+  "promptSha256": "8f924215a7d4afc5694b27293a8521dc439028f76375128589e36ce757a385a8",
+  "request": "Set the bridge left edge to x=142. Increase the approach clearance to 18 units and use a lift speed of 52. Re-time the interlock around the resulting arrival and clearance events.",
+  "expected": "edit",
+  "usage": {
+    "input_tokens": 26135,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1316,
+    "reasoning_output_tokens": 34
+  },
+  "tools": [],
+  "elapsedMs": 33550,
+  "infrastructure": [],
+  "previousSha256": "5b5312a0e94ed16f85a99ec41fc0098cfa6193813e9ed05de4d98551877bbe9c",
+  "acceptedSha256": "6db28bfe0ed2e21711ec58378b3c45f1e0d7cecf1134cfe8dfe040637a1ad3cc",
+  "status": "accepted",
+  "failures": [],
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  }
+}

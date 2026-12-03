@@ -1,0 +1,30 @@
+{
+  "scenario": "dispatch_transport_1",
+  "family": "dispatch_transport",
+  "method": "nsl",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 1,
+  "promptSha256": "d0a6be5defa3f2854b22e4a23e31701b809b69a1717f07f8fbbbea2174ced089",
+  "request": "Slide the scanner arch to x=128. A now drives at 96 units per second and pauses for 0.67 seconds. Keep B and dispatch responding to the actual clearance.",
+  "expected": "edit",
+  "usage": {
+    "input_tokens": 25922,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 797,
+    "reasoning_output_tokens": 151
+  },
+  "tools": [],
+  "elapsedMs": 23948,
+  "infrastructure": [],
+  "previousSha256": "04a4ff4a6255cf83a2ca36159337a554b11e2075182c102f1d6de609e3697b53",
+  "acceptedSha256": "08d228b20ef91544c687b935cb87d83be0ae3cb0850ffdc71679b44e8d468e84",
+  "status": "accepted",
+  "failures": [],
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  }
+}

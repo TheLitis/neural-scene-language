@@ -1,0 +1,6 @@
+{
+  "kind": "conflict",
+  "source": "",
+  "conflicts": ["TRACKS", "WINDOW", "MINIMUM"],
+  "explanation": "Probe B enters the fixed window at 2.552687s, and probe A exits at 3.525821s. Their overlap lasts 0.973134s, below the required 1.19s."
+}

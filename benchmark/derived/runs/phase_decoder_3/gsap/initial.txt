@@ -1,0 +1,55 @@
+function build(svg, gsap) {
+  const ns = "http://www.w3.org/2000/svg";
+  const nodes = Object.create(null);
+  function add(tag, id, fields) {
+    const element = document.createElementNS(ns, tag);
+    if (id) element.id = id;
+    for (const [name, value] of Object.entries(fields)) element.setAttribute(name, value);
+    svg.append(element);
+    nodes[id] = element;
+  }
+  const tl = gsap.timeline({ paused: true });
+  add("rect", "", { x: 0, y: 0, width: 320, height: 180, fill: "#101D32" });
+  add("rect", "scannerPanel", {"x":16,"y":20,"width":288,"height":41,"fill":"#1C2E48"});
+  add("rect", "scanAxis", {"x":26,"y":40,"width":267,"height":2,"fill":"#647D9D"});
+  add("rect", "readoutPanel", {"x":16,"y":76,"width":288,"height":87,"fill":"#1C2E48"});
+  add("rect", "readoutAxis", {"x":27,"y":149,"width":265,"height":2,"fill":"#647D9D"});
+  add("rect", "bendMark", {"x":148,"y":23,"width":2,"height":34,"fill":"#647D9D"});
+  add("rect", "gate_a", {"x":88,"y":28,"width":2,"height":27,"fill":"#56D4B5"});
+  add("rect", "gate_b", {"x":197,"y":28,"width":2,"height":27,"fill":"#EE748A"});
+  add("rect", "gate_c", {"x":233,"y":28,"width":2,"height":27,"fill":"#F4B459"});
+  add("circle", "scanner", {"cx":32,"cy":41,"r":5,"fill":"#F3F4EC"});
+  add("circle", "scannerPilot", {"cx":23,"cy":41,"r":2,"fill":"#AC9AF9"});
+  add("rect", "bar_a", {"x":56,"y":142,"width":20,"height":7,"fill":"#56D4B5"});
+  add("circle", "tip_a", {"cx":66,"cy":137,"r":2.5,"fill":"#F3F4EC"});
+  add("rect", "bar_b", {"x":121,"y":142,"width":20,"height":7,"fill":"#EE748A"});
+  add("circle", "tip_b", {"cx":131,"cy":137,"r":2.5,"fill":"#F3F4EC"});
+  add("rect", "bar_c", {"x":186,"y":142,"width":20,"height":7,"fill":"#F4B459"});
+  add("circle", "tip_c", {"cx":196,"cy":137,"r":2.5,"fill":"#F3F4EC"});
+  add("rect", "mix", {"x":260,"y":144,"width":18,"height":5,"fill":"#AC9AF9"});
+  add("circle", "mixTip", {"cx":269,"cy":139,"r":2.5,"fill":"#F3F4EC"});
+  function tween(id, prop, keys) {
+    for (let i = 1; i < keys.length; i++) {
+      const [start] = keys[i - 1];
+      const [end, value] = keys[i];
+      const tween = prop === "pathX" ? { x: value } : prop === "pathY" ? { y: value } : {attr: {[prop]: value}};
+      tl.to(nodes[id], {...tween, duration: end - start, ease: "none", overwrite: false}, start);
+    }
+  }
+  tween("scanner", "cx", [[0.4,32],[1.62,149],[4.88,286]]);
+  tween("scannerPilot", "cx", [[0.4,23],[1.62,140],[4.88,277]]);
+  tween("bar_a", "y", [[1.164359,142],[1.534359,112.75],[1.994359,142]]);
+  tween("bar_a", "height", [[1.164359,7],[1.534359,36.25],[1.994359,7]]);
+  tween("tip_a", "cy", [[1.164359,137],[1.534359,107.75],[1.994359,137]]);
+  tween("bar_b", "y", [[3.015985,142],[3.425985,103],[3.885985,142]]);
+  tween("bar_b", "height", [[3.015985,7],[3.425985,46],[3.885985,7]]);
+  tween("tip_b", "cy", [[3.015985,137],[3.425985,98],[3.885985,137]]);
+  tween("bar_c", "y", [[3.932628,142],[4.382628,93.25],[4.842628,142]]);
+  tween("bar_c", "height", [[3.932628,7],[4.382628,55.75],[4.842628,7]]);
+  tween("tip_c", "cy", [[3.932628,137],[4.382628,88.25],[4.842628,137]]);
+  tween("mix", "y", [[1.164359,144],[1.534359,136.6875],[1.994359,144],[3.015985,144],[3.425985,124.5],[3.885985,144],[3.932628,144],[4.382628,131.8125],[4.842628,144]]);
+  tween("mix", "height", [[1.164359,5],[1.534359,12.3125],[1.994359,5],[3.015985,5],[3.425985,24.5],[3.885985,5],[3.932628,5],[4.382628,17.1875],[4.842628,5]]);
+  tween("mixTip", "cy", [[1.164359,139],[1.534359,131.6875],[1.994359,139],[3.015985,139],[3.425985,119.5],[3.885985,139],[3.932628,139],[4.382628,126.8125],[4.842628,139]]);
+  tl.to({}, { duration: 6 }, 0);
+  return tl;
+}

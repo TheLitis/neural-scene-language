@@ -1,0 +1,25 @@
+nsl 0.1
+scene 320 180 duration 8 fps 20 bg #E8F0EC
+rect signalPanel x=14 y=14 w=291 h=27 fill=#182C3C
+rect signalRail x=29 y=26 w=255 h=3 fill=#36566C
+rect signalMark x=119 y=22 w=10 h=11 fill=#36566C
+rect upperRail x=8 y=118 w=304 h=5 fill=#A6B8AE
+rect lowerRail x=8 y=153 w=304 h=5 fill=#A6B8AE
+rect carA y=93 w=56 h=25 fill=#CB613D
+rect carAStripe y=98 w=16.24 h=4 fill=#F7ECDC
+circle carALamp y=105.5 r=3 fill=#EFB956
+rect carB y=133 w=34 h=20 fill=#4B9892
+rect carBStripe y=138 w=9.86 h=4 fill=#F7ECDC
+circle carBLamp y=143 r=3 fill=#EFB956
+rect portal x=135 y=75 w=63 h=47 fill=#36566C
+rect portalHeader x=135 y=71 w=63 h=6 fill=#182C3C
+circle dispatch y=27 r=5 fill=#EFB956
+track carA.x = 0.52:16 -> 1.796041666666667:138.5 -> 2.466041666666667:138.5 -> 3.6275:250
+bind carAStripe.x = carA.x + 0.18 * carA.w
+bind carALamp.x = carA.x + 0.79 * carA.w
+track carB.x = 3.355833333333333:16 -> 5.817371794871795:272
+bind carBStripe.x = carB.x + 0.18 * carB.w
+bind carBLamp.x = carB.x + 0.79 * carB.w
+track dispatch.x = 3.405833333333333:30 -> 3.785833333333333:124 -> 5.817371794871795:124 -> 6.257371794871795:283
+require covered(carA,portal) at 1.796041666666667
+require covered(carA,portal) at 2.466041666666667

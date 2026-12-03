@@ -1,0 +1,51 @@
+function build(svg, gsap) {
+  const ns = "http://www.w3.org/2000/svg";
+  const nodes = Object.create(null);
+  function add(tag, id, fields) {
+    const element = document.createElementNS(ns, tag);
+    if (id) element.id = id;
+    for (const [name, value] of Object.entries(fields)) element.setAttribute(name, value);
+    svg.append(element);
+    nodes[id] = element;
+  }
+  const tl = gsap.timeline({ paused: true });
+  add("rect", "", { x: 0, y: 0, width: 320, height: 180, fill: "#101D32" });
+  add("rect", "field", {"x":13,"y":19,"width":294,"height":102,"fill":"#1C2E48"});
+  add("rect", "readout", {"x":13,"y":131,"width":294,"height":35,"fill":"#1C2E48"});
+  add("rect", "gateWash", {"x":122.5,"y":24,"width":61,"height":92,"fill":"#273C5B"});
+  add("rect", "gateLeft", {"x":121.5,"y":24,"width":2,"height":92,"fill":"#AC9AF9"});
+  add("rect", "gateRight", {"x":182.5,"y":24,"width":2,"height":92,"fill":"#AC9AF9"});
+  add("rect", "lane_a", {"x":19,"y":49,"width":282,"height":2,"fill":"#375773"});
+  add("rect", "lane_b", {"x":19,"y":89,"width":282,"height":2,"fill":"#375773"});
+  add("rect", "scopeGuide", {"x":19,"y":106,"width":282,"height":3,"fill":"#647D9D"});
+  add("circle", "probe_a", {"cx":26,"cy":50,"r":6,"fill":"#56D4B5"});
+  add("circle", "spark_a", {"cx":16,"cy":50,"r":2,"fill":"#F3F4EC"});
+  add("rect", "gain_a", {"x":42,"y":152,"width":17,"height":4,"fill":"#56D4B5"});
+  add("circle", "probe_b", {"cx":294,"cy":90,"r":6,"fill":"#F4B459"});
+  add("circle", "spark_b", {"cx":304,"cy":90,"r":2,"fill":"#F3F4EC"});
+  add("rect", "gain_b", {"x":73,"y":152,"width":17,"height":4,"fill":"#F4B459"});
+  add("rect", "focus", {"x":120.454545,"y":101,"width":6,"height":12,"fill":"#F3F4EC"});
+  add("rect", "exposure", {"x":165,"y":143,"width":5,"height":9,"fill":"#EE748A"});
+  add("circle", "exposureTip", {"cx":174,"cy":147.5,"r":2,"fill":"#F3F4EC"});
+  function tween(id, prop, keys) {
+    for (let i = 1; i < keys.length; i++) {
+      const [start] = keys[i - 1];
+      const [end, value] = keys[i];
+      const tween = prop === "pathX" ? { x: value } : prop === "pathY" ? { y: value } : {attr: {[prop]: value}};
+      tl.to(nodes[id], {...tween, duration: end - start, ease: "none", overwrite: false}, start);
+    }
+  }
+  tween("probe_a", "cx", [[0.25,26],[5.39,294]]);
+  tween("spark_a", "cx", [[0.25,16],[5.39,284]]);
+  tween("gain_a", "y", [[2.100784,152],[3.270709,138],[3.630709,152]]);
+  tween("gain_a", "height", [[2.100784,4],[3.270709,18],[3.630709,4]]);
+  tween("probe_b", "cx", [[0.51,294],[5.67,26]]);
+  tween("spark_b", "cx", [[0.51,304],[5.67,36]]);
+  tween("gain_b", "y", [[2.637537,152],[3.812015,138],[4.172015,152]]);
+  tween("gain_b", "height", [[2.637537,4],[3.812015,18],[4.172015,4]]);
+  tween("focus", "x", [[0.25,120.454545],[0.51,129.081358],[5.39,198.833686],[5.67,193.545455]]);
+  tween("exposure", "width", [[2.637537,5],[3.270709,92],[3.630709,5]]);
+  tween("exposureTip", "cx", [[2.637537,174],[3.270709,261],[3.630709,174]]);
+  tl.to({}, { duration: 6 }, 0);
+  return tl;
+}

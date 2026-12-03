@@ -1,0 +1,53 @@
+{
+  "case": "terminal_showcase",
+  "fps": 10,
+  "duration": 12,
+  "frames": 120,
+  "width": 1020,
+  "height": 590,
+  "failure": null,
+  "rows": [
+    {
+      "type": "initial",
+      "step": 0,
+      "panels": {
+        "nsl": {
+          "status": "initial",
+          "display": "initial",
+          "acceptedStep": 0
+        },
+        "js": {
+          "status": "initial",
+          "display": "initial",
+          "acceptedStep": 0
+        },
+        "gsap": {
+          "status": "initial",
+          "display": "initial",
+          "acceptedStep": 0
+        }
+      }
+    },
+    {
+      "type": "final",
+      "step": 4,
+      "panels": {
+        "nsl": {
+          "status": "accepted",
+          "display": "accepted",
+          "acceptedStep": 4
+        },
+        "js": {
+          "status": "accepted",
+          "display": "accepted",
+          "acceptedStep": 4
+        },
+        "gsap": {
+          "status": "accepted",
+          "display": "accepted",
+          "acceptedStep": 4
+        }
+      }
+    }
+  ]
+}

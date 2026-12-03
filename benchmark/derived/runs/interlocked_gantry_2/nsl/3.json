@@ -1,0 +1,30 @@
+{
+  "scenario": "interlocked_gantry_2",
+  "family": "interlocked_gantry",
+  "method": "nsl",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "step": 3,
+  "promptSha256": "aa23efd6a38536a8e0e262692cc2412f4af8de505ccdab5823531342bca4811f",
+  "request": "Make the runner travel at 94 units per second. The platform raised bottom is now y=114. Preserve the last accepted deck height and derive the new timing.",
+  "expected": "edit",
+  "usage": {
+    "input_tokens": 25878,
+    "cached_input_tokens": 22912,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 738,
+    "reasoning_output_tokens": 156
+  },
+  "tools": [],
+  "elapsedMs": 22314,
+  "infrastructure": [],
+  "previousSha256": "fd70bb3ef7dca791dfb59630630c7bfbbc056b732e107ba379beff1a916cfadb",
+  "acceptedSha256": "8ecbbe2ea1ed32622452a42769af1bbd9adaf4ffc947be48fcf40e37a0b6bead",
+  "status": "accepted",
+  "failures": [],
+  "evaluation": {
+    "ok": true,
+    "failures": [],
+    "failureCount": 0
+  }
+}

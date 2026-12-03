@@ -1,0 +1,71 @@
+function build(svg, gsap) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const nodes = Object.create(null);
+  function add(tag, id, fields) {
+    const element = svg.ownerDocument.createElementNS(ns, tag);
+    if (id) {
+      element.id = id;
+      nodes[id] = element;
+    }
+    for (const [name, value] of Object.entries(fields)) element.setAttribute(name, value);
+    svg.append(element);
+  }
+
+  const bridgeLeft = 147;
+  const bridgeWidth = 55;
+  const clearance = 18;
+  const radius = 8;
+  const startX = 24;
+  const waitX = bridgeLeft - clearance - radius;
+  const clearX = bridgeLeft + bridgeWidth + radius;
+  const finishX = 300 - radius;
+  const runnerSpeed = 110;
+
+  const deckHeight = 24;
+  const parkedBottom = 151;
+  const raisedBottom = 118;
+  const liftSpeed = 52;
+  const liftDuration = (parkedBottom - raisedBottom) / liftSpeed;
+  const departAt = 0.31;
+  const liftAt = departAt + (waitX - startX) / runnerSpeed;
+  const raisedAt = liftAt + liftDuration;
+  const resumeAt = raisedAt + 0.18;
+  const clearAt = resumeAt + (clearX - waitX) / runnerSpeed;
+  const lowerAt = clearAt + 0.24;
+  const parkedAt = lowerAt + liftDuration;
+  const finishAt = resumeAt + (finishX - waitX) / runnerSpeed;
+
+  const parkedTop = parkedBottom - deckHeight;
+  const raisedTop = raisedBottom - deckHeight;
+  const meterY = bottom => 0.66 * bottom + 26;
+  add('rect', '', { x: 0, y: 0, width: 320, height: 180, fill: '#E8F0EC' });
+  add('rect', 'runnerRail', { x: 11, y: 64, width: 297, height: 5, fill: '#A6B8AE' });
+  add('rect', 'bridge', { x: bridgeLeft, y: 53, width: bridgeWidth, height: 23, fill: '#36566C' });
+  add('rect', 'elevatorLeft', { x: 176, y: 76, width: 5, height: 85, fill: '#A6B8AE' });
+  add('rect', 'elevatorRight', { x: 260, y: 76, width: 5, height: 85, fill: '#A6B8AE' });
+  add('rect', 'roof', { x: 175, y: 81, width: 91, height: 6, fill: '#182C3C' });
+  add('rect', 'meterHousing', { x: 290, y: 76, width: 14, height: 62, fill: '#182C3C' });
+  add('rect', 'flagHousing', { x: 16, y: 113, width: 132, height: 16, fill: '#36566C' });
+  add('circle', 'runner', { cx: startX, cy: 63, r: radius, fill: '#CB613D' });
+  add('circle', 'runnerHub', { cx: startX, cy: 63, r: 3, fill: '#F7ECDC' });
+  add('rect', 'deck', { x: 182, y: parkedTop, width: 77, height: deckHeight, fill: '#4B9892' });
+  add('rect', 'handle', { x: 201, y: parkedTop + 4, width: 35, height: 3, fill: '#A3D2B9' });
+  add('circle', 'meter', { cx: 297, cy: meterY(parkedBottom), r: 4, fill: '#EFB956' });
+  add('circle', 'arrivalFlag', { cx: 28, cy: 121, r: 4, fill: '#EFB956' });
+
+  const tl = gsap.timeline({ paused: true, defaults: { ease: 'none', overwrite: false } });
+  const runnerParts = [nodes.runner, nodes.runnerHub];
+  tl.to(runnerParts, { attr: { cx: waitX }, duration: liftAt - departAt }, departAt);
+  tl.to(runnerParts, { attr: { cx: finishX }, duration: finishAt - resumeAt }, resumeAt);
+
+  function liftMotion(id, attribute, raisedValue, finalValue) {
+    tl.to(nodes[id], { attr: { [attribute]: raisedValue }, duration: liftDuration }, liftAt);
+    tl.to(nodes[id], { attr: { [attribute]: finalValue }, duration: parkedAt - lowerAt }, lowerAt);
+  }
+  liftMotion('deck', 'y', raisedTop, parkedTop);
+  liftMotion('handle', 'y', raisedTop + 4, parkedTop + 4);
+  liftMotion('meter', 'cy', meterY(raisedBottom), meterY(parkedBottom));
+  liftMotion('arrivalFlag', 'cx', 90, 134);
+  tl.to({}, { duration: 8 }, 0);
+  return tl;
+}

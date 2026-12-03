@@ -1,0 +1,91 @@
+function build(svg, gsap) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const nodes = Object.create(null);
+  const tl = gsap.timeline({ paused: true });
+
+  function add(tag, id, fields) {
+    const element = svg.ownerDocument.createElementNS(ns, tag);
+    if (id) {
+      element.id = id;
+      nodes[id] = element;
+    }
+    for (const [name, value] of Object.entries(fields)) element.setAttribute(name, value);
+    svg.append(element);
+  }
+  function rect(id, x, y, width, height, fill) {
+    add('rect', id, { x, y, width, height, fill });
+  }
+  function circle(id, cx, cy, r, fill) {
+    add('circle', id, { cx, cy, r, fill });
+  }
+
+  const dark = '#182C3C';
+  const slate = '#36566C';
+  const mint = '#A3D2B9';
+  const gold = '#EFB956';
+  rect('', 0, 0, 320, 180, '#E7EEE5');
+  rect('instrumentPanel', 12, 9, 296, 45, dark);
+  for (let i = 0; i < 3; i++) rect('meterRail' + i, 42, 18.2 + 12 * i, 224, 1.6, slate);
+  rect('meterStart', 41, 15, 2, 32, mint);
+  rect('meterFinish', 265, 15, 2, 32, mint);
+  rect('timingPanel', 13, 57, 292, 12, dark);
+  rect('westSignalRail', 39, 61, 96, 2, slate);
+  rect('eastSignalRail', 183, 61, 102, 2, slate);
+  rect('lineUpper', 7, 116, 306, 6, '#A6B8AE');
+  rect('lineLower', 7, 153, 306, 6, '#A6B8AE');
+  for (let i = 0; i < 6; i++) rect('sleeper' + i, 31 + 48 * i, 159, 10, 4, slate);
+
+  const lead = { id: 'lead', start: 62, end: 308 - 48, width: 48, top: 94, color: '#CB613D', speed: 91 };
+  const relief = { id: 'relief', start: 12, end: 256 - 31, width: 31, top: 94, color: '#4B9892', speed: 98 };
+  const local = { id: 'local', start: 12, end: 308 - 25, width: 25, top: 131, color: '#696280', speed: 108 };
+  const trains = [lead, relief, local];
+  for (const { id, start, width, top, color } of trains) {
+    rect(id, start, top, width, 23, color);
+    rect(id + 'Rainstrip', start + 0.15 * width, top + 3, 0.5 * width, 3, '#F7ECDC');
+    circle(id + 'Light', start + 0.8 * width, top + 11.5, 3.4, gold);
+    circle(id + 'WheelA', start + 0.22 * width, top + 22, 3, dark);
+    circle(id + 'WheelB', start + 0.75 * width, top + 22, 3, dark);
+  }
+
+  const west = { id: 'west', x: 116, width: 55 };
+  const east = { id: 'east', x: 173, width: 48 };
+  for (const { id, x, width } of [west, east]) {
+    rect(id, x, 75, width, 48, slate);
+    rect(id + 'Lintel', x, 71, width, 8, dark);
+    rect(id + 'LeftPost', x, 79, 3, 42, mint);
+    rect(id + 'RightPost', x + width - 3, 79, 3, 42, mint);
+  }
+  trains.forEach(({ id, color }, i) => circle(id + 'Meter', 42, 19 + 12 * i, 4, color));
+  circle('westSignal', 44, 62, 4.4, gold);
+  circle('eastSignal', 188, 62, 4.4, gold);
+
+  function slide(id, prop, value, time, duration) {
+    tl.to(nodes[id], { attr: { [prop]: value }, duration, ease: 'none', overwrite: false }, time);
+  }
+  function drive(train, from, to, time) {
+    const { id, width, speed, start, end } = train;
+    const duration = (to - from) / speed;
+    slide(id, 'x', to, time, duration);
+    slide(id + 'Rainstrip', 'x', to + 0.15 * width, time, duration);
+    slide(id + 'Light', 'cx', to + 0.8 * width, time, duration);
+    slide(id + 'WheelA', 'cx', to + 0.22 * width, time, duration);
+    slide(id + 'WheelB', 'cx', to + 0.75 * width, time, duration);
+    slide(id + 'Meter', 'cx', 42 + 224 * (to - start) / (end - start), time, duration);
+    return time + duration;
+  }
+  function checkpointRun(train, gate, departure, dwell) {
+    const stop = gate.x + (gate.width - train.width) / 2;
+    const arrival = drive(train, train.start, stop, departure);
+    const restart = arrival + dwell;
+    drive(train, stop, train.end, restart);
+    return restart + (gate.x + gate.width - stop) / train.speed;
+  }
+
+  const westClear = checkpointRun(lead, west, 0.57, 0.78);
+  const eastClear = checkpointRun(relief, east, westClear + 0.39, 0.72);
+  drive(local, local.start, local.end, eastClear + 0.51);
+  slide('westSignal', 'cx', 131, westClear + 0.33, 0.34);
+  slide('eastSignal', 'cx', 280, eastClear + 0.33, 0.34);
+  tl.to({}, { duration: 12 }, 0);
+  return tl;
+}
