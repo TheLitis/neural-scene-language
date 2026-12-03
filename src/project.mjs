@@ -249,6 +249,9 @@ export function compileProject(source) {
     assert(spec?.anchors && Object.hasOwn(spec.anchors, anchor), `Unknown anchor ${value} for ${label}`);
     return { actor, anchor };
   }
+  function destination(value, label) {
+    return points.has(value) ? { point: points.get(value) } : link(value, label);
+  }
   for (const [id, spec] of actors) {
     const asset = assets.get(spec.asset);
     assert(asset, `Actor ${id} uses unknown asset ${spec.asset}`);
@@ -270,7 +273,7 @@ export function compileProject(source) {
     const path = spec.path === undefined ? undefined : keys(spec.path, stamp, `${id} path`, frame => {
       if (frame.to === undefined) return { x: number(frame.x, `${id} path x`), y: number(frame.y, `${id} path y`) };
       if (frame.anchor !== undefined) link(`${id}.${frame.anchor}`, `${id} path anchor`);
-      return { target: link(frame.to, `${id} path destination`), anchor: frame.anchor };
+      return { target: destination(frame.to, `${id} path destination`), anchor: frame.anchor };
     });
     compiled.set(id, { root, parts, tracks, path, asset, attachments: [], contacts: [] });
   }
@@ -295,7 +298,7 @@ export function compileProject(source) {
     const label = `Contact ${id}`;
     const { actor, anchor, chain, to, start, end = start, approach = 0, release = 0, bend } = spec;
     const sourceAnchor = link(`${actor}.${anchor}`, label);
-    const target = points.has(to) ? { point: points.get(to) } : link(to, `${label} target`);
+    const target = destination(to, `${label} target`);
     const body = compiled.get(actor);
     const solver = compileContactChain(body.asset.art, sourceAnchor.anchor, chain, label);
     const first = stamp(start, `${label} start`);
@@ -335,7 +338,7 @@ export function compileProject(source) {
     assert(!visiting.has(id), `Actor anchor dependency cycle at ${id}`);
     visiting.add(id);
     const body = compiled.get(id);
-    body.path?.forEach(key => { if (key.target) visit(key.target.actor); });
+    body.path?.forEach(key => { if (key.target?.actor) visit(key.target.actor); });
     body.attachments.forEach(({ target }) => visit(target.actor));
     body.contacts.forEach(({ target }) => { if (target.actor) visit(target.actor); });
     body.attachments.sort((a, b) => a.from - b.from);
@@ -371,7 +374,7 @@ export function compileProject(source) {
     }
     function positionKey(body, key) {
       if (!key.target) return key;
-      const target = atAnchor(key.target, key.time);
+      const target = key.target.point ?? atAnchor(key.target, key.time);
       const { root, parts } = transforms(body, key.time);
       const local = offset(body, key.anchor, root, parts);
       return { x: target.x - local.x, y: target.y - local.y };

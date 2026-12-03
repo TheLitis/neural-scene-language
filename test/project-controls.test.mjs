@@ -99,6 +99,28 @@ test('a contact can follow a moving support anchor in a separate actor', () => {
   }
 });
 
+test('one point can drive a prop path and the hands following that prop', () => {
+  const source = project();
+  source.attachments = [];
+  source.assets.crate.anchors.latch = { layer: 'shell', x: 2, y: 1 };
+  source.actors[1].transform = { rotation: 17 };
+  source.actors[1].path = [
+    { at: 0, x: 43, y: 29 },
+    { at: 'pickup', to: 'shelf', anchor: 'latch' },
+    { at: 3, x: 45, y: 30 },
+  ];
+  source.contacts[1].to = 'load.latch';
+  const target = { x: 42, y: 33 };
+  const { scene } = patchProject({ revision: 0, project: source }, {
+    revision: 0, ops: [{ op: 'setPoint', id: 'shelf', value: target }],
+  });
+  near(positions(scene, 1).latch, target);
+  for (const time of [1, 1.25, 1.5]) {
+    const { hand, latch } = positions(scene, time);
+    near(hand, latch);
+  }
+});
+
 test('an explicit alternate bend blends away from the authored pose without a snap', () => {
   const source = project();
   const unconstrained = structuredClone(source);

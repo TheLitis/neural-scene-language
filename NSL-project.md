@@ -50,7 +50,7 @@ Keys, cuts, and attachment endpoints accept a number, an event name, or `{ "even
 
 A shot's `camera` specifies top-left `x`, `y`, and visible world `width`. Output aspect ratio determines its height. An optional `moveTo` changes the camera smoothly over the shot. Within each contiguous run of the same `group`, the compiler sorts cuts by resolved start time. A group that moves past a neighbouring cut, or leaves any shot too short, makes the patch invalid. A shot can also declare `"cues": [{ "event": "gullAlert", "before": 0.35, "after": 0.5 }]` to protect its viewing window. The compiler rejects edits that shorten either margin. A patch can explicitly move the neighbouring locked cut to make room.
 
-An actor can use a `path` with `{ "at": 0, "x": 25, "y": 40 }` keys or `{ "at": "catch", "to": "courier.hand", "anchor": "grip" }` keys. A destination key evaluates the named world anchor at its own time and aligns the optional local anchor to it. An attachment `{ "actor": "boat", "anchor": "grip", "to": "courier.hand", "start": "catch", "end": "release" }` maintains this alignment at each time in its interval. Matching path keys supply the approach and release positions. With continuous source and target tracks these joins are position-continuous. Actor dependencies must be acyclic.
+An actor can use a `path` with `{ "at": 0, "x": 25, "y": 40 }` keys or `{ "at": "catch", "to": "courier.hand", "anchor": "grip" }` keys. A destination key resolves a named project point or evaluates an `actor.anchor` at its own time and aligns the optional local anchor to it. An attachment `{ "actor": "boat", "anchor": "grip", "to": "courier.hand", "start": "catch", "end": "release" }` maintains this alignment at each time in its interval. Matching path keys supply the approach and release positions. With continuous source and target tracks these joins are position-continuous. Actor dependencies must be acyclic.
 
 ## Supports and reaches
 
@@ -74,6 +74,8 @@ A contact rotates two existing joint layers so the source anchor reaches a named
 The target is held from `start` through `end`. Omitting `end` makes the hold instantaneous. Optional `approach` and `release` times blend between the authored and contact poses. Optional `bend` selects either world-space bend direction with `1` or `-1`. The default follows the authored bend. A contact locates its named point. A planted sole's angle, surface collision, and weight distribution remain authored.
 
 A grasp combines a hand contact with the prop's existing attachment to that hand. Changing only the target point recomputes the hand pose, prop approach, and attached prop placement.
+
+When two actors share a moving prop, its path can lead and both hands can solve contacts against the prop's distinct anchors. A named point on that path then controls the handoff location. The same point edit moves the prop and both constrained reaches.
 
 ```json
 {
