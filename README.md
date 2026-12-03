@@ -63,6 +63,7 @@ NSL is an experimental 2D prototype. The studies evaluate authoring, edit reliab
 | Story-driven cuts and framing shared across two illustrated looks | [Direction experiment and authoring protocol](benchmark/film/research/direction/quality-protocol.md) |
 | Original 24-second illustrated episode, retimed cuts, and a blind visual review | [Paper Passage](benchmark/episode/README.md) |
 | Two-person handoff on a moving platform, including an occluding edit and a retime | [Night Lock](benchmark/episode/night-lock/README.md) |
+| Original illustrated short using procedural paint and event-relative performances | [Moonseed](benchmark/episode/moonseed/README.md) |
 
 ## Documentation
 

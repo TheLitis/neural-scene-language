@@ -54,7 +54,7 @@ function parseTimes(input, max) {
   return values;
 }
 
-export function projectSheet(scene, times) {
+export function projectSheet(scene, times, { rasterPanels = false } = {}) {
   if (!times.length || times.length > 24) throw new Error('A contact sheet needs 1 to 24 frames');
   const cellWidth = 480;
   const imageHeight = Math.round(scene.height * cellWidth / scene.width);
@@ -64,9 +64,12 @@ export function projectSheet(scene, times) {
   const panels = times.map((time, index) => {
     const x = index % cols * cellWidth;
     const y = Math.floor(index / cols) * cellHeight;
-    const still = scene.svg(time, `sheet${index}`).replace(
-      `width="${scene.width}" height="${scene.height}"`,
-      `x="${x}" y="${y}" width="${cellWidth}" height="${imageHeight}"`);
+    const source = scene.svg(time, `sheet${index}`);
+    const box = `x="${x}" y="${y}" width="${cellWidth}" height="${imageHeight}"`;
+    // Raster panels use the same viewport and clipping as a standalone frame.
+    const still = rasterPanels
+      ? `<image ${box} href="data:image/png;base64,${renderPng(source).toString('base64')}"/>`
+      : source.replace(`width="${scene.width}" height="${scene.height}"`, box);
     return `${still}<text x="${x + 10}" y="${y + cellHeight - 7}" fill="#f3f5f7" font-family="Arial" font-size="12">${time.toFixed(2)}s</text>`;
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${cols * cellWidth}" height="${height}"><rect width="100%" height="100%" fill="#141921"/>${panels.join('')}</svg>`;
@@ -114,10 +117,11 @@ export function runProjectCli(args) {
   const scene = compileProject(record.project);
   if (action === 'inspect') return console.log(JSON.stringify({ revision: record.revision, ...scene.inspect() }, null, 2));
   if (values.times !== undefined) {
-    const sheet = projectSheet(scene, parseTimes(values.times, scene.duration));
     if (!/\.(?:png|svg)$/i.test(output)) throw new Error('Contact sheet output must be .png or .svg');
+    const raster = /\.png$/i.test(output);
+    const sheet = projectSheet(scene, parseTimes(values.times, scene.duration), { rasterPanels: raster });
     mkdirSync(dirname(resolve(output)), { recursive: true });
-    writeFileSync(output, /\.png$/i.test(output) ? renderPng(sheet) : sheet);
+    writeFileSync(output, raster ? renderPng(sheet) : sheet);
   } else if (values.range !== undefined) {
     const [from, to, ...extra] = parseTimes(values.range, scene.duration);
     if (!(to > from) || extra.length || !/\.(?:mp4|gif)$/i.test(output)) {
