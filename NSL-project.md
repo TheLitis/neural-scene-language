@@ -30,7 +30,7 @@ An asset has `layers`, optional `paints`, and optional `anchors`. A layer has an
 
 An actor has an `id`, an `asset`, an optional root `transform`, and optional named `parts` overrides. Transform fields are `x`, `y`, `rotation` in degrees, `scaleX`, `scaleY`, `pivotX`, `pivotY`, and `opacity`. Root opacity fades the composite actor. A layer's opacity multiplies into its descendants' rendered layers. A `tracks` entry such as `"parts.arm.rotation"` supplies ordered keys `{ "at": 3.5, "value": 20, "ease": "smooth" }`. Omitted easing is linear. `smooth`, `in`, `out`, and `hold` apply to the segment after a key.
 
-Keys, cuts, and attachment endpoints accept a number, an event name, or `{ "event": "reveal", "offset": -0.5 }`. The compiler uses rational comparisons for event offsets, cut order, and minimum gaps. Pose interpolation, transforms, and rendering use floating point.
+Keys, cuts, and attachment endpoints accept a number, an event name, or `{ "event": "reveal", "offset": -0.5 }`. A reference such as `{ "between": ["catch", "release"], "fraction": 0.6 }` keeps an in-between motion beat at the same relative position as an action stretches or contracts. The compiler uses rational comparisons for event offsets, cut order, and minimum gaps. Pose interpolation, transforms, and rendering use floating point.
 
 ## Editing an event
 

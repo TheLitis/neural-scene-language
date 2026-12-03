@@ -97,6 +97,16 @@ test('the same world anchors drive approach, contact, and release after a retime
   assert.throws(() => compileProject(detached.project), /matching path anchor key/);
 });
 
+test('interval-relative keys and cuts stay within the retimed event span', () => {
+  const input = fixture();
+  const midCarry = { between: ['catch', 'release'], fraction: 0.5 };
+  input.project.shots[4].start = midCarry;
+  input.project.actors[0].tracks.x = [{ at: 0, value: 30 }, { at: midCarry, value: 60 }, { at: 24, value: 77 }];
+  const { scene } = patchProject(input, edit(0, 'catch', 16.2));
+  assert.equal(scene.inspect().shots.at(-1).start, 17.6);
+  assert.equal(scene.frame(17.6).drawn[0][1].matrices.get('body').x, 60);
+});
+
 test('CLI rejects a mixed patch byte-for-byte and previews the next accepted revision', () => {
   const directory = mkdtempSync(join(tmpdir(), 'nsl-project-test-'));
   try {

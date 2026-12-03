@@ -167,7 +167,18 @@ export function compileProject(source) {
     if (typeof value === 'number') return bounded(q.from(number(value, label)), label);
     if (typeof value === 'string') return event(value);
     const ref = object(value, `${label} time reference`);
-    return bounded(q.add(event(ref.event), q.from(number(ref.offset ?? 0, `${label} offset`))), label);
+    const offset = q.from(number(ref.offset ?? 0, `${label} offset`));
+    if (ref.between !== undefined) {
+      const span = list(ref.between, `${label} event span`);
+      assert(span.length === 2 && ref.event === undefined, `${label} needs two events for an interval time`);
+      const start = event(span[0]);
+      const end = event(span[1]);
+      const fraction = number(ref.fraction, `${label} fraction`);
+      assert(q.cmp(end, start) > 0 && fraction >= 0 && fraction <= 1, `${label} has an invalid event span or fraction`);
+      const relative = q.mul(q.sub(end, start), q.from(fraction));
+      return bounded(q.add(q.add(start, relative), offset), label);
+    }
+    return bounded(q.add(event(ref.event), offset), label);
   }
   for (const item of list(project.conditions ?? [], 'Conditions')) {
     const { before, after, minGap = 0 } = object(item, 'Condition');
