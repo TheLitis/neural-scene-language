@@ -117,6 +117,36 @@ test('a cue window can reject a reorder that cuts its action too soon', () => {
   assert.equal(result.scene.inspect().shots.find(shot => shot.id === 'gull').end, 13.6);
 });
 
+test('focus follows the posed anchor and maintains its composition after a retime', () => {
+  const input = fixture();
+  input.project.shots[0] = {
+    id: 'open', start: 0, camera: { focus: 'courier.hand', width: 100, screenX: 0.3, screenY: 0.4 },
+    moveTo: { width: 80 },
+  };
+  input.project.events.look = 3;
+  input.project.actors[0].performance = {
+    poses: { idle: { 'parts.arm.rotation': 0 }, look: { 'parts.arm.rotation': 50 } },
+    beats: [{ at: 0, pose: 'idle' }, { at: 'look', pose: 'look' }],
+    delays: { 'parts.arm.rotation': 0.2 },
+    secondary: [{ channel: 'parts.arm.x', amplitude: 2, period: 1 }],
+  };
+  const original = compileProject(input.project);
+  const revised = patchProject(input, edit(0, 'look', 1.8)).scene;
+  const projected = scene => {
+    const { viewport, drawn } = scene.frame(2.25);
+    const pose = Object.fromEntries(drawn).courier;
+    const { x, y } = pose.anchors.hand;
+    assert.ok(Math.abs((x - viewport.x) / viewport.width - 0.3) < 1e-12);
+    assert.ok(Math.abs((y - viewport.y) / (viewport.width * scene.height / scene.width) - 0.4) < 1e-12);
+    assert.ok(Math.abs(pose.matrices.get('arm').x - (pose.rootMatrix.x + 13)) < 1e-12);
+    return pose.anchors.hand;
+  };
+  assert.notDeepEqual(projected(original), projected(revised));
+  assert.throws(() => patchProject(input, { revision: 0, ops: [{
+    op: 'setShot', id: 'open', value: { start: 0, camera: { focus: 'courier.unknown' } },
+  }] }), /Unknown anchor courier.unknown/);
+});
+
 test('off-camera opacity groups do not abort the rasterizer or change pixels', () => {
   const onlyFrame = fixture().project;
   const empty = { ...onlyFrame, actors: [], attachments: [] };

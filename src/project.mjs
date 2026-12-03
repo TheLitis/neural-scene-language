@@ -1,18 +1,11 @@
-import { compileDrawnAsset, DRAWN_TRANSFORM_FIELDS, drawDrawnAsset, poseDrawnAsset } from './drawn-art.mjs';
+import { compileDrawnAsset, DRAWN_TRANSFORM_DEFAULTS, DRAWN_TRANSFORM_FIELDS, drawDrawnAsset, poseDrawnAsset } from './drawn-art.mjs';
 import { compileContactChain, solveContactChain } from './project-contact.mjs';
+import { baseEasings as easings, compilePerformance } from './project-performance.mjs';
 import { checkVisibility, compileVisibility } from './project-visibility.mjs';
 import { rational as q } from './rational.mjs';
 
 const namePattern = /^[A-Za-z_][\w-]*$/;
 const transformKeys = new Set(DRAWN_TRANSFORM_FIELDS);
-const easings = {
-  linear: x => x,
-  smooth: x => x * x * (3 - 2 * x),
-  in: x => x * x,
-  out: x => x * (2 - x),
-  hold: () => 0,
-};
-
 function assert(ok, message) {
   if (!ok) throw new RangeError(message);
 }
@@ -122,7 +115,7 @@ function contactSamples(contact, fps) {
   return samples;
 }
 
-function camera(value, width, aspect, label) {
+function camera(value, width, aspect, destination, label) {
   const spec = object(value, label);
   const result = {
     x: number(spec.x ?? 0, `${label}.x`),
@@ -131,10 +124,17 @@ function camera(value, width, aspect, label) {
   };
   const height = result.width * aspect;
   assert(result.width > 0 && height > 0 && Number.isFinite(height), `${label} must have finite positive dimensions`);
+  if (spec.focus !== undefined && spec.focus !== null) {
+    result.focus = destination(spec.focus, `${label} focus`);
+    result.screenX = number(spec.screenX ?? 0.5, `${label}.screenX`);
+    result.screenY = number(spec.screenY ?? 0.5, `${label}.screenY`);
+    assert([result.screenX, result.screenY].every(value => value >= 0 && value <= 1),
+      `${label} screen coordinates must be between 0 and 1`);
+  }
   return result;
 }
 
-function compileShots(specs, stamp, duration, width, aspect, minimum) {
+function compileShots(specs, stamp, duration, width, aspect, minimum, destination) {
   const groups = new Set();
   const cuts = [];
   let members = [];
@@ -145,8 +145,10 @@ function compileShots(specs, stamp, duration, width, aspect, minimum) {
   for (const [id, spec] of named(specs, 'shot')) {
     const exact = stamp(spec.start, `Shot ${id}`);
     const group = spec.group === undefined ? undefined : name(spec.group, `Shot ${id} group`);
-    const from = camera(spec.camera ?? {}, width, aspect, `Shot ${id} camera`);
-    const move = camera({ ...from, ...object(spec.moveTo ?? {}, `Shot ${id} moveTo`) }, width, aspect, `Shot ${id} moveTo`);
+    const cameraSpec = object(spec.camera ?? {}, `Shot ${id} camera`);
+    const from = camera(cameraSpec, width, aspect, destination, `Shot ${id} camera`);
+    const move = camera({ ...cameraSpec, ...object(spec.moveTo ?? {}, `Shot ${id} moveTo`) },
+      width, aspect, destination, `Shot ${id} moveTo`);
     const cues = list(spec.cues ?? [], `Shot ${id} cues`);
     const cut = { id, group, exact, start: q.toNumber(exact), from, move, cues };
     if (members.length && group !== members[0].group) flush();
@@ -232,7 +234,6 @@ export function compileProject(source) {
       `Event ${after} must follow ${before} by at least ${minGap}s`);
   }
   const aspect = height / width;
-  const shots = compileShots(project.shots, stamp, horizon, width, aspect, q.from(minShotDuration));
   const assets = new Map(Object.entries(object(project.assets, 'Assets')).map(([id, asset]) => {
     name(id, 'Asset id');
     return [id, { art: compileDrawnAsset(asset, id), spec: asset }];
@@ -252,30 +253,43 @@ export function compileProject(source) {
   function destination(value, label) {
     return points.has(value) ? { point: points.get(value) } : link(value, label);
   }
+  const shots = compileShots(project.shots, stamp, horizon, width, aspect, q.from(minShotDuration), destination);
   for (const [id, spec] of actors) {
     const asset = assets.get(spec.asset);
     assert(asset, `Actor ${id} uses unknown asset ${spec.asset}`);
-    const layers = new Set(asset.spec.layers.map(layer => layer.id));
+    const layers = new Map(asset.spec.layers.map(layer => [layer.id, layer]));
     const root = transform(spec.transform ?? {}, id);
     const parts = Object.entries(object(spec.parts ?? {}, `Actor ${id} parts`)).map(([part, values]) => {
       assert(layers.has(part), `Actor ${id} has unknown part ${part}`);
       return [part, transform(values, `${id}.${part}`)];
     });
-    const tracks = Object.entries(object(spec.tracks ?? {}, `Actor ${id} tracks`)).map(([prop, timeline]) => {
+    const channels = new Map();
+    function channel(prop) {
+      if (channels.has(prop)) return channels.get(prop);
       const path = prop.split('.');
       const key = path.at(-1);
       const part = path.length === 3 && path[0] === 'parts' ? path[1] : undefined;
       assert(transformKeys.has(key) && (path.length === 1 || layers.has(part)), `Unknown track ${id}.${prop}`);
       assert(!spec.path || part || !['x', 'y'].includes(key), `Actor ${id} cannot combine path and ${prop} track`);
+      const base = layers.get(part)?.transform?.[key] ?? DRAWN_TRANSFORM_DEFAULTS[key];
+      const result = { key, part, base };
+      channels.set(prop, result);
+      return result;
+    }
+    const tracks = Object.entries(object(spec.tracks ?? {}, `Actor ${id} tracks`)).map(([prop, timeline]) => {
+      const { key, part } = channel(prop);
       return { key, part, timeline: keys(timeline, stamp, `${id}.${prop}`, frame =>
         ({ value: transformValue(key, frame.value, `${id}.${prop}`) })) };
     });
+    const performance = spec.performance === undefined ? undefined : compilePerformance(spec.performance, {
+      stamp, duration, property: (prop, value, label) => transformValue(channel(prop).key, value, label),
+    }, `Actor ${id} performance`);
     const path = spec.path === undefined ? undefined : keys(spec.path, stamp, `${id} path`, frame => {
       if (frame.to === undefined) return { x: number(frame.x, `${id} path x`), y: number(frame.y, `${id} path y`) };
       if (frame.anchor !== undefined) link(`${id}.${frame.anchor}`, `${id} path anchor`);
       return { target: destination(frame.to, `${id} path destination`), anchor: frame.anchor };
     });
-    compiled.set(id, { root, parts, tracks, path, asset, attachments: [], contacts: [] });
+    compiled.set(id, { root, parts, tracks, path, asset, channels, performance, attachments: [], contacts: [] });
   }
   for (const item of list(project.attachments ?? [], 'Attachments')) {
     const { actor, anchor, to, start, end } = object(item, 'Attachment');
@@ -363,6 +377,20 @@ export function compileProject(source) {
         const properties = part === undefined ? root : parts[part] ??= {};
         properties[key] = mix(from.value, to.value, weight);
       }
+      if (body.performance) {
+        const values = body.performance(at);
+        for (const [prop, value] of Object.entries(values.pose)) {
+          const { key, part } = body.channels.get(prop);
+          const properties = part === undefined ? root : parts[part] ??= {};
+          properties[key] = value;
+        }
+        for (const [prop, offset] of Object.entries(values.secondary)) {
+          const { key, part, base } = body.channels.get(prop);
+          const properties = part === undefined ? root : parts[part] ??= {};
+          const value = (properties[key] ?? base) + offset;
+          properties[key] = key === 'opacity' ? Math.min(1, Math.max(0, value)) : value;
+        }
+      }
       return { root, parts };
     }
     function offset(body, anchor, root, parts) {
@@ -371,6 +399,11 @@ export function compileProject(source) {
     }
     function atAnchor(ref, at) {
       return pose(ref.actor, at).anchors[ref.anchor];
+    }
+    function view({ x, y, width, focus, screenX, screenY }) {
+      if (!focus) return { x, y, width };
+      const target = focus.point ?? atAnchor(focus, time);
+      return { x: target.x + x - width * screenX, y: target.y + y - width * aspect * screenY, width };
     }
     function positionKey(body, key) {
       if (!key.target) return key;
@@ -422,8 +455,9 @@ export function compileProject(source) {
     }
     const shot = shots.findLast(cut => cut.start <= time);
     const weight = easings.smooth((time - shot.start) / (shot.end - shot.start));
-    const viewport = Object.fromEntries(Object.keys(shot.from).map(key =>
-      [key, mix(shot.from[key], shot.move[key], weight)]));
+    const from = view(shot.from);
+    const to = view(shot.move);
+    const viewport = Object.fromEntries(Object.keys(from).map(key => [key, mix(from[key], to[key], weight)]));
     const drawn = (onlyActor === undefined ? [...actors.keys()] : [onlyActor]).map(id => [id, pose(id, time)]);
     return { time, shot: shot.id, viewport, drawn };
   }

@@ -1,3 +1,5 @@
+import { compilePaintDetails } from './project-paint.mjs';
+
 const identifier = /^[A-Za-z_][A-Za-z0-9_-]*$/;
 const numberText = '[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?';
 const percentage = new RegExp(`^(${numberText})%$`);
@@ -12,6 +14,7 @@ export const DRAWN_TRANSFORM_FIELDS = Object.freeze([
 const transformDefaults = Object.freeze({
   x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, pivotX: 0, pivotY: 0, opacity: 1,
 });
+export { transformDefaults as DRAWN_TRANSFORM_DEFAULTS };
 
 const geometry = {
   path: { d: 'path' },
@@ -206,11 +209,12 @@ function shapeStyle(field, value, paints, location) {
   }
 }
 
-function compileShape(shape, paints, location) {
+function compileShape(shape, paints, location, clipping = false) {
   const { type } = record(shape, location);
   choice(type, Object.keys(geometry), `${location}.type`);
   const properties = geometry[type];
-  fields(shape, ['type', ...Object.keys(properties), ...Object.keys(styleAttributes)], location);
+  const styles = clipping ? ['fillRule'] : Object.keys(styleAttributes);
+  fields(shape, ['type', ...Object.keys(properties), ...styles], location);
   let markup = `<${type}`;
   for (const [field, kind] of Object.entries(properties)) {
     const value = shape[field];
@@ -220,8 +224,9 @@ function compileShape(shape, paints, location) {
     else if (kind === 'points') markup += attribute(field, points(value, here, type === 'polygon' ? 3 : 2));
     else markup += attribute(field, number(value, here, kind.startsWith('size') ? 0 : -Infinity));
   }
-  for (const [field, name] of Object.entries(styleAttributes)) {
+  for (const field of styles) {
     if (field !== 'opacity' && shape[field] !== undefined) {
+      const name = clipping ? 'clip-rule' : styleAttributes[field];
       markup += attribute(name, shapeStyle(field, shape[field], paints, `${location}.${field}`));
     }
   }
@@ -232,11 +237,12 @@ export function compileDrawnAsset(asset, name = 'drawn') {
   const location = `asset ${id(name, 'asset name')}`;
   fields(asset, ['layers', 'anchors', 'paints'], location);
   const paints = compilePaints(asset.paints ?? {}, `${location}.paints`);
+  const definitions = [...paints.values()];
   assert(Array.isArray(asset.layers) && asset.layers.length > 0, `${location}.layers`, 'expected at least one layer');
   const byId = new Map();
   const layers = asset.layers.map((entry, index) => {
     const here = `${location}.layers[${index}]`;
-    fields(entry, ['id', 'parent', 'transform', 'shapes'], here);
+    fields(entry, ['id', 'parent', 'transform', 'shapes', 'clip', 'details'], here);
     const layerId = id(entry.id, `${here}.id`);
     assert(!byId.has(layerId), here, `duplicate layer "${layerId}"`);
     assert(Array.isArray(entry.shapes), `${here}.shapes`, 'expected an array of shapes');
@@ -246,12 +252,23 @@ export function compileDrawnAsset(asset, name = 'drawn') {
       transform: transform(entry.transform ?? {}, `${here}.transform`),
       runs: [],
     };
+    if (entry.clip !== undefined) {
+      const clip = compileShape(entry.clip, paints, `${here}.clip`, true);
+      layer.clip = `${paintMarker}-clip-${layerId}`;
+      definitions.push(`<clipPath id="${layer.clip}" clipPathUnits="userSpaceOnUse">${clip.markup}</clipPath>`);
+    }
     for (const [shapeIndex, shape] of entry.shapes.entries()) {
       const compiled = compileShape(shape, paints, `${here}.shapes[${shapeIndex}]`);
       const previous = layer.runs.at(-1);
       if (compiled.opacity === 0) continue;
       if (compiled.opacity === 1 && previous?.opacity === 1) previous.markup += compiled.markup;
       else layer.runs.push(compiled);
+    }
+    if (entry.details !== undefined) {
+      const markup = compilePaintDetails(entry.details, `${here}.details`, solidColor);
+      const previous = layer.runs.at(-1);
+      if (markup && previous?.opacity === 1) previous.markup += markup;
+      else if (markup) layer.runs.push({ markup, opacity: 1 });
     }
     byId.set(layerId, layer);
     return layer;
@@ -280,8 +297,8 @@ export function compileDrawnAsset(asset, name = 'drawn') {
     assert(byId.has(anchor.layer), here, `unknown layer "${anchor.layer}"`);
     return { id: anchorId, layer: anchor.layer, x: number(anchor.x, `${here}.x`), y: number(anchor.y, `${here}.y`) };
   });
-  const definitions = paints.size > 0 ? `<defs>${[...paints.values()].join('')}</defs>` : '';
-  return { id: name, layers, layerIds: new Set(byId.keys()), poseOrder, anchors, definitions };
+  const defs = definitions.length ? `<defs>${definitions.join('')}</defs>` : '';
+  return { id: name, layers, layerIds: new Set(byId.keys()), poseOrder, anchors, definitions: defs };
 }
 
 function localMatrix({ x, y, rotation, scaleX, scaleY, pivotX, pivotY, opacity }) {
@@ -347,8 +364,9 @@ export function drawDrawnAsset({ compiled, matrices, opacity }, prefix = compile
     const { a, b, c, d, x, y, opacity } = matrices.get(layer.id);
     if (!layer.runs.length || opacity === 0) return '';
     const matrix = `matrix(${a} ${b} ${c} ${d} ${x} ${y})`;
+    const clip = layer.clip ? ` clip-path="url(#${layer.clip.replaceAll(paintMarker, paintPrefix)})"` : '';
     const content = layer.runs.map(run => fade(
-      `<g transform="${matrix}">${run.markup.replaceAll(paintMarker, paintPrefix)}</g>`, run.opacity)).join('');
+      `<g transform="${matrix}"${clip}>${run.markup.replaceAll(paintMarker, paintPrefix)}</g>`, run.opacity)).join('');
     return fade(content, opacity);
   }).join('');
   const definitions = compiled.definitions.replaceAll(paintMarker, paintPrefix);

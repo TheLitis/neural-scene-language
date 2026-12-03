@@ -35,6 +35,46 @@ An actor has an `id`, an `asset`, an optional root `transform`, and optional nam
 
 Keys, cuts, and attachment endpoints accept a number, an event name, or `{ "event": "reveal", "offset": -0.5 }`. A reference such as `{ "between": ["catch", "release"], "fraction": 0.6 }` keeps an in-between motion beat at the same relative position as an action stretches or contracts. The compiler uses rational comparisons for event offsets, cut order, and minimum gaps. Pose interpolation, transforms, and rendering use floating point.
 
+## Procedural paint
+
+A layer can clip its own drawing and generate repeatable texture in local coordinates.
+
+```json
+{
+  "id": "coat",
+  "shapes": [{ "type": "path", "d": "M 0 0 H 50 L 66 72 H -12 Z", "fill": "#547480" }],
+  "clip": { "type": "path", "d": "M 0 0 H 50 L 66 72 H -12 Z" },
+  "details": [
+    { "kind": "grain", "seed": "coat", "count": 300,
+      "bounds": { "x": -12, "y": 0, "width": 78, "height": 72 },
+      "colors": ["#c2cead", "#172b40"], "size": [0.8, 3.4], "opacity": [0.08, 0.26] }
+  ]
+}
+```
+
+`grain` paints irregularly oriented ellipses, `stipple` paints dots, and `dash` paints strokes. The optional `angle` specifies a degree or degree range. Bounds place mark centers. The layer's own figures and marks share the same optional clip, which follows the layer transform. A seed reproduces the same texture on every frame. Up to 3,000 marks can be requested per recipe and 12,000 per layer.
+
+## Character performance
+
+An actor can declare reusable sparse poses, event-relative beats, and secondary movement.
+
+```json
+{
+  "performance": {
+    "poses": {
+      "idle": { "parts.head.rotation": 0, "parts.antenna.rotation": -4 },
+      "notice": { "parts.head.rotation": -13, "parts.antenna.rotation": 18 }
+    },
+    "beats": [{ "at": 0, "pose": "idle" }, { "at": "reveal", "pose": "notice", "ease": "overshoot" }],
+    "delays": { "parts.antenna.rotation": 0.08 },
+    "secondary": [{ "channel": "parts.antenna.rotation", "amplitude": 8, "period": 0.42,
+      "start": "reveal", "end": { "event": "reveal", "offset": 0.95 }, "fadeOut": 0.95 }]
+  }
+}
+```
+
+The optional beat easing describes the transition **into** that pose. It defaults to `smooth` and also accepts `anticipate` and `overshoot`. Each channel interpolates between the beats that name it. Before its first beat it uses the authored transform or conventional track, so the first pose should match that baseline for a seamless start. A delay moves only that channel's pose beats in seconds. Secondary motion adds a sinusoidal offset atop the resolved pose or track. Its `phase` is measured in cycles, and optional `fadeIn` and `fadeOut` are seconds. Contact constraints then solve the posed limbs against their targets.
+
 ## Editing an event
 
 ```json
@@ -49,6 +89,8 @@ Keys, cuts, and attachment endpoints accept a number, an event name, or `{ "even
 `setAsset` writes an asset definition. `setActor` and `setShot` replace definitions in their existing list slots. All operations in a patch share one revision check and one compile. A successful patch increments the revision once.
 
 A shot's `camera` specifies top-left `x`, `y`, and visible world `width`. Output aspect ratio determines its height. An optional `moveTo` changes the camera smoothly over the shot. Within each contiguous run of the same `group`, the compiler sorts cuts by resolved start time. A group that moves past a neighbouring cut, or leaves any shot too short, makes the patch invalid. A shot can also declare `"cues": [{ "event": "gullAlert", "before": 0.35, "after": 0.5 }]` to protect its viewing window. The compiler rejects edits that shorten either margin. A patch can explicitly move the neighbouring locked cut to make room.
+
+An optional `focus` names a project point or posed `actor.anchor`. With a focus, `screenX` and `screenY` locate it in the composition as fractions from the left and top, defaulting to 0.5. The camera treats `x` and `y` as additional world offsets. A camera move can blend between different foci, change zoom, or switch an endpoint to absolute coordinates with `focus: null`.
 
 An actor can use a `path` with `{ "at": 0, "x": 25, "y": 40 }` keys or `{ "at": "catch", "to": "courier.hand", "anchor": "grip" }` keys. A destination key resolves a named project point or evaluates an `actor.anchor` at its own time and aligns the optional local anchor to it. An attachment `{ "actor": "boat", "anchor": "grip", "to": "courier.hand", "start": "catch", "end": "release" }` maintains this alignment at each time in its interval. Matching path keys supply the approach and release positions. With continuous source and target tracks these joins are position-continuous. Actor dependencies must be acyclic.
 
