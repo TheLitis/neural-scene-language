@@ -72,6 +72,21 @@ export function projectSheet(scene, times) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${cols * cellWidth}" height="${height}"><rect width="100%" height="100%" fill="#141921"/>${panels.join('')}</svg>`;
 }
 
+export function projectComparisonSvg(before, after, time) {
+  const gap = 8;
+  const header = 38;
+  const width = before.width + gap + after.width;
+  const height = header + Math.max(before.height, after.height);
+  const panels = [
+    [before, 'before', 'BEFORE', 0],
+    [after, 'after', 'AFTER', before.width + gap],
+  ].map(([scene, prefix, label, x]) => {
+    const image = scene.svg(time, prefix).replace('<svg ', `<svg x="${x}" y="${header}" overflow="hidden" `);
+    return `<text x="${x + 16}" y="25" fill="#f3f5f7" font-size="16" font-family="Arial, sans-serif">${label}</text>${image}`;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="${width}" height="${height}" fill="#151a20"/>${panels.join('')}</svg>`;
+}
+
 export function runProjectCli(args) {
   const { positionals, values } = parseArgs({
     args, allowPositionals: true,

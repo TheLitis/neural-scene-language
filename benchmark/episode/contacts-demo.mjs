@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exportScene } from '../../src/export.mjs';
+import { projectComparisonSvg } from '../../src/project-cli.mjs';
 import { compileProject, patchProject } from '../../src/project.mjs';
 import film from './nsl/film.mjs';
 
@@ -89,28 +90,13 @@ export function buildContactDemo() {
   return { before, after: result.scene, witness };
 }
 
-function comparisonSvg(before, after, time) {
-  const gap = 8;
-  const header = 38;
-  const width = before.width + gap + after.width;
-  const height = header + Math.max(before.height, after.height);
-  const panels = [
-    [before, 'before', 'BEFORE', 0],
-    [after, 'after', 'AFTER', before.width + gap],
-  ].map(([scene, prefix, label, x]) => {
-    const image = scene.svg(time, prefix).replace('<svg ', `<svg x="${x}" y="${header}" overflow="hidden" `);
-    return `<text x="${x + 16}" y="25" fill="#f3f5f7" font-size="16" font-family="Arial, sans-serif">${label}</text>${image}`;
-  });
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="${width}" height="${height}" fill="#151a20"/>${panels.join('')}</svg>`;
-}
-
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   if (!process.argv[2]) throw new Error('Provide an output directory for the contact demonstration');
   const directory = resolve(process.argv[2]);
   mkdirSync(directory, { recursive: true });
   const { before, after, witness } = buildContactDemo();
   const clip = { fps: before.fps, duration: clipDuration };
-  const relativeSvg = time => comparisonSvg(before, after, clipStart + time);
+  const relativeSvg = time => projectComparisonSvg(before, after, clipStart + time);
   const atContact = before.inspect().events.catch - clipStart;
   if (!process.argv.includes('--audit-only')) {
     exportScene(join(directory, 'paper-passage-before-after.mp4'), clip, relativeSvg);
