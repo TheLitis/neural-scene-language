@@ -57,9 +57,12 @@ export function targetName(raw, line) {
   return raw;
 }
 
-function number(raw, line) {
-  if (!decimal.test(raw) || !Number.isFinite(Number(raw))) fail(line, 'Invalid decimal: ' + raw);
-  return Number(raw);
+function number(raw, line, exact) {
+  if (!decimal.test(raw)) fail(line, 'Invalid decimal: ' + raw);
+  if (exact) return raw;
+  const value = Number(raw);
+  if (!Number.isFinite(value)) fail(line, 'Invalid decimal: ' + raw);
+  return value;
 }
 
 function positiveInteger(raw, line) {
@@ -70,7 +73,7 @@ function positiveInteger(raw, line) {
   return value;
 }
 
-function pathData(raw, line) {
+function pathData(raw, line, exact) {
   if (!/^"[^"]*"$/.test(raw)) fail(line, 'Path d requires a quoted contour');
   const data = raw.slice(1, -1).trim();
   if (!data) fail(line, 'Empty path');
@@ -97,25 +100,25 @@ function pathData(raw, line) {
     const count = command === 'C' ? 6 : 2;
     for (let k = 0; k < count; k++) {
       if (index >= tokens.length) fail(line, 'Missing coordinates after ' + command);
-      number(tokens[index++], line);
+      number(tokens[index++], line, exact);
     }
   }
   if (open) fail(line, 'Open contour: expected Z');
   return data;
 }
 
-export function validateLiteral(prop, raw, line) {
-  if (prop === 'd') return pathData(raw, line);
+export function validateLiteral(prop, raw, line, exact = false) {
+  if (prop === 'd') return pathData(raw, line, exact);
   if (prop === 'fill') {
     if (!/^#[a-fA-F0-9]{6}$/.test(raw)) fail(line, 'Invalid #RRGGBB color: ' + raw);
     return raw;
   }
-  return number(raw, line);
+  return number(raw, line, exact);
 }
 
 // Each precedence level consumes only its own operators. All input must be
 // consumed, including text after a well-formed prefix such as "1 junk".
-export function expression(source, line) {
+export function expression(source, line, exact = false) {
   const scanner = new RegExp(numberPattern + '|' + namePattern + '|[()+*/.\\-]|\\S', 'g');
   const tokens = source.match(scanner) ?? [];
   let cursor = 0;
@@ -132,7 +135,7 @@ export function expression(source, line) {
       return inner;
     }
     if (token !== undefined && decimal.test(token)) {
-      return { kind: 'number', value: number(token, line) };
+      return { kind: 'number', value: number(token, line, exact) };
     }
     if (token === undefined || !identifier.test(token)) fail(line, 'Expected operand in ' + source);
     if (token === 'sin' || token === 'cos') {
@@ -177,18 +180,18 @@ export function expression(source, line) {
   return result;
 }
 
-export function eventExpression(source, line) {
-  if (!/^\s*crossing\s*\(/.test(source)) return expression(source, line);
+export function eventExpression(source, line, exact = false) {
+  if (!/^\s*crossing\s*\(/.test(source)) return expression(source, line, exact);
   const match = /^\s*crossing\s*\(\s*([^\s,()]+)\s*,\s*(.+)\)\s*$/.exec(source);
   if (!match) fail(line, 'Expected crossing(track, threshold) as the complete event expression');
   return {
     kind: 'crossing',
     target: targetName(match[1], line),
-    threshold: expression(match[2], line),
+    threshold: expression(match[2], line, exact),
   };
 }
 
-function shape(type, body, line) {
+function shape(type, body, line, exact) {
   const match = /^(\S+)(.*)$/.exec(body);
   if (!match) fail(line, 'Expected object name after ' + type);
   const id = objectName(match[1], line);
@@ -202,7 +205,7 @@ function shape(type, body, line) {
     const [, prop, raw] = pair;
     if (!shapeFields.get(type).includes(prop)) fail(line, 'Unknown property: ' + id + '.' + prop);
     if (Object.hasOwn(fields, prop)) fail(line, 'Duplicate property: ' + id + '.' + prop, 'E_SOURCE');
-    fields[prop] = validateLiteral(prop, raw, line);
+    fields[prop] = validateLiteral(prop, raw, line, exact);
   }
   if (!Object.hasOwn(fields, 'fill')) fail(line, 'Missing ' + id + '.fill');
   if (type === 'path' && !Object.hasOwn(fields, 'd')) fail(line, 'Missing ' + id + '.d');
@@ -217,13 +220,13 @@ function assignment(body, line) {
 
 // Boundary words are contextual. For example, an expression can refer to a
 // constant named "to" without making the first occurrence the delimiter.
-function splitExpressions(source, keyword, before, after, line) {
+function splitExpressions(source, keyword, before, after, line, exact) {
   const separator = new RegExp('(?<=\\s)' + keyword + '(?=\\s)', 'g');
   for (const match of source.matchAll(separator)) {
     try {
       return [
-        before(source.slice(0, match.index), line),
-        after(source.slice(match.index + keyword.length).trim(), line),
+        before(source.slice(0, match.index), line, exact),
+        after(source.slice(match.index + keyword.length).trim(), line, exact),
       ];
     } catch (error) {
       if (!(error instanceof NSLError) || error.code !== 'E_SYNTAX') throw error;
@@ -232,45 +235,45 @@ function splitExpressions(source, keyword, before, after, line) {
   fail(line, 'Expected expressions separated by ' + keyword);
 }
 
-function interval(source, line) {
-  const [start, end] = splitExpressions(source, 'to', expression, expression, line);
+function interval(source, line, exact) {
+  const [start, end] = splitExpressions(source, 'to', expression, expression, line, exact);
   return { start, end };
 }
 
-function requirement(body, line) {
+function requirement(body, line, exact) {
   const match = /^(covered|gap)\s*\(\s*(\w+)\s*,\s*(\w+)\s*\)\s+(.+)$/.exec(body);
   if (!match) fail(line, 'Expected require covered(a,b) or require gap(a,b)');
   const [, operator, a, b, clause] = match;
   const result = { kind: 'require', operator, a: objectName(a, line), b: objectName(b, line), line };
   if (operator === 'covered') {
     const at = /^at\s+(.+)$/.exec(clause);
-    if (at) return { ...result, time: expression(at[1], line) };
+    if (at) return { ...result, time: expression(at[1], line, exact) };
     const from = /^from\s+(.+)$/.exec(clause);
-    if (from) return { ...result, ...interval(from[1], line) };
+    if (from) return { ...result, ...interval(from[1], line, exact) };
     fail(line, 'Expected covered(a,b) at time or covered(a,b) from start to end');
   }
   const minimumClause = /^>=\s*(.+)$/.exec(clause);
   if (!minimumClause) fail(line, 'Expected gap(a,b) >= minimum from start to end');
-  const [minimum, range] = splitExpressions(minimumClause[1], 'from', expression, interval, line);
+  const [minimum, range] = splitExpressions(minimumClause[1], 'from', expression, interval, line, exact);
   return { ...result, minimum, ...range };
 }
 
-function sceneStatement({ text, line }) {
+function sceneStatement({ text, line }, exact) {
   const [, kind, body = ''] = /^(\S+)(?:\s+(.*))?$/.exec(text);
-  if (shapeFields.has(kind)) return shape(kind, body, line);
+  if (shapeFields.has(kind)) return shape(kind, body, line, exact);
   if (kind === 'let' || kind === 'event') {
     const [name, raw] = assignment(body, line);
     const parse = kind === 'event' ? eventExpression : expression;
-    return { kind, id: objectName(name, line), expr: parse(raw, line), line };
+    return { kind, id: objectName(name, line), expr: parse(raw, line, exact), line };
   }
   if (kind === 'bind' || kind === 'track') {
     const [name, raw] = assignment(body, line);
     const target = targetName(name, line);
-    if (kind === 'bind') return { kind, target, expr: expression(raw, line), line };
+    if (kind === 'bind') return { kind, target, expr: expression(raw, line, exact), line };
     const keys = raw.split('->').map(key => {
       const parts = key.split(':');
       if (parts.length !== 2) fail(line, 'Expected time:value key in ' + target);
-      return { time: expression(parts[0], line), value: expression(parts[1], line) };
+      return { time: expression(parts[0], line, exact), value: expression(parts[1], line, exact) };
     });
     if (keys.length < 2) fail(line, 'Track needs at least two keys: ' + target);
     return { kind, target, keys, line };
@@ -280,11 +283,11 @@ function sceneStatement({ text, line }) {
     if (!match) fail(line, 'Expected place a on b');
     return { kind, a: objectName(match[1], line), b: objectName(match[2], line), line };
   }
-  if (kind === 'require') return requirement(body, line);
+  if (kind === 'require') return requirement(body, line, exact);
   fail(line, 'Unknown scene command: ' + kind);
 }
 
-export function parseScene(source) {
+export function parseScene(source, { exact = false } = {}) {
   const rows = sourceLines(source);
   const [version, header, ...body] = rows;
   if (!version || !/^nsl\s+0\.1$/.test(version.text)) {
@@ -293,21 +296,23 @@ export function parseScene(source) {
   const match = /^scene\s+(\S+)\s+(\S+)\s+duration\s+(\S+)\s+fps\s+(\S+)\s+bg\s+(\S+)$/.exec(header?.text ?? '');
   if (!match) fail(header?.line ?? version.line + 1, 'Expected scene W H duration D fps F bg COLOR');
   const { line } = header;
-  const duration = number(match[3], line);
-  if (duration < 0) fail(line, 'Duration must be nonnegative');
+  const duration = number(match[3], line, exact);
+  const negativeDuration = exact ? duration.startsWith('-') && /[1-9]/.test(duration) : duration < 0;
+  if (negativeDuration) fail(line, 'Duration must be nonnegative');
   return {
     width: positiveInteger(match[1], line), height: positiveInteger(match[2], line),
     duration, fps: positiveInteger(match[4], line), bg: validateLiteral('fill', match[5], line),
-    statements: expandComponents(body, fail, objectName).map(row => qualifyComponentStatement(sceneStatement(row), row)),
+    statements: expandComponents(body, fail, objectName, exact)
+      .map(row => qualifyComponentStatement(sceneStatement(row, exact), row)),
   };
 }
 
-export function parsePatch(source) {
+export function parsePatch(source, { exact = false } = {}) {
   return sourceLines(source).map(({ text, line }) => {
     const match = /^set\s+(.+)$/.exec(text);
     if (!match) fail(line, 'Expected set object.property = literal');
     const [name, raw] = assignment(match[1], line);
     const target = targetName(name, line);
-    return { target, value: validateLiteral(target.split('.')[1], raw, line), line };
+    return { target, value: validateLiteral(target.split('.')[1], raw, line, exact), line };
   });
 }

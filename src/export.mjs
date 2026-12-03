@@ -1,9 +1,20 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
+import { rational } from './rational.mjs';
 import { renderPng } from './render.mjs';
 
-export function* frameTimes(duration, fps) {
+export function* frameTimes(duration, fps, durationExact) {
+  if (durationExact !== undefined) {
+    const horizon = rational.from(durationExact);
+    const rate = BigInt(fps);
+    // Sample exactly k/fps < duration, even when either side rounds to
+    // the same binary64 number. Static clips still contain one frame.
+    const count = horizon.n === 0n ? 1n : (horizon.n * rate + horizon.d - 1n) / horizon.d;
+    if (count > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError('Frame count exceeds supported range');
+    for (let k = 0n; k < count; k++) yield `${k}/${rate}`;
+    return;
+  }
   if (duration === 0) {
     yield 0;
     return;
@@ -42,13 +53,13 @@ export function exportScene(output, scene, svgAt, time) {
     const target = join(stage, 'export' + ext);
     if (animated) {
       let index = 0;
-      for (const t of frameTimes(scene.duration, scene.fps)) {
+      for (const t of frameTimes(scene.duration, scene.fps, scene.durationExact)) {
         const name = String(index++).padStart(8, '0') + '.png';
         writeFileSync(join(stage, name), renderPng(svgAt(t)));
       }
       encode(stage, scene.fps, ext, target);
     } else {
-      const svg = svgAt(time ?? 0);
+      const svg = svgAt(time ?? (scene.durationExact === undefined ? 0 : '0'));
       writeFileSync(target, ext === '.svg' ? svg : renderPng(svg));
     }
     renameSync(target, destination);

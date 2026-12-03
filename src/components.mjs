@@ -11,9 +11,9 @@ function argumentsOf(text) {
   return text.trim() ? text.split(',').map(value => value.trim()) : [];
 }
 
-function templateArgument(value) {
+function templateArgument(value, exact) {
   if (color.test(value)) return value;
-  if (decimal.test(value) && Number.isFinite(Number(value))) return value.replace(/^\+/, '');
+  if (decimal.test(value) && (exact || Number.isFinite(Number(value)))) return value.replace(/^\+/, '');
 }
 
 function expandRow(row, component, call, argumentsByName, fail) {
@@ -74,7 +74,7 @@ export function qualifyComponentStatement(statement, { namespace }) {
 
 // Components expand into ordinary NSL statements. The compiler still owns
 // dependency analysis, validation, name collisions, and instance property edits.
-export function expandComponents(rows, fail, validateName) {
+export function expandComponents(rows, fail, validateName, exact = false) {
   const templates = new Map();
   const executable = [];
   let template;
@@ -131,7 +131,7 @@ export function expandComponents(rows, fail, validateName) {
     }
     const argumentsByName = new Map();
     component.parameters.forEach((parameter, index) => {
-      const value = templateArgument(values[index]);
+      const value = templateArgument(values[index], exact);
       if (value === undefined) {
         fail(row.line, `@${parameter} in ${name} requires a decimal or #RRGGBB literal`, 'E_COMPONENT');
       }

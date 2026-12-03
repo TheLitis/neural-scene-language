@@ -1,4 +1,5 @@
 import { NSLError, parsePatch, parseScene } from './parse.mjs';
+import { rational } from './rational.mjs';
 
 const properties = new Map([
   ['circle', ['x', 'y', 'r', 'fill']],
@@ -7,11 +8,22 @@ const properties = new Map([
 ]);
 const ref = name => ({ kind: 'ref', name });
 const binary = (op, left, right) => ({ kind: 'binary', op, left, right });
-const operations = new Map([
-  ['+', (a, b) => a + b], ['-', (a, b) => a - b],
-  ['*', (a, b) => a * b], ['/', (a, b) => a / b],
-]);
+const operations = { '+': 'add', '-': 'sub', '*': 'mul', '/': 'div' };
+const approximate = {
+  zero: 0, one: 1,
+  from: value => value,
+  add: (a, b) => a + b,
+  sub: (a, b) => a - b,
+  mul: (a, b) => a * b,
+  div: (a, b) => a / b,
+  neg: value => -value,
+  cmp: (a, b) => a < b ? -1 : a > b ? 1 : 0,
+  min: Math.min,
+  max: Math.max,
+  format: String,
+};
 const literalProperty = prop => prop === 'd' || prop === 'fill';
+const dimensionProperties = new Set(['w', 'h', 'r']);
 const geometryTolerance = 1e-6;
 const staticTracks = new Set();
 
@@ -24,32 +36,52 @@ function finite(value, name, line, time) {
   return value;
 }
 
+function diagnosticTime(numeric, time) {
+  return numeric === rational && time !== undefined ? rational.format(time) : time;
+}
+
 // Compile arithmetic once. References read previously evaluated graph entries.
-function expression(node, deps, name, line) {
+function expression(node, deps, name, line, numeric) {
+  const compile = part => expression(part, deps, name, line, numeric);
   switch (node.kind) {
-    case 'number': return () => node.value;
+    case 'number': {
+      const value = numeric.from(node.value);
+      return () => value;
+    }
     case 'ref':
       deps.add(node.name);
       return values => values.get(node.name);
     case 'unary': {
-      const arg = expression(node.arg, deps, name, line);
-      return (values, time) => -arg(values, time);
+      const arg = compile(node.arg);
+      return (values, time) => numeric.neg(arg(values, time));
     }
     case 'call': {
       const fn = node.name === 'sin' ? Math.sin : Math.cos;
-      const arg = expression(node.arg, deps, name, line);
+      const arg = compile(node.arg);
+      if (numeric === rational) return (values, time) => {
+        if (numeric.cmp(arg(values, time), numeric.zero) !== 0)
+          fail('E_EXACT', `${name}: exact mode supports ${node.name} only at a static zero`, line,
+            diagnosticTime(numeric, time));
+        return node.name === 'sin' ? numeric.zero : numeric.one;
+      };
       return (values, time) => fn(arg(values, time));
     }
     case 'extremum': {
-      const left = expression(node.left, deps, name, line);
-      const right = expression(node.right, deps, name, line);
-      const fn = node.name === 'min' ? Math.min : Math.max;
+      const left = compile(node.left);
+      const right = compile(node.right);
+      const fn = numeric[node.name];
       return (values, time) => fn(left(values, time), right(values, time));
     }
     case 'binary': {
-      const left = expression(node.left, deps, name, line);
-      const right = expression(node.right, deps, name, line);
-      const op = operations.get(node.op);
+      const left = compile(node.left);
+      const right = compile(node.right);
+      const op = numeric[operations[node.op]];
+      if (numeric === rational) return (values, time) => {
+        const a = left(values, time), b = right(values, time);
+        if (node.op === '/' && numeric.cmp(b, numeric.zero) === 0)
+          fail('E_NUMBER', `Division by zero in ${name}`, line, diagnosticTime(numeric, time));
+        return op(a, b);
+      };
       return (values, time) => finite(op(left(values, time), right(values, time)), name, line, time);
     }
     default: throw new Error(`Unknown expression kind ${node.kind}`);
@@ -104,41 +136,49 @@ function bounds(shape) {
   return {};
 }
 
-function trackPoints(keys, name, line, duration, constants) {
+function trackPoints(keys, name, line, duration, constants, numeric) {
   const points = keys.map(k => ({ t: k.time(constants), v: k.value(constants) }));
   for (const [i, { t }] of points.entries()) {
-    if (t < 0 || t > duration || (i && t <= points[i - 1].t))
-      fail('E_TRACK', `${name}: key times must increase strictly within [0,${duration}]; got ${t}`, line);
+    if (numeric.cmp(t, numeric.zero) < 0 || numeric.cmp(t, duration) > 0 ||
+        (i && numeric.cmp(t, points[i - 1].t) <= 0))
+      fail('E_TRACK', `${name}: key times must increase strictly within [0,${numeric.format(duration)}]; got ${numeric.format(t)}`, line);
   }
   return points;
 }
 
-function trackEvaluator(points, name, line) {
+function trackEvaluator(points, name, line, numeric) {
   return (_values, t) => {
-    if (t <= points[0].t) return points[0].v;
-    const i = points.findIndex(key => key.t >= t);
+    if (numeric.cmp(t, points[0].t) <= 0) return points[0].v;
+    const i = points.findIndex(key => numeric.cmp(key.t, t) >= 0);
     if (i < 0) return points.at(-1).v;
     const a = points[i - 1], b = points[i];
-    if (t === b.t) return b.v;
-    const mix = (t - a.t) / (b.t - a.t);
-    return finite((1 - mix) * a.v + mix * b.v, name, line, t);
+    if (numeric.cmp(t, b.t) === 0) return b.v;
+    const mix = numeric.div(numeric.sub(t, a.t), numeric.sub(b.t, a.t));
+    const value = numeric.add(numeric.mul(numeric.sub(numeric.one, mix), a.v), numeric.mul(mix, b.v));
+    return numeric === rational ? value : finite(value, name, line, t);
   };
 }
 
-function firstReach(points, level, target, name, line) {
-  if (points[0].v === level) return 0;
+function crossingWeight(left, right, level, numeric) {
+  const distance = numeric.sub(right, left);
+  if (numeric === rational || Number.isFinite(distance))
+    return numeric.div(numeric.sub(level, left), distance);
+  // Halve coordinates if subtracting opposite endpoints would overflow.
+  return (level / 2 - left / 2) / (right / 2 - left / 2);
+}
+
+function firstReach(points, level, target, name, line, numeric) {
+  if (numeric.cmp(points[0].v, level) === 0) return numeric.zero;
   for (let i = 1; i < points.length; i++) {
     const [a, b] = [points[i - 1], points[i]];
-    if (b.v === level) return b.t;
-    if (Math.min(a.v, b.v) < level && level < Math.max(a.v, b.v)) {
-      // Halve coordinates if subtracting opposite endpoints would overflow.
-      const distance = b.v - a.v;
-      const weight = Number.isFinite(distance) ? (level - a.v) / distance
-        : (level / 2 - a.v / 2) / (b.v / 2 - a.v / 2);
-      return a.t + (b.t - a.t) * weight;
+    if (numeric.cmp(b.v, level) === 0) return b.t;
+    if (numeric.cmp(numeric.min(a.v, b.v), level) < 0 &&
+        numeric.cmp(level, numeric.max(a.v, b.v)) < 0) {
+      const weight = crossingWeight(a.v, b.v, level, numeric);
+      return numeric.add(a.t, numeric.mul(numeric.sub(b.t, a.t), weight));
     }
   }
-  fail('E_EVENT', `${name}: track ${target} does not reach ${level}`, line);
+  fail('E_EVENT', `${name}: track ${target} does not reach ${numeric.format(level)}`, line);
 }
 
 // A set contains the tracks whose keys partition an affine expression.
@@ -166,31 +206,38 @@ function affineTracks(expr, tracksByName) {
   }
 }
 
-function proofTimes(requirement, constants, tracksByName, graph) {
+function* trackTimes(tracks, graph) {
+  for (const name of tracks) {
+    for (const { t } of graph.get(name).points) yield t;
+  }
+}
+
+function proofTimes(requirement, constants, tracksByName, graph, numeric) {
   const { operator, a, b, line, startKey, endKey } = requirement;
   const start = constants.get(startKey);
   const end = constants.get(endKey);
-  if (start > end) fail('E_INTERVAL', `Interval starts at ${start}s after it ends at ${end}s`, line);
-  if (start === end) return [start];
+  if (numeric.cmp(start, end) > 0)
+    fail('E_INTERVAL', `Interval starts at ${numeric.format(start)}s after it ends at ${numeric.format(end)}s`, line);
+  if (numeric.cmp(start, end) === 0) return [start];
   const names = operator === 'gap' ? [`${a}.right`, `${b}.left`]
     : [a, b].flatMap(id => ['left', 'right', 'top', 'bottom'].map(bound => `${id}.${bound}`));
-  const times = new Set([start, end]);
+  const times = new Map([[numeric.format(start), start], [numeric.format(end), end]]);
   // The difference between two affine bounds is affine on each segment.
   // It can take its greatest or least value at a segment boundary.
   for (const name of names) {
     const tracks = tracksByName.get(name);
     if (!tracks) fail('E_INTERVAL', `${operator}(${a},${b}) requires piecewise-linear bounds, including ${name}`, line);
-    for (const track of tracks) {
-      for (const { t } of graph.get(track).points) {
-        if (t > start && t < end) times.add(t);
-      }
+    for (const time of trackTimes(tracks, graph)) {
+      if (numeric.cmp(time, start) > 0 && numeric.cmp(time, end) < 0) times.set(numeric.format(time), time);
     }
   }
-  return times;
+  return times.values();
 }
 
-function build(model) {
-  const { statements, width, height, duration, bg } = model;
+function build(model, numeric) {
+  const { statements, width, height, bg } = model;
+  const duration = numeric.from(model.duration);
+  const exact = numeric === rational;
   const shapes = new Map(), ids = new Set(), graph = new Map(), sources = new Map();
   const requirements = [];
   function getShape(id, line) {
@@ -221,7 +268,7 @@ function build(model) {
   }
   function addExpr(name, expr, line, kind = 'expr') {
     const deps = new Set();
-    graph.set(name, { kind, line, deps, expr, run: expression(expr, deps, name, line) });
+    graph.set(name, { kind, line, deps, expr, run: expression(expr, deps, name, line, numeric) });
   }
   for (const stmt of statements) {
     if (!['shape', 'event', 'let'].includes(stmt.kind)) continue;
@@ -247,7 +294,7 @@ function build(model) {
         if (kind === 'event' && stmt.expr.kind === 'crossing') {
           const { target, threshold } = stmt.expr;
           const thresholdDeps = new Set();
-          const level = expression(threshold, thresholdDeps, stmt.id, line);
+          const level = expression(threshold, thresholdDeps, stmt.id, line, numeric);
           graph.set(stmt.id, {
             kind: 'crossing-event', line, deps: new Set([target, ...thresholdDeps]),
             thresholdDeps, target, level,
@@ -265,8 +312,8 @@ function build(model) {
         } else {
           const deps = new Set();
           const keys = stmt.keys.map(k => ({
-            time: expression(k.time, deps, stmt.target, line),
-            value: expression(k.value, deps, stmt.target, line),
+            time: expression(k.time, deps, stmt.target, line, numeric),
+            value: expression(k.value, deps, stmt.target, line, numeric),
           }));
           graph.set(stmt.target, { kind, line, deps, keys });
         }
@@ -322,49 +369,87 @@ function build(model) {
         fail('E_TYPE', `${name}: crossing requires a direct track, got ${node.target}`, node.line);
       if ([...node.thresholdDeps].some(dep => dynamic.has(dep)))
         fail('E_CONSTANT', `${name}: crossing requires a constant threshold`, node.line);
-      constants.set(name, firstReach(track.points, node.level(constants), node.target, name, node.line));
+      constants.set(name, firstReach(track.points, node.level(constants), node.target, name, node.line, numeric));
       continue;
     }
     const moving = [...node.deps].some(dep => dynamic.has(dep));
     if (moving && ['track', 'event', 'require-time', 'require-minimum'].includes(node.kind))
       fail('E_CONSTANT', `${name} requires constant inputs`, node.line);
     if (node.kind === 'track') {
-      node.points = trackPoints(node.keys, name, node.line, duration, constants);
-      node.run = trackEvaluator(node.points, name, node.line);
+      node.points = trackPoints(node.keys, name, node.line, duration, constants, numeric);
+      node.run = trackEvaluator(node.points, name, node.line, numeric);
     }
     if (node.kind === 'track' || moving) {
       dynamic.add(name);
     } else {
       const value = node.run(constants);
-      if (['event', 'require-time'].includes(node.kind) && (value < 0 || value > duration))
-        fail('E_TIME', `${name} time ${value} outside [0,${duration}]`, node.line);
+      if (['event', 'require-time'].includes(node.kind) &&
+          (numeric.cmp(value, numeric.zero) < 0 || numeric.cmp(value, duration) > 0))
+        fail('E_TIME', `${name} time ${numeric.format(value)} outside [0,${numeric.format(duration)}]`, node.line);
       constants.set(name, value);
     }
   }
 
   const tracksByName = new Map();
-  if (requirements.some(req => req.startKey)) {
+  if (exact || requirements.some(req => req.startKey)) {
     for (const name of order) {
       const node = graph.get(name);
       if (!dynamic.has(name)) tracksByName.set(name, staticTracks);
       else if (node.kind === 'track') tracksByName.set(name, new Set([name]));
-      else tracksByName.set(name, affineTracks(node.expr, tracksByName));
+      else {
+        const tracks = affineTracks(node.expr, tracksByName);
+        if (exact && tracks === null) fail('E_EXACT', `${name}: exact mode requires piecewise-linear motion`, node.line);
+        tracksByName.set(name, tracks);
+      }
     }
   }
-  const poses = new Map([[0, []], [duration, []]]);
+  const poses = new Map();
+  function addPose(time, requirement) {
+    const key = numeric.format(time);
+    if (!poses.has(key)) poses.set(key, { time, requirements: [] });
+    if (requirement) poses.get(key).requirements.push(requirement);
+  }
+  addPose(numeric.zero);
+  addPose(duration);
+  if (exact) {
+    // Every required dimension is affine between its own track knots.
+    // Checking all those knots also certifies scenes without requirements.
+    for (const { id, type } of shapes.values()) {
+      for (const prop of properties.get(type).filter(prop => dimensionProperties.has(prop))) {
+        for (const time of trackTimes(tracksByName.get(`${id}.${prop}`), graph)) addPose(time);
+      }
+    }
+  }
   for (const req of requirements) {
     const minimum = req.minimumKey ? constants.get(req.minimumKey) : undefined;
-    if (minimum < 0) fail('E_INTERVAL', `gap(${req.a},${req.b}) minimum must be nonnegative`, req.line);
-    const times = req.when ? [constants.get(req.when)] : proofTimes(req, constants, tracksByName, graph);
-    for (const time of times) {
-      if (!poses.has(time)) poses.set(time, []);
-      poses.get(time).push({ ...req, minimum });
-    }
+    if (minimum !== undefined && numeric.cmp(minimum, numeric.zero) < 0)
+      fail('E_INTERVAL', `gap(${req.a},${req.b}) minimum must be nonnegative`, req.line);
+    const times = req.when ? [constants.get(req.when)] : proofTimes(req, constants, tracksByName, graph, numeric);
+    for (const time of times) addPose(time, { ...req, minimum });
   }
   const drawOrder = new Map([...shapes.keys()].map((name, i) => [name, i]));
+  function readTime(input) {
+    let time = input;
+    if (exact) {
+      try {
+        if (!['string', 'number'].includes(typeof input)) throw new TypeError('Expected seconds');
+        time = rational.from(input);
+      } catch {
+        fail('E_TIME', `Invalid exact time ${String(input)}`);
+      }
+    }
+    if ((!exact && !Number.isFinite(time)) ||
+        numeric.cmp(time, numeric.zero) < 0 || numeric.cmp(time, duration) > 0)
+      fail('E_TIME', `Requested time ${numeric.format(time)} outside [0,${numeric.format(duration)}]`,
+        undefined, diagnosticTime(numeric, time));
+    return time;
+  }
+  const tolerance = exact ? numeric.zero : geometryTolerance;
+  function exceeds(a, b) {
+    return numeric.cmp(numeric.sub(a, b), tolerance) > 0;
+  }
   function frame(time) {
-    if (!Number.isFinite(time) || time < 0 || time > duration)
-      fail('E_TIME', `Requested time ${time} outside [0,${duration}]`, undefined, time);
+    const messageTime = diagnosticTime(numeric, time);
     const values = new Map(constants);
     for (const name of dynamic) values.set(name, graph.get(name).run(values, time));
     const output = [];
@@ -373,56 +458,102 @@ function build(model) {
       for (const prop of properties.get(shape.type)) {
         const name = `${shape.id}.${prop}`;
         const value = literalProperty(prop) ? shape.fields[prop] : values.get(name);
-        if (['w', 'h', 'r'].includes(prop) && value <= 0)
-          fail('E_DOMAIN', `${name} must be positive; got ${value}`, graph.get(name).line, time);
+        if (dimensionProperties.has(prop) && numeric.cmp(value, numeric.zero) <= 0)
+          fail('E_DOMAIN', `${name} must be positive; got ${numeric.format(value)}`, graph.get(name).line, messageTime);
         fields[prop] = value;
       }
       output.push({ type: shape.type, id: shape.id, ...fields });
     }
-    for (const { a, b, line, operator, minimum } of poses.get(time) ?? []) {
+    for (const { a, b, line, operator, minimum } of poses.get(numeric.format(time))?.requirements ?? []) {
       if (operator === 'gap') {
         const right = values.get(`${a}.right`);
         const left = values.get(`${b}.left`);
-        if (minimum - (left - right) > geometryTolerance)
-          fail('E_REQUIRE', `gap(${a},${b}): ${b}.left ${left} - ${a}.right ${right} is below minimum ${minimum}`, line, time);
+        if (exceeds(minimum, numeric.sub(left, right)))
+          fail('E_REQUIRE', `gap(${a},${b}): ${b}.left ${numeric.format(left)} - ${a}.right ${numeric.format(right)} is below minimum ${numeric.format(minimum)}`, line, messageTime);
         continue;
       }
       if (drawOrder.get(a) >= drawOrder.get(b))
-        fail('E_REQUIRE', `covered(${a},${b}): ${b} must be drawn after ${a} (indices ${drawOrder.get(b)} and ${drawOrder.get(a)})`, line, time);
+        fail('E_REQUIRE', `covered(${a},${b}): ${b} must be drawn after ${a} (indices ${drawOrder.get(b)} and ${drawOrder.get(a)})`, line, messageTime);
       for (const [axis, min, max] of [['x', 'left', 'right'], ['y', 'top', 'bottom']]) {
         const aMin = values.get(`${a}.${min}`), aMax = values.get(`${a}.${max}`);
         const bMin = values.get(`${b}.${min}`), bMax = values.get(`${b}.${max}`);
-        if (bMin - aMin > geometryTolerance || aMax - bMax > geometryTolerance)
-          fail('E_REQUIRE', `${a}.${axis} bounds [${aMin},${aMax}] exceed ${b}.${axis} bounds [${bMin},${bMax}]`, line, time);
+        if (exceeds(bMin, aMin) || exceeds(aMax, bMax))
+          fail('E_REQUIRE', `${a}.${axis} bounds [${numeric.format(aMin)},${numeric.format(aMax)}] exceed ${b}.${axis} bounds [${numeric.format(bMin)},${numeric.format(bMax)}]`, line, messageTime);
       }
     }
     return { width, height, bg, time, shapes: output };
   }
-  for (const t of [...poses.keys()].sort((a, b) => a - b)) frame(t);
-  return { frame, checkTarget, sources };
+  for (const { time } of [...poses.values()].sort((a, b) => numeric.cmp(a.time, b.time))) frame(time);
+  function readEvent(name) {
+    if (!['event', 'crossing-event'].includes(graph.get(name)?.kind))
+      fail('E_EVENT', `Unknown event ${String(name)}`);
+    return constants.get(name);
+  }
+  return { frame, readTime, readEvent, checkTarget, sources };
 }
 
-export function compile(text) {
-  return compileModel(parseScene(text));
+export function compile(text, { exact = false } = {}) {
+  const numeric = exact ? rational : approximate;
+  return compileSceneModel(parseScene(text, { exact }), numeric);
 }
 
 // Both source formats lower to this scene representation before resolving
 // dependencies or checking requirements. The caller owns input validation.
 export function compileModel(input) {
+  return compileSceneModel(input, approximate);
+}
+
+function projectFrame(frame, toOutput) {
+  return {
+    ...frame,
+    time: toOutput(frame.time, 'time'),
+    shapes: frame.shapes.map(shape => {
+      const output = { ...shape };
+      for (const prop of properties.get(shape.type)) {
+        if (!literalProperty(prop))
+          output[prop] = toOutput(shape[prop], `${shape.id}.${prop}`, dimensionProperties.has(prop));
+      }
+      return output;
+    }),
+  };
+}
+
+function numericFrame(frame) {
+  const exactTime = rational.format(frame.time);
+  return projectFrame(frame, (value, name, dimension) => {
+    const projection = rational.toNumber(value);
+    if (!Number.isFinite(projection) || (dimension && projection === 0))
+      fail('E_NUMBER', `Cannot project ${name} to renderable coordinates`, undefined, exactTime);
+    return projection;
+  });
+}
+
+function compileSceneModel(input, numeric) {
+  const exact = numeric === rational;
   let model = structuredClone(input);
-  let current = build(model);
+  let current = build(model, numeric);
   let revision = 0;
-  const { width, height, duration, fps, bg } = model;
+  const { width, height, fps, bg } = model;
+  const duration = numeric.from(model.duration);
+  const frame = time => current.frame(current.readTime(time));
   const scene = Object.freeze({
-    width, height, duration, fps, bg,
+    width, height, duration: exact ? rational.toNumber(duration) : duration, fps, bg,
+    ...(exact && {
+      durationExact: rational.format(duration),
+      frameExact(time) { return projectFrame(frame(time), rational.format); },
+      eventExact(name) { return rational.format(current.readEvent(name)); },
+    }),
     get revision() { return revision; },
-    frame(time) { return current.frame(time); },
+    frame(time) {
+      const result = frame(time);
+      return exact ? numericFrame(result) : result;
+    },
     applyPatch(patchText, expectedRevision) {
       if (expectedRevision !== revision)
         fail('E_REVISION', `Expected revision ${expectedRevision}; current revision is ${revision}`, 1);
       const changes = new Map();
       const targets = new Set();
-      for (const { target, value, line } of parsePatch(patchText)) {
+      for (const { target, value, line } of parsePatch(patchText, { exact })) {
         if (targets.has(target)) fail('E_DUPLICATE', `Repeated edit to ${target}`, line);
         targets.add(target);
         const { shape, prop } = current.checkTarget(target, line);
@@ -433,7 +564,7 @@ export function compileModel(input) {
         changes.get(shape).fields[prop] = value;
       }
       const candidate = { ...model, statements: model.statements.map(stmt => changes.get(stmt) ?? stmt) };
-      const next = build(candidate);
+      const next = build(candidate, numeric);
       model = candidate;
       current = next;
       revision++;
