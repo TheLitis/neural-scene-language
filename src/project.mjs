@@ -1,0 +1,367 @@
+import { compileDrawnAsset, DRAWN_TRANSFORM_FIELDS, drawDrawnAsset, poseDrawnAsset } from './drawn-art.mjs';
+import { rational as q } from './rational.mjs';
+
+const namePattern = /^[A-Za-z_][\w-]*$/;
+const transformKeys = new Set(DRAWN_TRANSFORM_FIELDS);
+const easings = {
+  linear: x => x,
+  smooth: x => x * x * (3 - 2 * x),
+  in: x => x * x,
+  out: x => x * (2 - x),
+  hold: () => 0,
+};
+
+function assert(ok, message) {
+  if (!ok) throw new RangeError(message);
+}
+
+function object(value, label) {
+  assert(value && typeof value === 'object' && !Array.isArray(value), `${label} must be an object`);
+  return value;
+}
+
+function list(value, label) {
+  assert(Array.isArray(value), `${label} must be an array`);
+  return value;
+}
+
+function name(value, label) {
+  assert(typeof value === 'string' && namePattern.test(value), `${label} must be an identifier`);
+  return value;
+}
+
+function named(items, label) {
+  const index = new Map();
+  for (const item of list(items, label)) {
+    const id = name(object(item, label).id, `${label} item id`);
+    assert(!index.has(id), `Duplicate ${label} id ${id}`);
+    index.set(id, item);
+  }
+  return index;
+}
+
+function number(value, label) {
+  assert(Number.isFinite(value), `${label} must be a finite number`);
+  return value;
+}
+
+function transformValue(key, value, label) {
+  number(value, label);
+  assert(key !== 'opacity' || (value >= 0 && value <= 1), `${label} must be between 0 and 1`);
+  return value;
+}
+
+function transform(fields, label) {
+  return Object.fromEntries(Object.entries(object(fields, label)).map(([key, value]) => {
+    assert(transformKeys.has(key), `Unknown transform property ${label}.${key}`);
+    return [key, transformValue(key, value, `${label}.${key}`)];
+  }));
+}
+
+function ease(value, label) {
+  assert(value === undefined || Object.hasOwn(easings, value), `${label} has unknown easing ${value}`);
+  return value ?? 'linear';
+}
+
+function keys(items, stamp, label, compileKey) {
+  const timeline = list(items, label).map(item => {
+    const key = object(item, label);
+    const exact = stamp(key.at, label);
+    return { ...compileKey(key), exact, time: q.toNumber(exact), ease: ease(key.ease, label) };
+  });
+  assert(timeline.length > 0, `${label} needs at least one key`);
+  for (let i = 1; i < timeline.length; i++) {
+    assert(timeline[i].time > timeline[i - 1].time, `${label} keys must increase after resolving events`);
+  }
+  return timeline;
+}
+
+function interval(timeline, time) {
+  const i = timeline.findIndex(key => key.time > time);
+  if (i === 0) return [timeline[0], timeline[0], 0];
+  if (i === -1) return [timeline.at(-1), timeline.at(-1), 0];
+  const from = timeline[i - 1];
+  const to = timeline[i];
+  return [from, to, easings[from.ease]((time - from.time) / (to.time - from.time))];
+}
+
+function mix(a, b, weight) {
+  return a * (1 - weight) + b * weight;
+}
+
+function camera(value, width, aspect, label) {
+  const spec = object(value, label);
+  const result = {
+    x: number(spec.x ?? 0, `${label}.x`),
+    y: number(spec.y ?? 0, `${label}.y`),
+    width: number(spec.width ?? width, `${label}.width`),
+  };
+  const height = result.width * aspect;
+  assert(result.width > 0 && height > 0 && Number.isFinite(height), `${label} must have finite positive dimensions`);
+  return result;
+}
+
+function compileShots(specs, stamp, duration, width, aspect, minimum) {
+  const groups = new Set();
+  const cuts = [];
+  let members = [];
+  function flush() {
+    cuts.push(...members.sort((a, b) => q.cmp(a.exact, b.exact)));
+    members = [];
+  }
+  for (const [id, spec] of named(specs, 'shot')) {
+    const exact = stamp(spec.start, `Shot ${id}`);
+    const group = spec.group === undefined ? undefined : name(spec.group, `Shot ${id} group`);
+    const from = camera(spec.camera ?? {}, width, aspect, `Shot ${id} camera`);
+    const move = camera({ ...from, ...object(spec.moveTo ?? {}, `Shot ${id} moveTo`) }, width, aspect, `Shot ${id} moveTo`);
+    const cut = { id, group, exact, start: q.toNumber(exact), from, move };
+    if (members.length && group !== members[0].group) flush();
+    if (group === undefined) {
+      cuts.push(cut);
+    } else {
+      if (!members.length) {
+        assert(!groups.has(group), `Shot group ${group} must be contiguous`);
+        groups.add(group);
+      }
+      members.push(cut);
+    }
+  }
+  flush();
+  assert(cuts.length && q.cmp(cuts[0].exact, q.zero) === 0, 'First shot must start at zero');
+  for (let i = 0; i < cuts.length; i++) {
+    const shot = cuts[i];
+    const next = cuts[i + 1];
+    const end = next?.exact ?? duration;
+    assert(q.cmp(q.sub(end, shot.exact), minimum) >= 0 && q.cmp(end, shot.exact) > 0,
+      `Shot ${shot.id} violates fixed order or minimum duration before ${next?.id ?? 'episode end'}`);
+    shot.end = q.toNumber(end);
+    assert(shot.end > shot.start, `Shot ${shot.id} is too short for the renderer`);
+  }
+  return cuts;
+}
+
+export function compileProject(source) {
+  const project = structuredClone(object(source, 'Project'));
+  const { width, height, fps, duration } = project;
+  for (const [label, value, max] of [['width', width, 8192], ['height', height, 8192], ['fps', fps, 240]]) {
+    assert(Number.isInteger(value) && value > 0 && value <= max, `${label} must be an integer from 1 to ${max}`);
+  }
+  assert(number(duration, 'duration') > 0, 'duration must be positive');
+  const horizon = q.from(duration);
+  const background = project.background ?? '#10151d';
+  assert(typeof background === 'string' && /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(background),
+    'background must be a hex color');
+  const minShotDuration = number(project.minShotDuration ?? 0.25, 'minShotDuration');
+  assert(minShotDuration >= 0, 'minShotDuration must be nonnegative');
+  function bounded(time, label) {
+    assert(q.cmp(time, q.zero) >= 0 && q.cmp(time, horizon) <= 0, `${label} is outside the episode`);
+    return time;
+  }
+  const events = new Map(Object.entries(object(project.events, 'Events')).map(([id, value]) =>
+    [name(id, 'Event id'), bounded(q.from(number(value, `Event ${id}`)), `Event ${id}`)]));
+  function event(id) {
+    assert(events.has(id), `Unknown event ${id}`);
+    return events.get(id);
+  }
+  function stamp(value, label) {
+    if (typeof value === 'number') return bounded(q.from(number(value, label)), label);
+    if (typeof value === 'string') return event(value);
+    const ref = object(value, `${label} time reference`);
+    return bounded(q.add(event(ref.event), q.from(number(ref.offset ?? 0, `${label} offset`))), label);
+  }
+  for (const item of list(project.conditions ?? [], 'Conditions')) {
+    const { before, after, minGap = 0 } = object(item, 'Condition');
+    assert(number(minGap, 'Condition minGap') >= 0, 'Condition minGap must be nonnegative');
+    const gap = q.sub(event(after), event(before));
+    assert(q.cmp(gap, q.zero) > 0 && q.cmp(gap, q.from(minGap)) >= 0,
+      `Event ${after} must follow ${before} by at least ${minGap}s`);
+  }
+  const aspect = height / width;
+  const shots = compileShots(project.shots, stamp, horizon, width, aspect, q.from(minShotDuration));
+  const assets = new Map(Object.entries(object(project.assets, 'Assets')).map(([id, asset]) => {
+    name(id, 'Asset id');
+    return [id, { art: compileDrawnAsset(asset, id), spec: asset }];
+  }));
+  const actors = named(project.actors, 'actor');
+  const compiled = new Map();
+  function link(value, label) {
+    const parts = typeof value === 'string' ? value.split('.') : [];
+    assert(parts.length === 2, `${label} must reference actor.anchor`);
+    const [actor, anchor] = parts;
+    const spec = assets.get(actors.get(actor)?.asset)?.spec;
+    assert(spec?.anchors && Object.hasOwn(spec.anchors, anchor), `Unknown anchor ${value} for ${label}`);
+    return { actor, anchor };
+  }
+  for (const [id, spec] of actors) {
+    const asset = assets.get(spec.asset);
+    assert(asset, `Actor ${id} uses unknown asset ${spec.asset}`);
+    const layers = new Set(asset.spec.layers.map(layer => layer.id));
+    const root = transform(spec.transform ?? {}, id);
+    const parts = Object.entries(object(spec.parts ?? {}, `Actor ${id} parts`)).map(([part, values]) => {
+      assert(layers.has(part), `Actor ${id} has unknown part ${part}`);
+      return [part, transform(values, `${id}.${part}`)];
+    });
+    const tracks = Object.entries(object(spec.tracks ?? {}, `Actor ${id} tracks`)).map(([prop, timeline]) => {
+      const path = prop.split('.');
+      const key = path.at(-1);
+      const part = path.length === 3 && path[0] === 'parts' ? path[1] : undefined;
+      assert(transformKeys.has(key) && (path.length === 1 || layers.has(part)), `Unknown track ${id}.${prop}`);
+      assert(!spec.path || part || !['x', 'y'].includes(key), `Actor ${id} cannot combine path and ${prop} track`);
+      return { key, part, timeline: keys(timeline, stamp, `${id}.${prop}`, frame =>
+        ({ value: transformValue(key, frame.value, `${id}.${prop}`) })) };
+    });
+    const path = spec.path === undefined ? undefined : keys(spec.path, stamp, `${id} path`, frame => {
+      if (frame.to === undefined) return { x: number(frame.x, `${id} path x`), y: number(frame.y, `${id} path y`) };
+      if (frame.anchor !== undefined) link(`${id}.${frame.anchor}`, `${id} path anchor`);
+      return { target: link(frame.to, `${id} path destination`), anchor: frame.anchor };
+    });
+    compiled.set(id, { root, parts, tracks, path, asset, attachments: [] });
+  }
+  for (const item of list(project.attachments ?? [], 'Attachments')) {
+    const { actor, anchor, to, start, end } = object(item, 'Attachment');
+    link(`${actor}.${anchor}`, 'Attachment source');
+    const target = link(to, 'Attachment target');
+    const from = stamp(start, `Attachment ${actor} start`);
+    const until = stamp(end, `Attachment ${actor} end`);
+    assert(q.cmp(from, until) < 0, `Attachment ${actor} must end after it starts`);
+    const body = compiled.get(actor);
+    for (const time of [from, until]) {
+      const index = body.path?.findIndex(key => q.cmp(key.exact, time) === 0) ?? -1;
+      const key = body.path?.[index];
+      assert(key?.target?.actor === target.actor && key.target.anchor === target.anchor && key.anchor === anchor &&
+        body.path[index - 1]?.ease !== 'hold',
+      `Attachment ${actor} requires a matching path anchor key at ${q.format(time)}s with continuous approach`);
+    }
+    body.attachments.push({ anchor, target, from: q.toNumber(from), until: q.toNumber(until) });
+  }
+  const done = new Set();
+  const visiting = new Set();
+  function visit(id) {
+    if (done.has(id)) return;
+    assert(!visiting.has(id), `Actor anchor dependency cycle at ${id}`);
+    visiting.add(id);
+    const body = compiled.get(id);
+    body.path?.forEach(key => { if (key.target) visit(key.target.actor); });
+    body.attachments.forEach(({ target }) => visit(target.actor));
+    body.attachments.sort((a, b) => a.from - b.from);
+    for (let i = 0; i < body.attachments.length; i++) {
+      const hold = body.attachments[i];
+      assert(hold.until > hold.from && (!i || body.attachments[i - 1].until < hold.from),
+        `Actor ${id} has touching or overlapping attachments`);
+    }
+    visiting.delete(id);
+    done.add(id);
+  }
+  for (const id of actors.keys()) visit(id);
+
+  function frame(time) {
+    assert(Number.isFinite(time) && time >= 0 && time <= duration, 'Frame time is outside the episode');
+    const poses = new Map();
+    function transforms(body, at) {
+      const root = { ...body.root };
+      const parts = Object.assign(Object.create(null), Object.fromEntries(body.parts.map(([id, base]) => [id, { ...base }])));
+      for (const { key, part, timeline } of body.tracks) {
+        const [from, to, weight] = interval(timeline, at);
+        const properties = part === undefined ? root : parts[part] ??= {};
+        properties[key] = mix(from.value, to.value, weight);
+      }
+      return { root, parts };
+    }
+    function offset(body, anchor, root, parts) {
+      if (anchor === undefined) return { x: 0, y: 0 };
+      return poseDrawnAsset(body.asset.art, { ...root, x: 0, y: 0 }, parts).anchors[anchor];
+    }
+    function atAnchor(ref, at) {
+      return pose(ref.actor, at).anchors[ref.anchor];
+    }
+    function positionKey(body, key) {
+      if (!key.target) return key;
+      const target = atAnchor(key.target, key.time);
+      const { root, parts } = transforms(body, key.time);
+      const local = offset(body, key.anchor, root, parts);
+      return { x: target.x - local.x, y: target.y - local.y };
+    }
+    function pose(id, at) {
+      const cacheKey = `${id}:${at}`;
+      if (poses.has(cacheKey)) return poses.get(cacheKey);
+      const body = compiled.get(id);
+      const { root, parts } = transforms(body, at);
+      const attachment = body.attachments.find(hold => at >= hold.from && at <= hold.until);
+      if (attachment) {
+        const target = atAnchor(attachment.target, at);
+        const local = offset(body, attachment.anchor, root, parts);
+        root.x = target.x - local.x;
+        root.y = target.y - local.y;
+      } else if (body.path) {
+        const [from, to, weight] = interval(body.path, at);
+        const start = positionKey(body, from);
+        const end = from === to ? start : positionKey(body, to);
+        root.x = mix(start.x, end.x, weight);
+        root.y = mix(start.y, end.y, weight);
+      }
+      const result = poseDrawnAsset(body.asset.art, root, parts);
+      poses.set(cacheKey, result);
+      return result;
+    }
+    const shot = shots.findLast(cut => cut.start <= time);
+    const weight = easings.smooth((time - shot.start) / (shot.end - shot.start));
+    const viewport = Object.fromEntries(Object.keys(shot.from).map(key =>
+      [key, mix(shot.from[key], shot.move[key], weight)]));
+    const drawn = [...actors.keys()].map(id => [id, pose(id, time)]);
+    return { time, shot: shot.id, viewport, drawn };
+  }
+
+  function svg(time, prefix = 'frame') {
+    const { viewport, drawn } = frame(time);
+    const boxHeight = viewport.width * aspect;
+    const viewBox = `${viewport.x} ${viewport.y} ${viewport.width} ${boxHeight}`;
+    const fields = `x="${viewport.x}" y="${viewport.y}" width="${viewport.width}" height="${boxHeight}"`;
+    const artwork = drawn.map(([, pose], index) => drawDrawnAsset(pose, `${prefix}-actor${index}`)).join('');
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${viewBox}"><rect ${fields} fill="${background}"/>${artwork}</svg>`;
+  }
+
+  return {
+    width, height, fps, duration, frame, svg,
+    inspect: () => ({
+      width, height, fps, duration,
+      events: Object.fromEntries([...events].map(([id, value]) => [id, q.toNumber(value)])),
+      actors: [...actors.keys()],
+      shots: shots.map(({ id, group, start, end }) => ({ id, group, start, end })),
+    }),
+  };
+}
+
+export function patchProject(current, edit) {
+  const { revision, ops } = object(edit, 'Patch');
+  assert(Number.isSafeInteger(current.revision) && current.revision >= 0 && current.revision < Number.MAX_SAFE_INTEGER,
+    'Invalid current revision');
+  assert(revision === current.revision, `Revision conflict: expected ${current.revision}, got ${revision}`);
+  const project = structuredClone(current.project);
+  const commands = list(ops, 'Patch ops');
+  assert(commands.length > 0, 'Patch must include at least one operation');
+  for (const command of commands) {
+    const { op, id, value } = object(command, 'Patch operation');
+    name(id, 'Patch target');
+    switch (op) {
+      case 'setEvent':
+        assert(Object.hasOwn(project.events, id), `Unknown event ${id}`);
+        project.events[id] = value;
+        break;
+      case 'setAsset':
+        Object.defineProperty(project.assets, id, { value, enumerable: true, configurable: true, writable: true });
+        break;
+      case 'setActor':
+      case 'setShot': {
+        const target = op === 'setActor' ? project.actors : project.shots;
+        const index = target.findIndex(item => item.id === id);
+        assert(index !== -1, `Unknown ${op === 'setActor' ? 'actor' : 'shot'} ${id}`);
+        target[index] = { ...object(value, id), id };
+        break;
+      }
+      default:
+        throw new RangeError(`Unknown patch operation ${op}`);
+    }
+  }
+  const scene = compileProject(project);
+  return { revision: current.revision + 1, project: structuredClone(project), scene };
+}

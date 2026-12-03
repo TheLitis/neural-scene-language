@@ -1,0 +1,341 @@
+const identifier = /^[A-Za-z_][A-Za-z0-9_-]*$/;
+const numberText = '[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?';
+const percentage = new RegExp(`^(${numberText})%$`);
+const numericList = new RegExp(`^\\s*${numberText}(?:[\\s,]+${numberText})*\\s*$`);
+const color = /^(?:#[\da-f]{3}|#[\da-f]{4}|#[\da-f]{6}|#[\da-f]{8}|[a-z]+|(?:rgb|rgba|hsl|hsla)\([\d.,%+\-/\s]+\))$/i;
+const paintMarker = '__NSL_PAINT__';
+
+export const DRAWN_TRANSFORM_FIELDS = Object.freeze([
+  'x', 'y', 'rotation', 'scaleX', 'scaleY', 'pivotX', 'pivotY', 'opacity',
+]);
+
+const transformDefaults = Object.freeze({
+  x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, pivotX: 0, pivotY: 0, opacity: 1,
+});
+
+const geometry = {
+  path: { d: 'path' },
+  rect: { x: 'coordinate?', y: 'coordinate?', width: 'size', height: 'size', rx: 'size?', ry: 'size?' },
+  circle: { cx: 'coordinate?', cy: 'coordinate?', r: 'size' },
+  ellipse: { cx: 'coordinate?', cy: 'coordinate?', rx: 'size', ry: 'size' },
+  line: { x1: 'coordinate?', y1: 'coordinate?', x2: 'coordinate?', y2: 'coordinate?' },
+  polyline: { points: 'points' },
+  polygon: { points: 'points' },
+};
+
+const styleAttributes = {
+  fill: 'fill',
+  stroke: 'stroke',
+  strokeWidth: 'stroke-width',
+  strokeLinecap: 'stroke-linecap',
+  strokeLinejoin: 'stroke-linejoin',
+  strokeDasharray: 'stroke-dasharray',
+  opacity: 'opacity',
+  fillOpacity: 'fill-opacity',
+  strokeOpacity: 'stroke-opacity',
+  fillRule: 'fill-rule',
+};
+
+function assert(condition, location, message) {
+  if (!condition) throw new Error(`${location}: ${message}`);
+}
+
+function record(value, location) {
+  assert(value && typeof value === 'object' && !Array.isArray(value), location, 'expected an object');
+  return value;
+}
+
+function fields(value, allowed, location) {
+  for (const key of Object.keys(record(value, location))) {
+    assert(allowed.includes(key), location, `unknown field "${key}"`);
+  }
+}
+
+function id(value, location) {
+  assert(typeof value === 'string' && identifier.test(value), location, 'expected an identifier');
+  return value;
+}
+
+function number(value, location, minimum = -Infinity, maximum = Infinity) {
+  assert(Number.isFinite(value) && value >= minimum && value <= maximum, location,
+    minimum === -Infinity ? 'expected a finite number' : `expected a number in [${minimum}, ${maximum}]`);
+  return value;
+}
+
+function transform(value, location) {
+  fields(value, DRAWN_TRANSFORM_FIELDS, location);
+  return Object.fromEntries(Object.entries(value).map(([field, amount]) => [
+    field, field === 'opacity' ? number(amount, `${location}.${field}`, 0, 1)
+      : number(amount, `${location}.${field}`),
+  ]));
+}
+
+function choice(value, options, location) {
+  assert(options.includes(value), location, `expected one of ${options.join(', ')}`);
+  return value;
+}
+
+function solidColor(value, location) {
+  assert(typeof value === 'string' && color.test(value), location, 'expected a solid SVG color');
+  return value;
+}
+
+function gradientCoordinate(value, location) {
+  if (typeof value !== 'string') return number(value, location);
+  const match = percentage.exec(value);
+  assert(match && Number.isFinite(Number(match[1])), location, 'expected a finite SVG percentage');
+  return value;
+}
+
+function attribute(name, value) {
+  return ` ${name}="${value}"`;
+}
+
+function compilePaints(source, location) {
+  const tags = { linear: 'linearGradient', radial: 'radialGradient' };
+  const axes = { linear: ['x1', 'y1', 'x2', 'y2'], radial: ['cx', 'cy', 'r', 'fx', 'fy'] };
+  const paints = new Map();
+  for (const [name, definition] of Object.entries(record(source, location))) {
+    const here = `${location}.${id(name, location)}`;
+    const { type, units, stops } = record(definition, here);
+    choice(type, Object.keys(tags), `${here}.type`);
+    fields(definition, ['type', 'units', 'stops', ...axes[type]], here);
+    const tag = tags[type];
+    let markup = `<${tag} id="${paintMarker}${name}"`;
+    if (units !== undefined) {
+      markup += attribute('gradientUnits', choice(units, ['objectBoundingBox', 'userSpaceOnUse'], `${here}.units`));
+    }
+    for (const axis of axes[type]) {
+      if (definition[axis] === undefined) continue;
+      const coordinate = gradientCoordinate(definition[axis], `${here}.${axis}`);
+      assert(axis !== 'r' || parseFloat(coordinate) >= 0, `${here}.r`, 'expected a nonnegative radius');
+      markup += attribute(axis, coordinate);
+    }
+    assert(Array.isArray(stops) && stops.length >= 2, `${here}.stops`, 'expected at least two gradient stops');
+    let offset = 0;
+    markup += '>';
+    for (const [index, stop] of stops.entries()) {
+      const stopAt = `${here}.stops[${index}]`;
+      fields(stop, ['offset', 'color', 'opacity'], stopAt);
+      offset = number(stop.offset, `${stopAt}.offset`, offset, 1);
+      markup += `<stop offset="${offset}" stop-color="${solidColor(stop.color, `${stopAt}.color`)}"`;
+      if (stop.opacity !== undefined) markup += attribute('stop-opacity', number(stop.opacity, `${stopAt}.opacity`, 0, 1));
+      markup += '/>';
+    }
+    paints.set(name, `${markup}</${tag}>`);
+  }
+  return paints;
+}
+
+function parsePath(value, location) {
+  const commands = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 };
+  const coordinate = new RegExp(numberText, 'y');
+  const whitespace = /[\t\r\n ]*/y;
+  const separator = /[\t\r\n ]*,?[\t\r\n ]*/y;
+  assert(typeof value === 'string' && /^[\t\r\n ]*[Mm]/.test(value), location, 'expected a path starting with M or m');
+  let cursor = 0;
+  let command;
+  while (cursor < value.length) {
+    whitespace.lastIndex = cursor;
+    whitespace.exec(value);
+    cursor = whitespace.lastIndex;
+    if (cursor === value.length) break;
+    const explicit = Object.hasOwn(commands, value[cursor].toUpperCase());
+    if (explicit) command = value[cursor++].toUpperCase();
+    assert(command !== undefined, location, 'expected an SVG path command');
+    for (let parameter = 0; parameter < commands[command]; parameter++) {
+      const gap = explicit && parameter === 0 ? whitespace : separator;
+      gap.lastIndex = cursor;
+      gap.exec(value);
+      cursor = gap.lastIndex;
+      if (command === 'A' && (parameter === 3 || parameter === 4)) {
+        assert(value[cursor] === '0' || value[cursor] === '1', location, 'arc flags must be 0 or 1');
+        cursor++;
+      } else {
+        coordinate.lastIndex = cursor;
+        const token = coordinate.exec(value);
+        assert(token && Number.isFinite(Number(token[0])), location, 'expected a finite path coordinate');
+        assert(command !== 'A' || parameter >= 2 || Number(token[0]) >= 0, location, 'arc radii must be nonnegative');
+        cursor = coordinate.lastIndex;
+      }
+    }
+    if (command === 'Z') command = undefined;
+  }
+  return value;
+}
+
+function numberList(value, location) {
+  assert(typeof value === 'string' && numericList.test(value), location, 'expected a list of finite numbers');
+  return value.trim().split(/[\s,]+/).map(entry => number(Number(entry), location));
+}
+
+function points(value, location, minimum) {
+  if (Array.isArray(value)) {
+    assert(value.length >= minimum, location, `expected at least ${minimum} points`);
+    return value.map(pair => {
+      assert(Array.isArray(pair) && pair.length === 2, location, 'expected an [x, y] pair');
+      return pair.map(coordinate => number(coordinate, location)).join(',');
+    }).join(' ');
+  }
+  const values = numberList(value, location);
+  assert(values.length >= minimum * 2 && values.length % 2 === 0, location, `expected at least ${minimum} [x, y] pairs`);
+  return values.join(' ');
+}
+
+function shapeStyle(field, value, paints, location) {
+  switch (field) {
+    case 'fill':
+    case 'stroke':
+      if (typeof value === 'string' && value.startsWith('@')) {
+        const name = value.slice(1);
+        assert(paints.has(name), location, `unknown paint "${name}"`);
+        return `url(#${paintMarker}${name})`;
+      }
+      return solidColor(value, location);
+    case 'strokeWidth': return number(value, location, 0);
+    case 'strokeLinecap': return choice(value, ['butt', 'round', 'square'], location);
+    case 'strokeLinejoin': return choice(value, ['miter', 'round', 'bevel'], location);
+    case 'strokeDasharray': {
+      if (value === 'none') return value;
+      const values = Array.isArray(value) ? value : numberList(value, location);
+      assert(values.length > 0, location, 'expected at least one dash length');
+      return values.map(length => number(length, location, 0)).join(' ');
+    }
+    case 'fillRule': return choice(value, ['nonzero', 'evenodd'], location);
+    default: return number(value, location, 0, 1);
+  }
+}
+
+function compileShape(shape, paints, location) {
+  const { type } = record(shape, location);
+  choice(type, Object.keys(geometry), `${location}.type`);
+  const properties = geometry[type];
+  fields(shape, ['type', ...Object.keys(properties), ...Object.keys(styleAttributes)], location);
+  let markup = `<${type}`;
+  for (const [field, kind] of Object.entries(properties)) {
+    const value = shape[field];
+    if (value === undefined && kind.endsWith('?')) continue;
+    const here = `${location}.${field}`;
+    if (kind === 'path') markup += attribute(field, parsePath(value, here));
+    else if (kind === 'points') markup += attribute(field, points(value, here, type === 'polygon' ? 3 : 2));
+    else markup += attribute(field, number(value, here, kind.startsWith('size') ? 0 : -Infinity));
+  }
+  for (const [field, name] of Object.entries(styleAttributes)) {
+    if (shape[field] !== undefined) markup += attribute(name, shapeStyle(field, shape[field], paints, `${location}.${field}`));
+  }
+  return `${markup}/>`;
+}
+
+export function compileDrawnAsset(asset, name = 'drawn') {
+  const location = `asset ${id(name, 'asset name')}`;
+  fields(asset, ['layers', 'anchors', 'paints'], location);
+  const paints = compilePaints(asset.paints ?? {}, `${location}.paints`);
+  assert(Array.isArray(asset.layers) && asset.layers.length > 0, `${location}.layers`, 'expected at least one layer');
+  const byId = new Map();
+  const layers = asset.layers.map((entry, index) => {
+    const here = `${location}.layers[${index}]`;
+    fields(entry, ['id', 'parent', 'transform', 'shapes'], here);
+    const layerId = id(entry.id, `${here}.id`);
+    assert(!byId.has(layerId), here, `duplicate layer "${layerId}"`);
+    assert(Array.isArray(entry.shapes), `${here}.shapes`, 'expected an array of shapes');
+    const layer = {
+      id: layerId,
+      parent: entry.parent === undefined ? undefined : id(entry.parent, `${here}.parent`),
+      transform: transform(entry.transform ?? {}, `${here}.transform`),
+      markup: entry.shapes.map((shape, shapeIndex) => compileShape(shape, paints, `${here}.shapes[${shapeIndex}]`)).join(''),
+    };
+    byId.set(layerId, layer);
+    return layer;
+  });
+  const poseOrder = [];
+  const processing = new Set();
+  const ordered = new Set();
+  function visit(layer) {
+    if (ordered.has(layer.id)) return;
+    assert(!processing.has(layer.id), location, `parent cycle through layer "${layer.id}"`);
+    processing.add(layer.id);
+    if (layer.parent !== undefined) {
+      const parent = byId.get(layer.parent);
+      assert(parent, location, `layer "${layer.id}" references unknown parent "${layer.parent}"`);
+      visit(parent);
+    }
+    processing.delete(layer.id);
+    ordered.add(layer.id);
+    poseOrder.push(layer);
+  }
+  layers.forEach(visit);
+
+  const anchors = Object.entries(record(asset.anchors ?? {}, `${location}.anchors`)).map(([anchorId, anchor]) => {
+    const here = `${location}.anchors.${id(anchorId, location)}`;
+    fields(anchor, ['layer', 'x', 'y'], here);
+    assert(byId.has(anchor.layer), here, `unknown layer "${anchor.layer}"`);
+    return { id: anchorId, layer: anchor.layer, x: number(anchor.x, `${here}.x`), y: number(anchor.y, `${here}.y`) };
+  });
+  const definitions = paints.size > 0 ? `<defs>${[...paints.values()].join('')}</defs>` : '';
+  return { id: name, layers, layerIds: new Set(byId.keys()), poseOrder, anchors, definitions };
+}
+
+function localMatrix({ x, y, rotation, scaleX, scaleY, pivotX, pivotY, opacity }) {
+  const angle = (rotation % 360) * Math.PI / 180;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const a = cos * scaleX;
+  const b = sin * scaleX;
+  const c = -sin * scaleY;
+  const d = cos * scaleY;
+  return { a, b, c, d, x: x + pivotX - a * pivotX - c * pivotY, y: y + pivotY - b * pivotX - d * pivotY, opacity };
+}
+
+function worldMatrix(parent, local) {
+  return {
+    a: parent.a * local.a + parent.c * local.b,
+    b: parent.b * local.a + parent.d * local.b,
+    c: parent.a * local.c + parent.c * local.d,
+    d: parent.b * local.c + parent.d * local.d,
+    x: parent.a * local.x + parent.c * local.y + parent.x,
+    y: parent.b * local.x + parent.d * local.y + parent.y,
+    opacity: parent.opacity * local.opacity,
+  };
+}
+
+export function poseDrawnAsset(compiled, root = {}, parts = {}) {
+  const rootPose = localMatrix({ ...transformDefaults, ...transform(root, `pose ${compiled.id}.root`) });
+  const opacity = rootPose.opacity;
+  rootPose.opacity = 1;
+  const overrides = new Map();
+  for (const [part, value] of Object.entries(record(parts, `pose ${compiled.id}.parts`))) {
+    const here = `pose ${compiled.id}.parts.${part}`;
+    assert(compiled.layerIds.has(part), here, 'unknown layer');
+    overrides.set(part, transform(value, here));
+  }
+  const matrices = new Map();
+  for (const layer of compiled.poseOrder) {
+    const local = localMatrix({ ...transformDefaults, ...layer.transform, ...overrides.get(layer.id) });
+    const parent = layer.parent === undefined ? rootPose : matrices.get(layer.parent);
+    const matrix = worldMatrix(parent, local);
+    assert(Object.values(matrix).every(Number.isFinite), `pose ${compiled.id}.${layer.id}`, 'transform overflow');
+    matrices.set(layer.id, matrix);
+  }
+  const anchors = Object.fromEntries(compiled.anchors.map(anchor => {
+    const { a, b, c, d, x, y } = matrices.get(anchor.layer);
+    const point = { x: a * anchor.x + c * anchor.y + x, y: b * anchor.x + d * anchor.y + y };
+    assert(Number.isFinite(point.x) && Number.isFinite(point.y), `pose ${compiled.id}.${anchor.id}`, 'anchor overflow');
+    return [anchor.id, point];
+  }));
+  return { compiled, matrices, anchors, opacity };
+}
+
+export function drawDrawnAsset({ compiled, matrices, opacity }, prefix = compiled.id) {
+  id(prefix, 'drawing prefix');
+  if (opacity === 0) return '';
+  const paintPrefix = `p${prefix.length}-${prefix}-`;
+  const markup = compiled.layers.map(layer => {
+    const { a, b, c, d, x, y, opacity } = matrices.get(layer.id);
+    if (!layer.markup || opacity === 0) return '';
+    const paint = layer.markup.replaceAll(paintMarker, paintPrefix);
+    const fade = opacity < 1 ? attribute('opacity', opacity) : '';
+    return `<g transform="matrix(${a} ${b} ${c} ${d} ${x} ${y})"${fade}>${paint}</g>`;
+  }).join('');
+  const definitions = compiled.definitions.replaceAll(paintMarker, paintPrefix);
+  return definitions + (opacity < 1 ? `<g opacity="${opacity}">${markup}</g>` : markup);
+}

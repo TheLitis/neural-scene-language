@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { compile } from './compiler.mjs';
 import { exportScene } from './export.mjs';
+import { projectUsage, runProjectCli } from './project-cli.mjs';
 import { compareSvg, renderSvg } from './render.mjs';
 
 const usage = `node src/cli.mjs check SCENE [--exact] [--edit "set id.prop = value"]
@@ -13,6 +14,7 @@ With --exact, --time also accepts a fraction such as 1/3.
 Multiple --edit commands form one atomic patch.`;
 
 function run() {
+  if (process.argv[2] === 'project') return runProjectCli(process.argv.slice(3));
   const { positionals, values } = parseArgs({
     allowPositionals: true,
     options: {
@@ -23,7 +25,7 @@ function run() {
       scale: { type: 'string' },
     },
   });
-  if (values.help) return console.log(usage);
+  if (values.help) return console.log(`${usage}\n\n${projectUsage}`);
   const [action, file, output] = positionals;
   const checking = action === 'check';
   if (!['check', 'render', 'compare'].includes(action) || positionals.length !== (checking ? 2 : 3)) {

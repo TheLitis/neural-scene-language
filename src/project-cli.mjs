@@ -1,0 +1,121 @@
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { parseArgs } from 'node:util';
+import { exportScene } from './export.mjs';
+import { compileProject, patchProject } from './project.mjs';
+import { rational as q } from './rational.mjs';
+import { renderPng } from './render.mjs';
+
+export const projectUsage = `node src/cli.mjs project init SOURCE.json PROJECT.json
+node src/cli.mjs project inspect PROJECT.json
+node src/cli.mjs project apply PROJECT.json PATCH.json
+node src/cli.mjs project preview PROJECT.json OUTPUT [--time SEC | --times SEC,SEC,... | --range FROM,TO]`;
+
+const load = path => JSON.parse(readFileSync(path, 'utf8'));
+
+function state(path) {
+  const record = load(path);
+  if (!Number.isSafeInteger(record.revision) || record.revision < 0 || !record.project) {
+    throw new Error('Invalid project state');
+  }
+  return record;
+}
+
+function update(path, change) {
+  const target = resolve(path);
+  const lock = `${target}.lock`;
+  mkdirSync(dirname(target), { recursive: true });
+  let descriptor;
+  try {
+    descriptor = openSync(lock, 'wx');
+  } catch (error) {
+    if (error.code === 'EEXIST') throw new Error('Project is locked by another writer');
+    throw error;
+  }
+  const temporary = `${target}.${randomUUID()}.tmp`;
+  try {
+    const { revision, project, scene } = change(target);
+    writeFileSync(temporary, JSON.stringify({ revision, project }, null, 2) + '\n', { flag: 'wx' });
+    renameSync(temporary, target);
+    console.log(JSON.stringify({ revision, ...scene.inspect() }, null, 2));
+  } finally {
+    if (existsSync(temporary)) unlinkSync(temporary);
+    closeSync(descriptor);
+    unlinkSync(lock);
+  }
+}
+
+function parseTimes(input, max) {
+  const values = input.split(',').map(part => part.trim() ? Number(part) : NaN);
+  if (!values.every(x => Number.isFinite(x) && x >= 0 && x <= max)) {
+    throw new Error('Preview times must fall within the episode');
+  }
+  return values;
+}
+
+export function projectSheet(scene, times) {
+  if (!times.length || times.length > 24) throw new Error('A contact sheet needs 1 to 24 frames');
+  const cellWidth = 480;
+  const imageHeight = Math.round(scene.height * cellWidth / scene.width);
+  const cellHeight = imageHeight + 24;
+  const cols = Math.min(times.length, 2);
+  const height = cellHeight * Math.ceil(times.length / cols);
+  const panels = times.map((time, index) => {
+    const x = index % cols * cellWidth;
+    const y = Math.floor(index / cols) * cellHeight;
+    const still = scene.svg(time, `sheet${index}`).replace(
+      `width="${scene.width}" height="${scene.height}"`,
+      `x="${x}" y="${y}" width="${cellWidth}" height="${imageHeight}"`);
+    return `${still}<text x="${x + 10}" y="${y + cellHeight - 7}" fill="#f3f5f7" font-family="Arial" font-size="12">${time.toFixed(2)}s</text>`;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${cols * cellWidth}" height="${height}"><rect width="100%" height="100%" fill="#141921"/>${panels.join('')}</svg>`;
+}
+
+export function runProjectCli(args) {
+  const { positionals, values } = parseArgs({
+    args, allowPositionals: true,
+    options: { help: { type: 'boolean', short: 'h' }, time: { type: 'string' },
+      times: { type: 'string' }, range: { type: 'string' } },
+  });
+  if (values.help) return console.log(projectUsage);
+  const [action, input, output] = positionals;
+  const options = Object.keys(values).length;
+  if (!['init', 'inspect', 'apply', 'preview'].includes(action) ||
+      positionals.length !== (action === 'inspect' ? 2 : 3) ||
+      options > 1 || (action !== 'preview' && options)) throw new Error(projectUsage);
+  if (action === 'init') {
+    const project = load(input);
+    return update(output, path => {
+      if (existsSync(path)) throw new Error('Project already exists');
+      return { revision: 0, project, scene: compileProject(project) };
+    });
+  }
+  if (action === 'apply') {
+    const patch = load(output);
+    return update(input, path => patchProject(state(path), patch));
+  }
+  const record = state(input);
+  const scene = compileProject(record.project);
+  if (action === 'inspect') return console.log(JSON.stringify({ revision: record.revision, ...scene.inspect() }, null, 2));
+  if (values.times !== undefined) {
+    const sheet = projectSheet(scene, parseTimes(values.times, scene.duration));
+    if (!/\.(?:png|svg)$/i.test(output)) throw new Error('Contact sheet output must be .png or .svg');
+    mkdirSync(dirname(resolve(output)), { recursive: true });
+    writeFileSync(output, /\.png$/i.test(output) ? renderPng(sheet) : sheet);
+  } else if (values.range !== undefined) {
+    const [from, to, ...extra] = parseTimes(values.range, scene.duration);
+    if (!(to > from) || extra.length || !/\.(?:mp4|gif)$/i.test(output)) {
+      throw new Error('--range requires a rising FROM,TO pair and .mp4 or .gif output');
+    }
+    const start = q.from(from);
+    const length = q.sub(q.from(to), start);
+    exportScene(output, { ...scene, durationExact: q.format(length) },
+      time => scene.svg(q.toNumber(q.add(start, q.from(time)))));
+  } else {
+    const times = values.time === undefined ? [] : parseTimes(values.time, scene.duration);
+    if (times.length > 1) throw new Error('--time requires a single timestamp');
+    exportScene(output, scene, time => scene.svg(time), times[0]);
+  }
+  console.log(output);
+}
