@@ -59,6 +59,7 @@ NSL is an experimental 2D prototype. The studies evaluate authoring, edit reliab
 | Edits that propagate through derived events | [Derived-motion benchmark](benchmark/derived/results.md) |
 | Independent direction of the same short film | [Under the Third Streetlight](benchmark/film/README.md) |
 | Continuous handle contact and exact reaction timing under a door retime | [Depot Reveal Study](benchmark/film/research/protocol.md) |
+| The same motion and edit with a 3D set, lighting, and camera | [3D depot experiment](benchmark/film/research/cinematic3d/README.md) |
 
 ## Documentation
 
