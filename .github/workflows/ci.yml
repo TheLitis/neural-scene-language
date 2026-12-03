@@ -32,3 +32,4 @@ jobs:
       - run: node benchmark/film/research/verify.mjs
       - run: node benchmark/film/research/compare-control.mjs
       - run: node benchmark/film/research/cinematic3d/motion.mjs depot-motion.json
+      - run: node benchmark/film/research/direction/demo.mjs

@@ -32,9 +32,17 @@ function drawShape(shape) {
   }
 }
 
-function svg(width, height, content, scale = 1) {
+function viewportBounds(viewport) {
+  const { x, y, width, height } = viewport;
+  if (![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0)
+    throw new RangeError('Viewport requires finite coordinates and positive dimensions');
+  return `${x} ${y} ${width} ${height}`;
+}
+
+function svg(width, height, content, scale = 1, viewport) {
   if (!Number.isFinite(scale) || scale <= 0) throw new Error('Scale must be positive');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width * scale}" height="${height * scale}" viewBox="0 0 ${width} ${height}">${content}</svg>`;
+  const viewBox = viewport ? viewportBounds(viewport) : `0 0 ${width} ${height}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width * scale}" height="${height * scale}" viewBox="${viewBox}">${content}</svg>`;
 }
 
 function sceneContent(frame) {
@@ -42,8 +50,8 @@ function sceneContent(frame) {
     ...frame.shapes.map(drawShape)].join('\n');
 }
 
-export function renderSvg(frame, scale = 1) {
-  return svg(frame.width, frame.height, sceneContent(frame), scale);
+export function renderSvg(frame, scale = 1, viewport) {
+  return svg(frame.width, frame.height, sceneContent(frame), scale, viewport);
 }
 
 export function renderPng(svgText) {
@@ -58,13 +66,7 @@ export function compareSvg(before, after, scale = 1, viewport) {
   const gap = 2;
   const width = before.width + gap + after.width;
   const height = header + Math.max(before.height, after.height);
-  let viewBox = '';
-  if (viewport) {
-    const { x, y, width, height } = viewport;
-    if (![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0)
-      throw new RangeError('Viewport requires finite coordinates and positive dimensions');
-    viewBox = ` viewBox="${x} ${y} ${width} ${height}"`;
-  }
+  const viewBox = viewport ? ` viewBox="${viewportBounds(viewport)}"` : '';
   const panels = [before, after].map((frame, i) => {
     const x = i === 0 ? 0 : before.width + gap;
     const shapes = frame.shapes.map(shape => ({ ...shape, id: `panel${i}-${shape.id}` }));

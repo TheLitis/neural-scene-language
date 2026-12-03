@@ -499,10 +499,14 @@ function build(model, numeric) {
   function exceeds(a, b) {
     return numeric.cmp(numeric.sub(a, b), tolerance) > 0;
   }
-  function frame(time) {
-    const messageTime = diagnosticTime(numeric, time);
+  function valuesAt(time) {
     const values = new Map(constants);
     for (const name of dynamic) values.set(name, graph.get(name).run(values, time));
+    return values;
+  }
+  function frame(time) {
+    const messageTime = diagnosticTime(numeric, time);
+    const values = valuesAt(time);
     const output = [];
     for (const shape of shapes.values()) {
       const fields = {};
@@ -540,7 +544,38 @@ function build(model, numeric) {
       fail('E_EVENT', `Unknown event ${String(name)}`);
     return constants.get(name);
   }
-  return { frame, readTime, readEvent, checkTarget, sources };
+  function anchorBounds(ids, begin, finish) {
+    if (!Array.isArray(ids) || !ids.length || ids.some(id => typeof id !== 'string'))
+      fail('E_REF', 'Expected a nonempty array of anchor IDs');
+    const start = readTime(begin), end = readTime(finish);
+    if (numeric.cmp(start, end) > 0) fail('E_INTERVAL', 'Anchor bounds require an ordered time interval');
+    const names = [...new Set(ids)].map(id => {
+      getShape(id);
+      return [`${id}.x`, `${id}.y`];
+    });
+    const tracks = new Set(names.flatMap(pair => pair.flatMap(name => [...tracksByName.get(name)])));
+    const times = new Map([[numeric.format(start), start], [numeric.format(end), end]]);
+    for (const time of trackTimes(tracks, graph)) {
+      if (numeric.cmp(time, start) > 0 && numeric.cmp(time, end) < 0) times.set(numeric.format(time), time);
+    }
+    // Every anchor coordinate is affine between its transitive track knots.
+    const [firstX, firstY] = names[0];
+    const first = valuesAt(start);
+    let left = first.get(firstX), right = left, top = first.get(firstY), bottom = top;
+    for (const time of times.values()) {
+      const values = time === start ? first : valuesAt(time);
+      for (const [xName, yName] of names) {
+        const x = values.get(xName), y = values.get(yName);
+        left = numeric.min(left, x);
+        right = numeric.max(right, x);
+        top = numeric.min(top, y);
+        bottom = numeric.max(bottom, y);
+      }
+    }
+    return Object.fromEntries(Object.entries({ left, right, top, bottom }).map(([key, value]) =>
+      [key, numeric.format(value)]));
+  }
+  return { frame, readTime, readEvent, anchorBounds, checkTarget, sources };
 }
 
 export function compile(text, { exact = false } = {}) {
@@ -593,6 +628,7 @@ function compileSceneModel(input, numeric) {
       durationExact: rational.format(duration),
       frameExact(time) { return projectFrame(frame(time), rational.format); },
       eventExact(name) { return rational.format(current.readEvent(name)); },
+      anchorBoundsExact(ids, start, end) { return current.anchorBounds(ids, start, end); },
     }),
     get revision() { return revision; },
     frame(time) {

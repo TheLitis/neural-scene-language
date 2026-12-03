@@ -1,0 +1,6 @@
+[
+  { "id": "Establish the depot", "start": { "at": 0 } },
+  { "id": "Catch the first turn", "start": { "event": "seen1" }, "focus": ["hand", "eye1"], "width": 420, "margin": 46 },
+  { "id": "Reveal the watching group", "start": { "event": "seen2", "offset": "1/5" }, "focus": ["eye1", "eye2", "eye3"], "width": 570, "margin": 66 },
+  { "id": "Hold the aftermath", "start": { "event": "opened", "offset": "7/10" } }
+]
