@@ -139,6 +139,14 @@ export function expression(source, line) {
       expect(')');
       return { kind: 'call', name: token, arg };
     }
+    if ((token === 'min' || token === 'max') && tokens[cursor] === '(') {
+      expect('(');
+      const left = sum();
+      expect(',');
+      const right = sum();
+      expect(')');
+      return { kind: 'extremum', name: token, left, right };
+    }
     let name = objectName(token, line);
     if (tokens[cursor] === '.') {
       cursor++;
@@ -165,6 +173,17 @@ export function expression(source, line) {
   const result = sum();
   if (cursor !== tokens.length) fail(line, 'Unexpected token ' + tokens[cursor] + ' in ' + source);
   return result;
+}
+
+export function eventExpression(source, line) {
+  if (!/^\s*crossing\s*\(/.test(source)) return expression(source, line);
+  const match = /^\s*crossing\s*\(\s*([^\s,()]+)\s*,\s*(.+)\)\s*$/.exec(source);
+  if (!match) fail(line, 'Expected crossing(track, threshold) as the complete event expression');
+  return {
+    kind: 'crossing',
+    target: targetName(match[1], line),
+    threshold: expression(match[2], line),
+  };
 }
 
 function shape(type, body, line) {
@@ -199,7 +218,8 @@ function sceneStatement({ text, line }) {
   if (shapeFields.has(kind)) return shape(kind, body, line);
   if (kind === 'let' || kind === 'event') {
     const [name, raw] = assignment(body, line);
-    return { kind, id: objectName(name, line), expr: expression(raw, line), line };
+    const parse = kind === 'event' ? eventExpression : expression;
+    return { kind, id: objectName(name, line), expr: parse(raw, line), line };
   }
   if (kind === 'bind' || kind === 'track') {
     const [name, raw] = assignment(body, line);

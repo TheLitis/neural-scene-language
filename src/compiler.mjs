@@ -39,6 +39,12 @@ function expression(node, deps, name, line) {
       const arg = expression(node.arg, deps, name, line);
       return (values, time) => fn(arg(values, time));
     }
+    case 'extremum': {
+      const left = expression(node.left, deps, name, line);
+      const right = expression(node.right, deps, name, line);
+      const fn = node.name === 'min' ? Math.min : Math.max;
+      return (values, time) => fn(left(values, time), right(values, time));
+    }
     case 'binary': {
       const left = expression(node.left, deps, name, line);
       const right = expression(node.right, deps, name, line);
@@ -97,12 +103,16 @@ function bounds(shape) {
   return {};
 }
 
-function makeTrack(keys, name, line, duration, constants) {
+function trackPoints(keys, name, line, duration, constants) {
   const points = keys.map(k => ({ t: k.time(constants), v: k.value(constants) }));
   for (const [i, { t }] of points.entries()) {
     if (t < 0 || t > duration || (i && t <= points[i - 1].t))
       fail('E_TRACK', `${name}: key times must increase strictly within [0,${duration}]; got ${t}`, line);
   }
+  return points;
+}
+
+function trackEvaluator(points, name, line) {
   return (_values, t) => {
     if (t <= points[0].t) return points[0].v;
     const i = points.findIndex(key => key.t >= t);
@@ -112,6 +122,22 @@ function makeTrack(keys, name, line, duration, constants) {
     const mix = (t - a.t) / (b.t - a.t);
     return finite((1 - mix) * a.v + mix * b.v, name, line, t);
   };
+}
+
+function firstReach(points, level, target, name, line) {
+  if (points[0].v === level) return 0;
+  for (let i = 1; i < points.length; i++) {
+    const [a, b] = [points[i - 1], points[i]];
+    if (b.v === level) return b.t;
+    if (Math.min(a.v, b.v) < level && level < Math.max(a.v, b.v)) {
+      // Halve coordinates if subtracting opposite endpoints would overflow.
+      const distance = b.v - a.v;
+      const weight = Number.isFinite(distance) ? (level - a.v) / distance
+        : (level / 2 - a.v / 2) / (b.v / 2 - a.v / 2);
+      return a.t + (b.t - a.t) * weight;
+    }
+  }
+  fail('E_EVENT', `${name}: track ${target} does not reach ${level}`, line);
 }
 
 function build(model) {
@@ -169,7 +195,17 @@ function build(model) {
     switch (kind) {
       case 'shape': break;
       case 'let': case 'event':
-        addExpr(stmt.id, stmt.expr, line, kind);
+        if (kind === 'event' && stmt.expr.kind === 'crossing') {
+          const { target, threshold } = stmt.expr;
+          const thresholdDeps = new Set();
+          const level = expression(threshold, thresholdDeps, stmt.id, line);
+          graph.set(stmt.id, {
+            kind: 'crossing-event', line, deps: new Set([target, ...thresholdDeps]),
+            thresholdDeps, target, level,
+          });
+        } else {
+          addExpr(stmt.id, stmt.expr, line, kind);
+        }
         break;
       case 'track': case 'bind': {
         const { prop } = checkTarget(stmt.target, line);
@@ -218,10 +254,22 @@ function build(model) {
   const constants = new Map(), dynamic = new Set();
   for (const name of orderedNodes(graph)) {
     const node = graph.get(name);
+    if (node.kind === 'crossing-event') {
+      const track = graph.get(node.target);
+      if (track.kind !== 'track')
+        fail('E_TYPE', `${name}: crossing requires a direct track, got ${node.target}`, node.line);
+      if ([...node.thresholdDeps].some(dep => dynamic.has(dep)))
+        fail('E_CONSTANT', `${name}: crossing requires a constant threshold`, node.line);
+      constants.set(name, firstReach(track.points, node.level(constants), node.target, name, node.line));
+      continue;
+    }
     const moving = [...node.deps].some(dep => dynamic.has(dep));
     if (moving && ['track', 'event', 'require-time'].includes(node.kind))
       fail('E_CONSTANT', `${name} requires constant inputs`, node.line);
-    if (node.kind === 'track') node.run = makeTrack(node.keys, name, node.line, duration, constants);
+    if (node.kind === 'track') {
+      node.points = trackPoints(node.keys, name, node.line, duration, constants);
+      node.run = trackEvaluator(node.points, name, node.line);
+    }
     if (node.kind === 'track' || moving) {
       dynamic.add(name);
     } else {

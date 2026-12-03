@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { compile, compileModel } from '../../src/compiler.mjs';
-import { expression, NSLError, objectName, targetName, validateLiteral } from '../../src/parse.mjs';
+import { eventExpression, expression, NSLError, objectName, targetName, validateLiteral } from '../../src/parse.mjs';
 
 export const jsInstructions = `Return a complete plain JavaScript function with this signature:
 function build({scene, rect, circle, path, value, event, bind, track, place, covered}) { /* declare scene */ }
@@ -17,7 +17,10 @@ bind("id.prop",expr) assigns a computed property, and track("id.prop",[[time,exp
 assigns at least two strictly increasing keys. Times are in seconds. Tracks interpolate
 linearly and hold their endpoint values outside the keys. Each property has one source.
 In these calls an expression is a JS number or a string such as "box.left + 5".
-Strings can refer to names and id.prop, use + - * / and parentheses, and call sin/cos.
+Strings can refer to names and id.prop, use + - * / and parentheses, and call
+sin(x), cos(x), min(a,b), and max(a,b).
+An event string "crossing(id.prop, level)" gives the first time a direct linear
+track reaches a constant level, including time zero when it starts there.
 The bounds left/right/top/bottom are computed for circles and rectangles. Track keys and
 event times are constant. place("object","surface") puts a circle or rectangle on a
 rectangular surface by binding its y. covered("object","screen",time) requires the
@@ -109,8 +112,11 @@ function statement({ command, args: [a, b, t], line }) {
   switch (command) {
     case 'rect': case 'circle': case 'path':
       return shape(command, a, b, line);
-    case 'value': case 'event':
-      return { kind: command === 'value' ? 'let' : command, id: objectName(a, line), expr: numericExpression(b, line), line };
+    case 'value': case 'event': {
+      const expr = command === 'event' && typeof b === 'string'
+        ? eventExpression(b, line) : numericExpression(b, line);
+      return { kind: command === 'value' ? 'let' : command, id: objectName(a, line), expr, line };
+    }
     case 'bind':
       return { kind: command, target: targetName(a, line), expr: numericExpression(b, line), line };
     case 'track':
