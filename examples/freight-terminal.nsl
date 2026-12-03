@@ -1,0 +1,143 @@
+nsl 0.1
+scene 320 180 duration 12 fps 20 bg #E7EEE5
+
+// Edit these dispatch inputs and the literal arch and train widths below.
+let leadStart = 0.42
+let leadSpeed = 99
+let westWait = 0.47
+let reliefDelay = 0.29
+let reliefSpeed = 82
+let eastWait = 0.56
+let localDelay = 0.33
+let localSpeed = 95
+let signalDelay = 0.2
+let signalTravel = 0.34
+
+rect instrumentPanel x=12 y=9 w=296 h=45 fill=#182C3C
+rect meterRail0 x=42 y=18.2 w=224 h=1.6 fill=#36566C
+rect meterRail1 x=42 y=30.2 w=224 h=1.6 fill=#36566C
+rect meterRail2 x=42 y=42.2 w=224 h=1.6 fill=#36566C
+rect meterStart x=41 y=15 w=2 h=32 fill=#A3D2B9
+rect meterFinish x=265 y=15 w=2 h=32 fill=#A3D2B9
+rect timingPanel x=13 y=57 w=292 h=12 fill=#182C3C
+rect westSignalRail x=39 y=61 w=96 h=2 fill=#36566C
+rect eastSignalRail x=183 y=61 w=102 h=2 fill=#36566C
+rect lineUpper x=7 y=116 w=306 h=6 fill=#A6B8AE
+rect lineLower x=7 y=153 w=306 h=6 fill=#A6B8AE
+rect sleeper0 x=31 y=159 w=10 h=4 fill=#36566C
+rect sleeper1 x=79 y=159 w=10 h=4 fill=#36566C
+rect sleeper2 x=127 y=159 w=10 h=4 fill=#36566C
+rect sleeper3 x=175 y=159 w=10 h=4 fill=#36566C
+rect sleeper4 x=223 y=159 w=10 h=4 fill=#36566C
+rect sleeper5 x=271 y=159 w=10 h=4 fill=#36566C
+
+rect lead y=94 w=29 h=23 fill=#CB613D
+rect leadRainstrip h=3 fill=#F7ECDC
+circle leadLight r=3.4 fill=#EFB956
+circle leadWheelA r=3 fill=#182C3C
+circle leadWheelB r=3 fill=#182C3C
+rect relief y=94 w=31 h=23 fill=#4B9892
+rect reliefRainstrip h=3 fill=#F7ECDC
+circle reliefLight r=3.4 fill=#EFB956
+circle reliefWheelA r=3 fill=#182C3C
+circle reliefWheelB r=3 fill=#182C3C
+rect local y=131 w=25 h=23 fill=#696280
+rect localRainstrip h=3 fill=#F7ECDC
+circle localLight r=3.4 fill=#EFB956
+circle localWheelA r=3 fill=#182C3C
+circle localWheelB r=3 fill=#182C3C
+
+rect west x=101 y=75 w=52 h=48 fill=#36566C
+rect westLintel h=8 fill=#182C3C
+rect westLeftPost w=3 h=42 fill=#A3D2B9
+rect westRightPost w=3 h=42 fill=#A3D2B9
+rect east x=171 y=75 w=48 h=48 fill=#36566C
+rect eastLintel h=8 fill=#182C3C
+rect eastLeftPost w=3 h=42 fill=#A3D2B9
+rect eastRightPost w=3 h=42 fill=#A3D2B9
+circle leadMeter y=19 r=4 fill=#CB613D
+circle reliefMeter y=31 r=4 fill=#4B9892
+circle localMeter y=43 r=4 fill=#696280
+circle westSignal y=62 r=4.4 fill=#EFB956
+circle eastSignal y=62 r=4.4 fill=#EFB956
+
+// Positions are left edges, so a moving train clears an arch when its x reaches the far edge.
+let leadOrigin = 62
+let reliefOrigin = 12
+let localOrigin = 12
+let leadFinish = 308-lead.w
+let reliefFinish = 256-relief.w
+let localFinish = 308-local.w
+let leadDock = west.x+(west.w-lead.w)/2
+let reliefDock = east.x+(east.w-relief.w)/2
+
+event leadArrive = leadStart+(leadDock-leadOrigin)/leadSpeed
+event leadRelease = leadArrive+westWait
+event leadEnd = leadRelease+(leadFinish-leadDock)/leadSpeed
+track lead.x = leadStart:leadOrigin -> leadArrive:leadDock -> leadRelease:leadDock -> leadEnd:leadFinish
+event leadClear = crossing(lead.x, west.right)
+require covered(lead,west) at leadArrive
+
+event reliefStart = leadClear+reliefDelay
+event reliefArrive = reliefStart+(reliefDock-reliefOrigin)/reliefSpeed
+event reliefRelease = reliefArrive+eastWait
+event reliefEnd = reliefRelease+(reliefFinish-reliefDock)/reliefSpeed
+track relief.x = reliefStart:reliefOrigin -> reliefArrive:reliefDock -> reliefRelease:reliefDock -> reliefEnd:reliefFinish
+event reliefClear = crossing(relief.x, east.right)
+
+event localStart = reliefClear+localDelay
+event localEnd = localStart+(localFinish-localOrigin)/localSpeed
+track local.x = localStart:localOrigin -> localEnd:localFinish
+
+bind leadRainstrip.x = lead.x+lead.w*0.15
+bind leadRainstrip.y = lead.y+3
+bind leadRainstrip.w = lead.w*0.5
+bind leadLight.x = lead.x+lead.w*0.8
+bind leadLight.y = lead.y+lead.h*0.5
+bind leadWheelA.x = lead.x+lead.w*0.22
+bind leadWheelA.y = lead.bottom-1
+bind leadWheelB.x = lead.x+lead.w*0.75
+bind leadWheelB.y = lead.bottom-1
+
+bind reliefRainstrip.x = relief.x+relief.w*0.15
+bind reliefRainstrip.y = relief.y+3
+bind reliefRainstrip.w = relief.w*0.5
+bind reliefLight.x = relief.x+relief.w*0.8
+bind reliefLight.y = relief.y+relief.h*0.5
+bind reliefWheelA.x = relief.x+relief.w*0.22
+bind reliefWheelA.y = relief.bottom-1
+bind reliefWheelB.x = relief.x+relief.w*0.75
+bind reliefWheelB.y = relief.bottom-1
+
+bind localRainstrip.x = local.x+local.w*0.15
+bind localRainstrip.y = local.y+3
+bind localRainstrip.w = local.w*0.5
+bind localLight.x = local.x+local.w*0.8
+bind localLight.y = local.y+local.h*0.5
+bind localWheelA.x = local.x+local.w*0.22
+bind localWheelA.y = local.bottom-1
+bind localWheelB.x = local.x+local.w*0.75
+bind localWheelB.y = local.bottom-1
+
+bind westLintel.x = west.x
+bind westLintel.y = west.y-4
+bind westLintel.w = west.w
+bind westLeftPost.x = west.x
+bind westLeftPost.y = west.y+4
+bind westRightPost.x = west.right-westRightPost.w
+bind westRightPost.y = west.y+4
+bind eastLintel.x = east.x
+bind eastLintel.y = east.y-4
+bind eastLintel.w = east.w
+bind eastLeftPost.x = east.x
+bind eastLeftPost.y = east.y+4
+bind eastRightPost.x = east.right-eastRightPost.w
+bind eastRightPost.y = east.y+4
+
+bind leadMeter.x = meterRail0.x+meterRail0.w*(lead.x-leadOrigin)/(leadFinish-leadOrigin)
+bind reliefMeter.x = meterRail1.x+meterRail1.w*(relief.x-reliefOrigin)/(reliefFinish-reliefOrigin)
+bind localMeter.x = meterRail2.x+meterRail2.w*(local.x-localOrigin)/(localFinish-localOrigin)
+event westSignalStart = leadClear+signalDelay
+event eastSignalStart = reliefClear+signalDelay
+track westSignal.x = westSignalStart:44 -> westSignalStart+signalTravel:131
+track eastSignal.x = eastSignalStart:188 -> eastSignalStart+signalTravel:280

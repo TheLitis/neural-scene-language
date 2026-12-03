@@ -1,0 +1,43 @@
+nsl 0.1
+scene 320 180 duration 6 fps 24 bg #101D32
+
+rect field x=13 y=19 w=294 h=102 fill=#1C2E48
+rect readout x=13 y=131 w=294 h=35 fill=#1C2E48
+rect gateWash x=122.5 y=24 w=61 h=92 fill=#273C5B
+rect gateLeft y=24 w=2 h=92 fill=#AC9AF9
+rect gateRight y=24 w=2 h=92 fill=#AC9AF9
+rect lane_a x=19 y=49 w=282 h=2 fill=#375773
+rect lane_b x=19 y=89 w=282 h=2 fill=#375773
+rect scopeGuide x=19 y=106 w=282 h=3 fill=#647D9D
+circle probe_a y=50 r=6 fill=#56D4B5
+circle spark_a y=50 r=2 fill=#F3F4EC
+rect gain_a x=42 w=17 fill=#56D4B5
+circle probe_b y=90 r=6 fill=#F4B459
+circle spark_b y=90 r=2 fill=#F3F4EC
+rect gain_b x=73 w=17 fill=#F4B459
+rect focus y=101 w=6 h=12 fill=#F3F4EC
+rect exposure x=165 y=143 h=9 fill=#EE748A
+circle exposureTip y=147.5 r=2 fill=#F3F4EC
+
+let reset = 0.36
+let weightA = 1.75
+track probe_a.x = 0.25:26 -> 5.39:294
+track probe_b.x = 0.51:294 -> 5.67:26
+event enterA = crossing(probe_a.x, gateWash.left)
+event leaveA = crossing(probe_a.x, gateWash.right)
+event enterB = crossing(probe_b.x, gateWash.right)
+event leaveB = crossing(probe_b.x, gateWash.left)
+event sharedStart = max(enterA, enterB)
+event sharedEnd = min(leaveA, leaveB)
+
+bind gateLeft.x = gateWash.left - 1
+bind gateRight.x = gateWash.right - 1
+bind spark_a.x = probe_a.x - 10
+bind spark_b.x = probe_b.x + 10
+bind focus.x = (weightA * probe_a.x + probe_b.x) / (weightA + 1) - 3
+track gain_a.h = enterA:4 -> leaveA:18 -> leaveA+reset:4
+track gain_b.h = enterB:4 -> leaveB:18 -> leaveB+reset:4
+bind gain_a.y = 156 - gain_a.h
+bind gain_b.y = 156 - gain_b.h
+track exposure.w = sharedStart:5 -> sharedEnd:92 -> sharedEnd+reset:5
+bind exposureTip.x = exposure.right + 4
