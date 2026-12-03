@@ -1,42 +1,34 @@
-# Neural Scene Language
+# Neural Scene Language (NSL)
 
-Локальный прототип [NSL 0.1](NSL-0.1-draft.md) компилирует текстовую 2D-сцену, вычисляет её состояние в заданный момент и рисует фигуры в порядке объявления. Исходная геометрия сохраняет дробные координаты. SVG используется как векторный формат вывода, resvg выполняет растеризацию, FFmpeg кодирует анимацию.
+A declarative language and compiler for deterministic 2D animation. Describe a scene with named objects, motion, and constraints, then render it or apply a checked edit. The prototype explores whether this structure helps language models author and revise complex scenes.
 
-![Слева колесо радиусом 20, справа — та же сцена после правки радиуса до 40](examples/wheel-comparison.gif)
+[![CI](https://github.com/TheLitis/neural-scene-language/actions/workflows/ci.yml/badge.svg)](https://github.com/TheLitis/neural-scene-language/actions/workflows/ci.yml)
 
-[Исходная анимация (MP4)](examples/wheel-before.mp4) · [После правки (MP4)](examples/wheel-after.mp4)
+![Two animations of the same wheel rolling behind a post. The right panel follows a single radius edit.](examples/wheel-comparison.gif)
 
-[Первое сравнение NSL, SVG/SMIL, GSAP, Canvas 2D и D3](benchmark/pilot/results.md) содержит три анимированные сцены до и после правок, измеренный расход токенов и результаты независимых пиксельных проверок.
+The edit `set wheel.r = 40` changes the wheel's radius. NSL recomputes its rolling path and marker position. A larger radius that exposes the wheel behind the post is rejected, and the last accepted scene remains available.
 
-[Калибровка надёжности правок](benchmark/calibration/results.md) сравнивает NSL, JavaScript на том же движке и SVG + GSAP на последовательных изменениях и конфликтующих запросах.
+## Quick start
 
-[Тест правок с вычисляемыми последствиями](benchmark/derived/results.md) проверяет те же методы на десяти новых сценариях, включая грузовой терминал из 45 фигур. [Исходник терминала с вычисляемыми событиями](examples/freight-terminal.nsl) показывает, как проезд и задержки связывают три поезда.
-
-[Орбитальный узел](examples/orbital-relay.nsl) показывает компоненты и непрерывные проверки движения в сцене из 271 фигуры. Два варианта можно посмотреть в [ролике](examples/orbital-relay-comparison.mp4). Для повторения проверки и экспорта используется `node examples/verify-orbital-relay.mjs --export`. [Синтаксис компонентов и интервалов](NSL-components-and-intervals.md)
-
-[Вычисляемые пересечения и совместные интервалы](NSL-derived-events.md) можно использовать для запуска дорожек в моменты, зависящие от движения объектов.
-
-[Математические основания NSL](NSL-theory.md) описывают непрерывную проверку, границы проверки кадров, стоимость редактирования и точность текущего компилятора.
-
-[Точный рациональный профиль](NSL-exact.md) доступен через `--exact`. Он проверяет зазоры, перекрытия и времена событий с помощью точной арифметики.
-
-## Запуск
-
-Требуется Node.js 20 или новее. Для GIF и MP4 установите FFmpeg с поддержкой PNG, GIF и libx264 и добавьте его в PATH. После установки npm-зависимостей компиляция и рендеринг работают офлайн.
+Use Node.js 20 or later. SVG and PNG exports work locally after dependency installation. GIF and MP4 exports also require FFmpeg on `PATH`.
 
 ```sh
+git clone https://github.com/TheLitis/neural-scene-language.git
+cd neural-scene-language
 npm ci
 npm test
+
 node src/cli.mjs check examples/wheel.nsl
-node src/cli.mjs render examples/wheel.nsl wheel.svg --time 2
-node src/cli.mjs render examples/wheel.nsl wheel.png --time 4 --scale 2
+node src/cli.mjs render examples/wheel.nsl wheel.png --time 2
 node src/cli.mjs render examples/wheel.nsl wheel.mp4
 node src/cli.mjs compare examples/wheel.nsl comparison.gif --edit "set wheel.r = 40"
 ```
 
-Для [сцены с колесом](examples/wheel.nsl) команда сравнения выводит исходную и изменённую сцены на общей шкале времени. Индивидуальный экспорт изменённой сцены поддерживает тот же параметр `--edit`. Несколько таких параметров объединяются в один пакет. Неверный пакет завершает команду с ошибкой. При GIF-экспорте интервалы кадров округляются кодеком до сотых секунды. MP4 поддерживает исходную частоту 30 кадров/с.
+## How it works
 
-## Вызов из JavaScript
+- **Objects and motion.** Use shapes, reusable components, keyframes, and expressions that reference named properties. A derived event can start a track when another track reaches a threshold.
+- **Checked edits.** A patch updates literal properties atomically against a scene revision. Spatial constraints can check poses and, for the supported affine fragment, whole time intervals.
+- **Deterministic output.** A scene and time determine the ordered draw list. The CLI exports SVG and rasterizes through resvg. The optional [exact profile](NSL-exact.md) uses rational arithmetic for its supported geometry and timing checks.
 
 ```js
 import { readFileSync } from 'node:fs';
@@ -44,9 +36,32 @@ import { compile } from './src/compiler.mjs';
 import { renderSvg } from './src/render.mjs';
 
 const scene = compile(readFileSync('examples/wheel.nsl', 'utf8'));
-const before = renderSvg(scene.frame(2));
 scene.applyPatch('set wheel.r = 40', scene.revision);
-const after = renderSvg(scene.frame(2));
+const svg = renderSvg(scene.frame(2));
 ```
 
-`frame(t)` возвращает фон, размеры и фигуры с вычисленными свойствами в порядке отрисовки. Можно запросить конечную позу при `t = duration`. В анимацию входят моменты от нуля строго до конца сцены. Пакет правок проверяется до смены ревизии. Ошибки компилятора содержат код и сведения о месте нарушения.
+## Examples
+
+| Scene | What to look for | Files |
+| --- | --- | --- |
+| Rolling wheel | One edit updates contact, travel, rotation, and occlusion | [Scene](examples/wheel.nsl) · [Before](examples/wheel-before.mp4) · [After](examples/wheel-after.mp4) |
+| Freight terminal | Derived events coordinate three trains, stops, and signals | [Scene](examples/freight-terminal.nsl) · [Video](benchmark/derived/media/native-terminal.mp4) |
+| Orbital relay | Components and continuous motion checks in a 271-shape scene | [Scene](examples/orbital-relay.nsl) · [Video](examples/orbital-relay-comparison.mp4) · [Verification](examples/verify-orbital-relay.mjs) |
+
+## Research and evidence
+
+NSL is an experimental 2D prototype. The studies evaluate authoring, edit reliability, token use, and visual direction under different task designs. Early results are mixed. All three methods completed all chains in the derived-motion benchmark. In the short-film comparison, the blind reviewer preferred SVG + JavaScript, and NSL used more reasoning tokens.
+
+| Study | Results |
+| --- | --- |
+| Animation authoring across NSL, SVG/SMIL, GSAP, Canvas 2D, and D3 | [Animation pilot](benchmark/pilot/results.md) |
+| Feasible edits and explicit conflicts | [Edit reliability calibration](benchmark/calibration/results.md) |
+| Edits that propagate through derived events | [Derived-motion benchmark](benchmark/derived/results.md) |
+| Independent direction of the same short film | [Under the Third Streetlight](benchmark/film/README.md) |
+
+## Documentation
+
+- [NSL 0.1 language draft](NSL-0.1-draft.md)
+- [Components and interval constraints](NSL-components-and-intervals.md)
+- [Derived events](NSL-derived-events.md)
+- [Mathematical foundations](NSL-theory.md) and [exact rational profile](NSL-exact.md)

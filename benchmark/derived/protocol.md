@@ -1,18 +1,18 @@
-# Правки с вычисляемыми последствиями
+# Edits with derived consequences
 
-В первой калибровке исходы различались только из-за пропущенных скобок в оболочке ответа. Здесь Codex CLI запрашивает одну и ту же схему структурированного вывода для NSL, JavaScript на его движке и SVG + GSAP. При выполнимой правке модель возвращает полный источник. При конфликте модель указывает требования, которые нельзя выполнить одновременно, и объясняет причину.
+In the first calibration, differences in outcomes came from missing closing brackets in the response envelope. This experiment uses the same structured output schema in Codex CLI for NSL, JavaScript on the NSL engine, and SVG + GSAP. For a feasible edit, the model returns the complete source. For a conflict, it identifies the incompatible requirements and explains the cause.
 
-Десять новых сценариев проходят четыре последовательные правки на одной модели GPT-6.2 Astra с усилием high. Исходные сцены имеют одинаковую геометрию во всех методах. Модель получает свой последний принятый исходник, новое требование и правила сцены. Точки проверки и вычисленные эталонные позы остаются у оценщика. В каждом вызове доступна одна оцениваемая попытка. Отклонённая правка оставляет прошлый принятый исходник.
+Ten new scenarios each receive four consecutive edits from GPT-6.2 Astra with high reasoning effort. All methods begin with the same scene geometry. The model receives its last accepted source, the new request, and the scene rules. The evaluator retains the sample times and reference poses. Each call provides one scored attempt. A rejected edit leaves the previous accepted source in effect.
 
-Оценщик проверяет идентификаторы фигур, геометрию и обработку связей на контрольных позах. Отдельно сравниваются пиксели Chromium. Конфликт проверяется по идентификаторам несовместимых условий. Содержательная часть объяснений проверяется после прогона. Для основной метрики каждая цепочка даёт один исход. Успех требует правильных первых ответов на все четыре правки.
+The evaluator checks shape identifiers, geometry, and dependencies at sampled poses. A separate comparison uses Chromium pixels. Conflict checks match the incompatible requirement identifiers. The substance of conflict explanations is reviewed after the run. Each edit sequence provides one outcome for the primary metric. A passing sequence requires correct first responses on all four steps.
 
-Сравнение описательное. По десяти сценариям можно отладить тест, разобрать содержательные сбои и выбрать направление работы над NSL. Для решения о преимуществе на 20 процентных пунктов нужны отдельные независимые сценарии, различающие все методы. Время и токены учитываются по квитанциям Codex CLI. Вход включает служебный контекст, справку и принятый исходник. Выход содержит полный файл внутри JSON, поэтому его объём нельзя напрямую сопоставлять с предыдущим прогоном строковых замен.
+This is a descriptive comparison. Ten scenarios can validate the test procedure, reveal substantive failures, and guide NSL development. The proposed 20-percentage-point advantage needs independent scenarios that distinguish all methods. Timing and token counts come from Codex CLI receipts. Input includes service context, method instructions, and accepted source. Output embeds a complete file in JSON, which limits comparisons with the earlier line-replacement run.
 
-## Запуск
+## Run the experiment
 
-Из корня репозитория установить зависимости через `npm ci` и `npm ci --prefix benchmark/pilot`. Захват использует локальный Chromium. Модель запускается через авторизованный Codex CLI. Для нового прогона можно указать пустой каталог через `--out`.
+Install dependencies from the repository root with `npm ci` and `npm ci --prefix benchmark/pilot`. Frame capture uses local Chromium. Model calls require authenticated Codex CLI. Pass an empty directory through `--out` for a new run.
 
-Базовый компилятор, сценарии и схема ответа сохранены в коммите `052cd76` до начала модельного прогона. Для нового запуска исходного сравнения использовать этот снимок в отдельном рабочем каталоге. Проверка авторской реализации с новыми событиями запускается из актуального дерева командой `node benchmark/derived/validate-tool.mjs --export`.
+The baseline compiler, scenarios, and reply schema were committed as `052cd76` before the model run. Use that snapshot in a separate working directory to repeat the original comparison. To verify the hand-authored implementation with derived events, run `node benchmark/derived/validate-tool.mjs --export` from the current tree.
 
 ```sh
 node benchmark/derived/run.mjs --check-fixtures

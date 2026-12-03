@@ -61,7 +61,7 @@ export function compareSvg(before, after, scale = 1) {
   const panels = [before, after].map((frame, i) => {
     const x = i === 0 ? 0 : before.width + gap;
     const shapes = frame.shapes.map(shape => ({ ...shape, id: `panel${i}-${shape.id}` }));
-    const label = i === 0 ? 'До правки' : 'После правки';
+    const label = i === 0 ? 'Before edit' : 'After edit';
     return `<text x="${x + 16}" y="29" font-family="Arial, sans-serif" font-size="21" fill="white">${label}</text>
 <svg x="${x}" y="${header}" width="${frame.width}" height="${frame.height}" overflow="hidden">${sceneContent({ ...frame, shapes })}</svg>`;
   });

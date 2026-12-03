@@ -16,13 +16,13 @@ const runs = join(root, 'runs');
 const media = join(root, 'media');
 const labels = { nsl: 'NSL', js: 'JavaScript', gsap: 'SVG + GSAP' };
 const descriptions = {
-  accepted: 'Принято',
-  conflict_correct: 'Конфликт распознан',
-  conflict_wrong: 'Ошибочный отказ',
-  incorrect_edit: 'Правка отклонена',
-  invalid_reply: 'Ответ отклонён',
-  missed_conflict: 'Конфликт пропущен',
-  unavailable: 'Сбой сервиса',
+  accepted: 'Accepted',
+  conflict_correct: 'Conflict detected',
+  conflict_wrong: 'Incorrect refusal',
+  incorrect_edit: 'Edit rejected',
+  invalid_reply: 'Response rejected',
+  missed_conflict: 'Missed conflict',
+  unavailable: 'Service failure',
 };
 const score = (task, method, step) => JSON.parse(readFileSync(join(runs, task.id, method, step + '.json'), 'utf8'));
 const success = result => ['accepted','conflict_correct'].includes(result.status);
@@ -60,9 +60,9 @@ async function panelsFor(evaluator, task, times) {
         } catch { /* An unrenderable candidate is represented by the previous accepted scene. */ }
       }
       if (!frames) frames = await evaluator.capture(method, accepted, step?.expected ?? task.initial, times);
-      const status = receipt ? descriptions[receipt.status] : 'Исходная сцена';
+      const status = receipt ? descriptions[receipt.status] : 'Original scene';
       panels.push({ x: 143 + column * 334, y: 91 + row * 202,
-        label: usedRejected ? status + ' · кандидат' : status, frames });
+        label: usedRejected ? status + ' · candidate' : status, frames });
     }
     return panels;
   }))).flat();
@@ -76,7 +76,7 @@ async function renderExample(evaluator, task, name) {
     `<rect width="${width}" height="${height}" fill="#FAF9F6"/>`,
     label(14, 33, task.title, 24, 700),
     ...methods.map((method, column) => label(143 + column * 334, 58, labels[method], 19, 700)),
-    ...Array.from({ length: 5 }, (_, row) => label(14, 181 + row * 202, row ? `Правка ${row}` : 'Исходник', 19, 700)),
+    ...Array.from({ length: 5 }, (_, row) => label(14, 181 + row * 202, row ? `Edit ${row}` : 'Original', 19, 700)),
     ...panels.map(panel => label(panel.x, panel.y - 7, panel.label, 14)),
   ].join('');
   const background = renderPng(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${shell}</svg>`);

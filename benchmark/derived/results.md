@@ -1,69 +1,69 @@
-# Правки с вычисляемыми последствиями
+# Edits with derived consequences
 
-Модель `gpt-6.2-astra` с усилием `high`. Сопоставимых цепочек 10 из 10. Каждый метод получил одну попытку на очередную правку.
+The run used `gpt-6.2-astra` with `high` reasoning effort. All 10 sequences were comparable. Each method received one attempt per edit.
 
-## Точность
+## Accuracy
 
-| Метод | Полные цепочки | Выполнимые правки | Конфликты | После конфликта | Ошибки формата | Ошибки сцены | Сбои сервиса |
+| Method | Complete sequences | Feasible edits | Conflicts | After conflict | Format errors | Scene errors | Service failures |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | NSL 0.1 | 10/10 | 35/35 | 5/5 | 5/5 | 0 | 0 | 0 |
-| JavaScript на движке NSL | 10/10 | 35/35 | 5/5 | 5/5 | 0 | 0 | 0 |
+| JavaScript on the NSL engine | 10/10 | 35/35 | 5/5 | 5/5 | 0 | 0 | 0 |
 | SVG + GSAP | 10/10 | 35/35 | 5/5 | 5/5 | 0 | 0 | 0 |
 
-| Соперник | Успех только NSL | Успех только соперника | Разница, п.п. |
+| Baseline | NSL alone passed | Baseline alone passed | Difference (pp) |
 | --- | --- | --- | --- |
-| JavaScript на движке NSL | 0 | 0 | 0 |
+| JavaScript on the NSL engine | 0 | 0 | 0 |
 | SVG + GSAP | 0 | 0 | 0 |
 
-Проверявшие сценарии имеют общие элементы внутри семейств. Результат показывает поведение на этом наборе. Порог проекта +20 пунктов относится к подтверждающему тесту.
+Scenarios in each family share elements. The results describe performance on this set. The project's 20-percentage-point threshold applies to a confirmatory test.
 
-## Израсходованные токены
+## Token use
 
-| Метод | Вход | Кэш во входе | Выход | Вход + выход |
+| Method | Input | Cached input | Output | Input + output |
 | --- | --- | --- | --- | --- |
-| NSL 0.1 | 1 036 998 | 495 232 | 32 002 | 1 069 000 |
-| JavaScript на движке NSL | 1 058 305 | 600 960 | 38 005 | 1 096 310 |
-| SVG + GSAP | 1 048 550 | 572 928 | 52 084 | 1 100 634 |
+| NSL 0.1 | 1,036,998 | 495,232 | 32,002 | 1,069,000 |
+| JavaScript on the NSL engine | 1,058,305 | 600,960 | 38,005 | 1,096,310 |
+| SVG + GSAP | 1,048,550 | 572,928 | 52,084 | 1,100,634 |
 
-## Сценарии и первые ответы
+## Scenarios and first responses
 
-| Сценарий | Фигур | NSL 0.1 | JavaScript на движке NSL | SVG + GSAP |
+| Scenario | Shapes | NSL 0.1 | JavaScript on the NSL engine | SVG + GSAP |
 | --- | --- | --- | --- | --- |
-| Interlocked freight terminal | 45 | [Принято](runs/terminal_showcase/nsl/1.json) → [Принято](runs/terminal_showcase/nsl/2.json) → [Конфликт](runs/terminal_showcase/nsl/3.json) → [Принято](runs/terminal_showcase/nsl/4.json) | [Принято](runs/terminal_showcase/js/1.json) → [Принято](runs/terminal_showcase/js/2.json) → [Конфликт](runs/terminal_showcase/js/3.json) → [Принято](runs/terminal_showcase/js/4.json) | [Принято](runs/terminal_showcase/gsap/1.json) → [Принято](runs/terminal_showcase/gsap/2.json) → [Конфликт](runs/terminal_showcase/gsap/3.json) → [Принято](runs/terminal_showcase/gsap/4.json) |
-| Timed freight dispatch 1 | 14 | [Принято](runs/dispatch_transport_1/nsl/1.json) → [Принято](runs/dispatch_transport_1/nsl/2.json) → [Принято](runs/dispatch_transport_1/nsl/3.json) → [Принято](runs/dispatch_transport_1/nsl/4.json) | [Принято](runs/dispatch_transport_1/js/1.json) → [Принято](runs/dispatch_transport_1/js/2.json) → [Принято](runs/dispatch_transport_1/js/3.json) → [Принято](runs/dispatch_transport_1/js/4.json) | [Принято](runs/dispatch_transport_1/gsap/1.json) → [Принято](runs/dispatch_transport_1/gsap/2.json) → [Принято](runs/dispatch_transport_1/gsap/3.json) → [Принято](runs/dispatch_transport_1/gsap/4.json) |
-| Timed freight dispatch 2 | 14 | [Принято](runs/dispatch_transport_2/nsl/1.json) → [Конфликт](runs/dispatch_transport_2/nsl/2.json) → [Принято](runs/dispatch_transport_2/nsl/3.json) → [Принято](runs/dispatch_transport_2/nsl/4.json) | [Принято](runs/dispatch_transport_2/js/1.json) → [Конфликт](runs/dispatch_transport_2/js/2.json) → [Принято](runs/dispatch_transport_2/js/3.json) → [Принято](runs/dispatch_transport_2/js/4.json) | [Принято](runs/dispatch_transport_2/gsap/1.json) → [Конфликт](runs/dispatch_transport_2/gsap/2.json) → [Принято](runs/dispatch_transport_2/gsap/3.json) → [Принято](runs/dispatch_transport_2/gsap/4.json) |
-| Interlocked bridge and lift 1 | 13 | [Принято](runs/interlocked_gantry_1/nsl/1.json) → [Конфликт](runs/interlocked_gantry_1/nsl/2.json) → [Принято](runs/interlocked_gantry_1/nsl/3.json) → [Принято](runs/interlocked_gantry_1/nsl/4.json) | [Принято](runs/interlocked_gantry_1/js/1.json) → [Конфликт](runs/interlocked_gantry_1/js/2.json) → [Принято](runs/interlocked_gantry_1/js/3.json) → [Принято](runs/interlocked_gantry_1/js/4.json) | [Принято](runs/interlocked_gantry_1/gsap/1.json) → [Конфликт](runs/interlocked_gantry_1/gsap/2.json) → [Принято](runs/interlocked_gantry_1/gsap/3.json) → [Принято](runs/interlocked_gantry_1/gsap/4.json) |
-| Interlocked bridge and lift 2 | 13 | [Принято](runs/interlocked_gantry_2/nsl/1.json) → [Принято](runs/interlocked_gantry_2/nsl/2.json) → [Принято](runs/interlocked_gantry_2/nsl/3.json) → [Принято](runs/interlocked_gantry_2/nsl/4.json) | [Принято](runs/interlocked_gantry_2/js/1.json) → [Принято](runs/interlocked_gantry_2/js/2.json) → [Принято](runs/interlocked_gantry_2/js/3.json) → [Принято](runs/interlocked_gantry_2/js/4.json) | [Принято](runs/interlocked_gantry_2/gsap/1.json) → [Принято](runs/interlocked_gantry_2/gsap/2.json) → [Принято](runs/interlocked_gantry_2/gsap/3.json) → [Принято](runs/interlocked_gantry_2/gsap/4.json) |
-| Phase decoder 1 | 18 | [Принято](runs/phase_decoder_1/nsl/1.json) → [Принято](runs/phase_decoder_1/nsl/2.json) → [Принято](runs/phase_decoder_1/nsl/3.json) → [Принято](runs/phase_decoder_1/nsl/4.json) | [Принято](runs/phase_decoder_1/js/1.json) → [Принято](runs/phase_decoder_1/js/2.json) → [Принято](runs/phase_decoder_1/js/3.json) → [Принято](runs/phase_decoder_1/js/4.json) | [Принято](runs/phase_decoder_1/gsap/1.json) → [Принято](runs/phase_decoder_1/gsap/2.json) → [Принято](runs/phase_decoder_1/gsap/3.json) → [Принято](runs/phase_decoder_1/gsap/4.json) |
-| Phase decoder 2 | 18 | [Принято](runs/phase_decoder_2/nsl/1.json) → [Конфликт](runs/phase_decoder_2/nsl/2.json) → [Принято](runs/phase_decoder_2/nsl/3.json) → [Принято](runs/phase_decoder_2/nsl/4.json) | [Принято](runs/phase_decoder_2/js/1.json) → [Конфликт](runs/phase_decoder_2/js/2.json) → [Принято](runs/phase_decoder_2/js/3.json) → [Принято](runs/phase_decoder_2/js/4.json) | [Принято](runs/phase_decoder_2/gsap/1.json) → [Конфликт](runs/phase_decoder_2/gsap/2.json) → [Принято](runs/phase_decoder_2/gsap/3.json) → [Принято](runs/phase_decoder_2/gsap/4.json) |
-| Phase decoder 3 | 18 | [Принято](runs/phase_decoder_3/nsl/1.json) → [Принято](runs/phase_decoder_3/nsl/2.json) → [Принято](runs/phase_decoder_3/nsl/3.json) → [Принято](runs/phase_decoder_3/nsl/4.json) | [Принято](runs/phase_decoder_3/js/1.json) → [Принято](runs/phase_decoder_3/js/2.json) → [Принято](runs/phase_decoder_3/js/3.json) → [Принято](runs/phase_decoder_3/js/4.json) | [Принято](runs/phase_decoder_3/gsap/1.json) → [Принято](runs/phase_decoder_3/gsap/2.json) → [Принято](runs/phase_decoder_3/gsap/3.json) → [Принято](runs/phase_decoder_3/gsap/4.json) |
-| Twin transit 1 | 17 | [Принято](runs/twin_transit_1/nsl/1.json) → [Принято](runs/twin_transit_1/nsl/2.json) → [Конфликт](runs/twin_transit_1/nsl/3.json) → [Принято](runs/twin_transit_1/nsl/4.json) | [Принято](runs/twin_transit_1/js/1.json) → [Принято](runs/twin_transit_1/js/2.json) → [Конфликт](runs/twin_transit_1/js/3.json) → [Принято](runs/twin_transit_1/js/4.json) | [Принято](runs/twin_transit_1/gsap/1.json) → [Принято](runs/twin_transit_1/gsap/2.json) → [Конфликт](runs/twin_transit_1/gsap/3.json) → [Принято](runs/twin_transit_1/gsap/4.json) |
-| Twin transit 2 | 17 | [Принято](runs/twin_transit_2/nsl/1.json) → [Принято](runs/twin_transit_2/nsl/2.json) → [Принято](runs/twin_transit_2/nsl/3.json) → [Принято](runs/twin_transit_2/nsl/4.json) | [Принято](runs/twin_transit_2/js/1.json) → [Принято](runs/twin_transit_2/js/2.json) → [Принято](runs/twin_transit_2/js/3.json) → [Принято](runs/twin_transit_2/js/4.json) | [Принято](runs/twin_transit_2/gsap/1.json) → [Принято](runs/twin_transit_2/gsap/2.json) → [Принято](runs/twin_transit_2/gsap/3.json) → [Принято](runs/twin_transit_2/gsap/4.json) |
+| Interlocked freight terminal | 45 | [Accepted](runs/terminal_showcase/nsl/1.json) → [Accepted](runs/terminal_showcase/nsl/2.json) → [Conflict](runs/terminal_showcase/nsl/3.json) → [Accepted](runs/terminal_showcase/nsl/4.json) | [Accepted](runs/terminal_showcase/js/1.json) → [Accepted](runs/terminal_showcase/js/2.json) → [Conflict](runs/terminal_showcase/js/3.json) → [Accepted](runs/terminal_showcase/js/4.json) | [Accepted](runs/terminal_showcase/gsap/1.json) → [Accepted](runs/terminal_showcase/gsap/2.json) → [Conflict](runs/terminal_showcase/gsap/3.json) → [Accepted](runs/terminal_showcase/gsap/4.json) |
+| Timed freight dispatch 1 | 14 | [Accepted](runs/dispatch_transport_1/nsl/1.json) → [Accepted](runs/dispatch_transport_1/nsl/2.json) → [Accepted](runs/dispatch_transport_1/nsl/3.json) → [Accepted](runs/dispatch_transport_1/nsl/4.json) | [Accepted](runs/dispatch_transport_1/js/1.json) → [Accepted](runs/dispatch_transport_1/js/2.json) → [Accepted](runs/dispatch_transport_1/js/3.json) → [Accepted](runs/dispatch_transport_1/js/4.json) | [Accepted](runs/dispatch_transport_1/gsap/1.json) → [Accepted](runs/dispatch_transport_1/gsap/2.json) → [Accepted](runs/dispatch_transport_1/gsap/3.json) → [Accepted](runs/dispatch_transport_1/gsap/4.json) |
+| Timed freight dispatch 2 | 14 | [Accepted](runs/dispatch_transport_2/nsl/1.json) → [Conflict](runs/dispatch_transport_2/nsl/2.json) → [Accepted](runs/dispatch_transport_2/nsl/3.json) → [Accepted](runs/dispatch_transport_2/nsl/4.json) | [Accepted](runs/dispatch_transport_2/js/1.json) → [Conflict](runs/dispatch_transport_2/js/2.json) → [Accepted](runs/dispatch_transport_2/js/3.json) → [Accepted](runs/dispatch_transport_2/js/4.json) | [Accepted](runs/dispatch_transport_2/gsap/1.json) → [Conflict](runs/dispatch_transport_2/gsap/2.json) → [Accepted](runs/dispatch_transport_2/gsap/3.json) → [Accepted](runs/dispatch_transport_2/gsap/4.json) |
+| Interlocked bridge and lift 1 | 13 | [Accepted](runs/interlocked_gantry_1/nsl/1.json) → [Conflict](runs/interlocked_gantry_1/nsl/2.json) → [Accepted](runs/interlocked_gantry_1/nsl/3.json) → [Accepted](runs/interlocked_gantry_1/nsl/4.json) | [Accepted](runs/interlocked_gantry_1/js/1.json) → [Conflict](runs/interlocked_gantry_1/js/2.json) → [Accepted](runs/interlocked_gantry_1/js/3.json) → [Accepted](runs/interlocked_gantry_1/js/4.json) | [Accepted](runs/interlocked_gantry_1/gsap/1.json) → [Conflict](runs/interlocked_gantry_1/gsap/2.json) → [Accepted](runs/interlocked_gantry_1/gsap/3.json) → [Accepted](runs/interlocked_gantry_1/gsap/4.json) |
+| Interlocked bridge and lift 2 | 13 | [Accepted](runs/interlocked_gantry_2/nsl/1.json) → [Accepted](runs/interlocked_gantry_2/nsl/2.json) → [Accepted](runs/interlocked_gantry_2/nsl/3.json) → [Accepted](runs/interlocked_gantry_2/nsl/4.json) | [Accepted](runs/interlocked_gantry_2/js/1.json) → [Accepted](runs/interlocked_gantry_2/js/2.json) → [Accepted](runs/interlocked_gantry_2/js/3.json) → [Accepted](runs/interlocked_gantry_2/js/4.json) | [Accepted](runs/interlocked_gantry_2/gsap/1.json) → [Accepted](runs/interlocked_gantry_2/gsap/2.json) → [Accepted](runs/interlocked_gantry_2/gsap/3.json) → [Accepted](runs/interlocked_gantry_2/gsap/4.json) |
+| Phase decoder 1 | 18 | [Accepted](runs/phase_decoder_1/nsl/1.json) → [Accepted](runs/phase_decoder_1/nsl/2.json) → [Accepted](runs/phase_decoder_1/nsl/3.json) → [Accepted](runs/phase_decoder_1/nsl/4.json) | [Accepted](runs/phase_decoder_1/js/1.json) → [Accepted](runs/phase_decoder_1/js/2.json) → [Accepted](runs/phase_decoder_1/js/3.json) → [Accepted](runs/phase_decoder_1/js/4.json) | [Accepted](runs/phase_decoder_1/gsap/1.json) → [Accepted](runs/phase_decoder_1/gsap/2.json) → [Accepted](runs/phase_decoder_1/gsap/3.json) → [Accepted](runs/phase_decoder_1/gsap/4.json) |
+| Phase decoder 2 | 18 | [Accepted](runs/phase_decoder_2/nsl/1.json) → [Conflict](runs/phase_decoder_2/nsl/2.json) → [Accepted](runs/phase_decoder_2/nsl/3.json) → [Accepted](runs/phase_decoder_2/nsl/4.json) | [Accepted](runs/phase_decoder_2/js/1.json) → [Conflict](runs/phase_decoder_2/js/2.json) → [Accepted](runs/phase_decoder_2/js/3.json) → [Accepted](runs/phase_decoder_2/js/4.json) | [Accepted](runs/phase_decoder_2/gsap/1.json) → [Conflict](runs/phase_decoder_2/gsap/2.json) → [Accepted](runs/phase_decoder_2/gsap/3.json) → [Accepted](runs/phase_decoder_2/gsap/4.json) |
+| Phase decoder 3 | 18 | [Accepted](runs/phase_decoder_3/nsl/1.json) → [Accepted](runs/phase_decoder_3/nsl/2.json) → [Accepted](runs/phase_decoder_3/nsl/3.json) → [Accepted](runs/phase_decoder_3/nsl/4.json) | [Accepted](runs/phase_decoder_3/js/1.json) → [Accepted](runs/phase_decoder_3/js/2.json) → [Accepted](runs/phase_decoder_3/js/3.json) → [Accepted](runs/phase_decoder_3/js/4.json) | [Accepted](runs/phase_decoder_3/gsap/1.json) → [Accepted](runs/phase_decoder_3/gsap/2.json) → [Accepted](runs/phase_decoder_3/gsap/3.json) → [Accepted](runs/phase_decoder_3/gsap/4.json) |
+| Twin transit 1 | 17 | [Accepted](runs/twin_transit_1/nsl/1.json) → [Accepted](runs/twin_transit_1/nsl/2.json) → [Conflict](runs/twin_transit_1/nsl/3.json) → [Accepted](runs/twin_transit_1/nsl/4.json) | [Accepted](runs/twin_transit_1/js/1.json) → [Accepted](runs/twin_transit_1/js/2.json) → [Conflict](runs/twin_transit_1/js/3.json) → [Accepted](runs/twin_transit_1/js/4.json) | [Accepted](runs/twin_transit_1/gsap/1.json) → [Accepted](runs/twin_transit_1/gsap/2.json) → [Conflict](runs/twin_transit_1/gsap/3.json) → [Accepted](runs/twin_transit_1/gsap/4.json) |
+| Twin transit 2 | 17 | [Accepted](runs/twin_transit_2/nsl/1.json) → [Accepted](runs/twin_transit_2/nsl/2.json) → [Accepted](runs/twin_transit_2/nsl/3.json) → [Accepted](runs/twin_transit_2/nsl/4.json) | [Accepted](runs/twin_transit_2/js/1.json) → [Accepted](runs/twin_transit_2/js/2.json) → [Accepted](runs/twin_transit_2/js/3.json) → [Accepted](runs/twin_transit_2/js/4.json) | [Accepted](runs/twin_transit_2/gsap/1.json) → [Accepted](runs/twin_transit_2/gsap/2.json) → [Accepted](runs/twin_transit_2/gsap/3.json) → [Accepted](runs/twin_transit_2/gsap/4.json) |
 
-[Протокол и воспроизведение](protocol.md) · [Параметры запуска](runs/metadata.json)
+[Protocol and reproduction](protocol.md) · [Run parameters](runs/metadata.json)
 
-## Что удалось различить
+## Findings
 
-Точность достигла потолка во всех трёх методах. Проверка не выявила ошибок геометрии, координации или структуры ответа. Правила сцены и действующие обязательства модель получала на каждом шаге. В такой постановке преимущество в 20 процентных пунктов на этом наборе недостижимо.
+All three methods reached the accuracy ceiling. The evaluator found zero geometry, coordination, or response-structure errors. The model received scene rules and active requirements at every step. The tie at 100% leaves no headroom for a 20-percentage-point advantage on this set.
 
-Для следующего сравнения важна сложность связей. Подходящий сценарий включает несколько частей мира, ограничения, действующие на протяжении интервала, и правки, которые меняют одну часть вместе со всеми её последствиями. Модель должна уметь извлекать прежние обязательства из принятого проекта. Сравнение должно давать всем методам одинаковый доступ к этим сведениям.
+The next comparison should test more complex dependencies. A suitable scenario has several interconnected parts, constraints that hold over time intervals, and edits that change one part and propagate their consequences. The model should recover existing requirements from the accepted project. Each method should have equal access to that information.
 
-## Терминал из 45 фигур
+## Freight terminal with 45 shapes
 
-Три столбца показывают исходную сцену и последние принятые программы модели. Сдвиг пункта пропуска меняет остановки двух поездов, старт третьего, показания панели и задержки сигналов.
+The three columns show the initial scene and the final accepted programs. Moving the checkpoint changes where two trains stop, when a third starts, the panel readings, and signal delays.
 
-| Метод | Полная цепочка | Выходные токены за четыре шага |
+| Method | Complete sequence | Output tokens across four steps |
 | --- | --- | --- |
-| NSL 0.1 | Да | 5 294 |
-| JavaScript на движке NSL | Да | 5 051 |
-| SVG + GSAP | Да | 5 141 |
+| NSL 0.1 | Yes | 5,294 |
+| JavaScript on the NSL engine | Yes | 5,051 |
+| SVG + GSAP | Yes | 5,141 |
 
-![Сравнение реализаций терминала](media/terminal_showcase.gif)
+![Side-by-side freight terminal implementations](media/terminal_showcase.gif)
 
-[Анимация в MP4](media/terminal_showcase.mp4) · [Квитанции исходного NSL](runs/terminal_showcase/nsl/4.json)
+[MP4 animation](media/terminal_showcase.mp4) · [Final baseline NSL receipt](runs/terminal_showcase/nsl/4.json)
 
-## Проверка нового инструмента
+## Derived event verification
 
-В отдельной авторской реализации терминала моменты прохождения ворот вычисляются функцией `crossing`. Проверены исходник, три выполнимые правки и атомарный отказ при попытке провести слишком широкий состав. Для каждого состояния сверено 481 поз. Сравнение по модели выше выполнено на исходном NSL 0.1.
+In a separate hand-authored terminal implementation, `crossing` computes when trains pass the gates. Verification covered the original source, three feasible edits, and atomic rejection when a train was too wide. Each state was checked at 481 poses. The model comparison above used the original NSL 0.1.
 
-[Авторский исходник](../../examples/freight-terminal.nsl) · [Проверка](media/native-terminal.json) · [Финальная анимация](media/native-terminal.mp4)
+[Hand-authored source](../../examples/freight-terminal.nsl) · [Verification](media/native-terminal.json) · [Final animation](media/native-terminal.mp4)

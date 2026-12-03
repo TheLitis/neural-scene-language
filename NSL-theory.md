@@ -1,79 +1,79 @@
-# Математические основания NSL
+# Mathematical Foundations of NSL
 
-NSL даёт два строгих результата при явно заданном сравнении. Граф движения позволяет сертифицировать геометрические условия непрерывно во времени, тогда как конечная выборка кадров с неизвестными узлами движения такой гарантии не даёт. Общая входная величина позволяет одной правкой изменить семейство траекторий, для которого плоское хранение явных ключей требует линейного числа изменений.
+Two precise results follow from the motion model and the way scenes store parameters. With access to the dependency graph, the compiler can certify a geometric condition in continuous time. A checker that only samples frames at finitely many times can miss a violation between unknown motion keys. A shared input parameter also lets a single edit change a family of trajectories whose explicit, independent keys would require a linear number of edits.
 
-Доказательства ниже сформулированы для точной арифметики. Обычный профиль хранит числа в JavaScript `Number`. [Точный профиль](NSL-exact.md) использует рациональные числа для проверяемого фрагмента. В разделе 5 есть два воспроизводимых расхождения между этими семантиками.
+The proofs use exact arithmetic. The default profile stores numbers as JavaScript `Number`. The [exact profile](NSL-exact.md) uses rational numbers for the supported fragment. Section 5 gives two reproducible differences between these semantics.
 
-## 1. Модель сцены
+## 1. Scene Model
 
-Временной интервал сцены равен $[0,T]$. Дорожка имеет конечный набор ключей со строго возрастающими временами. Между ключами она линейна, до первого и после последнего держит значение ближайшего ключа. После разрешения статических выражений дорожки и привязки образуют ориентированный ациклический граф зависимостей.
+A scene spans $[0,T]$. Each track has finitely many keys with strictly increasing times. It interpolates linearly between keys and holds the nearest key value before the first and after the last key. Once static expressions resolve, tracks and bindings form a directed acyclic dependency graph.
 
-В проверяемом фрагменте динамические координаты получаются из дорожек суммированием, вычитанием, умножением на константу и делением на ненулевую константу. Здесь константа означает величину, которая не меняется во времени после сборки текущей ревизии. Граница круга или прямоугольника, например $r_A(t)=x_A(t)+w_A(t)$ для прямоугольника, вычисляется в том же фрагменте.
+In the verified fragment, dynamic coordinates combine tracks through addition, subtraction, multiplication by a constant, and division by a nonzero constant. Here a constant is a value that does not vary in time within the compiled revision. The bounds of a circle or rectangle are computed in the same fragment, for example $r_A(t)=x_A(t)+w_A(t)$ for a rectangle.
 
-Гарантия относится к заявленным условиям и к непрерывной геометрии до отсечения холстом и растеризации. Для `gap(A,B)` проверяется горизонтальная разность $l_B-r_A$, где $l$ и $r$ обозначают левую и правую границы. Для `covered(A,B)` проверяется вложенность четырёх границ фигуры $A$ в непрозрачный прямоугольник $B$, который рисуется позже. При положительных размерах это эквивалентно геометрическому полному перекрытию поддерживаемого круга или прямоугольника фигурой $B$.
+The guarantee covers declared conditions and continuous geometry before clipping and rasterization. For `gap(A,B)`, the checker uses the horizontal difference $l_B-r_A$, where $l$ and $r$ are the left and right bounds. For `covered(A,B)`, the checker requires the four bounds of $A$ to be contained in an opaque rectangle $B$ drawn later. With positive dimensions, this is equivalent to full geometric coverage of a supported circle or rectangle $A$ by $B$.
 
-## 2. Сертификат для всего интервала
+## 2. Continuous-Time Certificate
 
-**Теорема 1.** Зафиксируем одно условие $g(t)\ge d$ на $[a,b]\subseteq[0,T]$, где $g=l_B-r_A$ и $d$ — константа. Пусть $P$ содержит $a,b$ и все ключи дорожек из транзитивных зависимостей $g$, лежащие внутри $[a,b]$. Тогда условие истинно на всём интервале тогда и только тогда, когда оно истинно во всех точках $P$.
+**Theorem 1.** Fix a constraint $g(t)\ge d$ on $[a,b]\subseteq[0,T]$, where $g=l_B-r_A$ and $d$ is constant. Let $P$ contain $a,b$ and every key time within $[a,b]$ of every track in the transitive dependencies of $g$. Then the constraint holds throughout the interval if and only if it holds at every point in $P$.
 
-**Доказательство.** На любом отрезке между соседними точками $P$ каждая исходная дорожка аффинна. Аффинность сохраняется разрешёнными операциями, поэтому по индукции по графу $g$ тоже аффинна на этом отрезке. Если $s<u$ — его концы, то для любого $t\in[s,u]$ существует $\lambda=(t-s)/(u-s)\in[0,1]$ и
+**Proof.** Each source track is affine between consecutive points of $P$. The allowed operations preserve affinity, so $g$ is affine on each segment by induction over the graph. For a segment with endpoints $s<u$ and any $t\in[s,u]$, set $\lambda=(t-s)/(u-s)\in[0,1]$. Then
 
 $$
 g(t)-d = (1-\lambda)(g(s)-d)+\lambda(g(u)-d).
 $$
 
-При неотрицательных значениях на обоих концах правая часть неотрицательна. Проверка всех отрезков даёт достаточность. Необходимость следует из $P\subseteq[a,b]$. Случай $a=b$ сводится к одной точке.
+If the endpoint values are nonnegative, the right-hand side is nonnegative. Checking all segments proves sufficiency. Necessity follows from $P\subseteq[a,b]$. The case $a=b$ reduces to one point.
 
-Для покрытия применяем ту же лемму к отступам левой, правой, верхней и нижней границ. У каждой разности могут быть свои ключи. Их объединение подходит для всех четырёх. Статический порядок рисования проверяется отдельно.
+For coverage, apply the same argument to the clearance at each of the left, right, top, and bottom bounds. Each difference can depend on different keys. Take their union for a common set of check times. Check the static drawing order separately.
 
-### Почему проверка кадров слабее
+### Limits of Frame Sampling
 
-**Теорема 2.** Пусть проверяющий алгоритм знает разбиение из $m$ узлов, включая концы, и получает точные значения произвольной непрерывной кусочно-линейной функции $g$ только точечными запросами. Среди детерминированных алгоритмов, обязанных всегда правильно решить условие $g(t)\ge d$, оптимальное число запросов в худшем случае равно $m$.
+**Theorem 2.** Suppose a checker knows a partition with $m$ nodes, including its endpoints, and learns the exact values of an arbitrary continuous piecewise-linear function $g$ only by point queries. Among deterministic algorithms that must always decide whether $g(t)\ge d$, the optimal worst-case number of queries is $m$.
 
-**Доказательство.** Достаточность даёт теорема 1. Для нижней границы вычтем $d$ и запустим алгоритм на безопасной положительной константе $c$. Значения функции на $m$ узлах составляют произвольный вектор $x\in\mathbb R^m$. Каждый точечный запрос является линейной формой от $x$, поскольку значение между узлами получается линейной интерполяцией. Если на этом входе алгоритм остановился после $k<m$ запросов, их линейные формы составляют матрицу $A$ с ненулевым ядром. Берём $h\ne0$ из ядра, выбираем знак так, чтобы некоторый $h_i<0$, и масштабируем его до $c+\lambda h_i<0$. Интерполянт с узловыми значениями $c\mathbf 1+\lambda h$ даёт тот же ответ на каждый запрос, поскольку $Ah=0$. По индукции адаптивный алгоритм задаёт те же запросы и выдаёт тот же вердикт. Одна из двух функций нарушает порог, что противоречит корректности алгоритма.
+**Proof.** Theorem 1 proves sufficiency. For the lower bound, subtract $d$ and run the algorithm on a safe positive constant $c$. The values at the $m$ nodes form an arbitrary vector $x\in\mathbb R^m$. Each point query is a linear form in $x$ because the function interpolates linearly between nodes. If the algorithm terminates on this input after $k<m$ queries, the corresponding linear forms define a matrix $A$ with a nontrivial null space. Choose a nonzero vector $h$ in that null space. Choose its sign so that some $h_i<0$, and choose a scale $\lambda$ large enough that $c+\lambda h_i<0$. The interpolant whose nodal values are $c\mathbf 1+\lambda h$ gives the same answer to every query because $Ah=0$. By induction, the adaptive algorithm makes the same queries and returns the same verdict. One function violates the threshold, contradicting correctness.
 
-Если разбиение неизвестно, любой конечный набор запросов на постоянном безопасном входе оставляет незапрошенный открытый отрезок. Внутри него можно выбрать три точки $r<s<u$ и скрыть треугольное возмущение, равное нулю вне $[r,u]$ и опускающее значение ниже порога в $s$. Наблюдаемые значения и весь адаптивный ход алгоритма сохраняются. Поэтому увеличение FPS само по себе не даёт полной гарантии для класса с неизвестными узлами. Для рациональных данных доказательство через ядро применимо при рациональных узлах и временах запросов.
+If the partition is unknown, finitely many queries on a safe constant input leave an unsampled open interval. Choose three points $r<s<u$ inside it and add a triangular perturbation that vanishes outside $[r,u]$ and puts the value below the threshold at $s$. All observed values and the entire adaptive query sequence are identical on the two inputs. Increasing the frame rate therefore cannot certify the class of functions with unknown nodes. For rational inputs, the null-space argument applies when the nodes and query times are rational.
 
-В этой модели считаются только запросы к одному геометрическому предикату. Доступ к уравнениям или ключам меняет модель сравнения. Фактическое время работы NSL включает построение графа, сбор опорных времён и вычисление зависимых фигур.
+This model counts only queries to one geometric predicate. Access to equations or keys changes the comparison. Actual NSL runtime also includes building the graph, collecting check times, and evaluating dependent shapes.
 
-### Точное событие первого достижения
+### Exact First-Reach Events
 
-На непостоянном отрезке дорожки с ключами $(t_0,y_0)$ и $(t_1,y_1)$ промежуточный уровень $c$ достигается ровно один раз. Подстановка в формулу линейной интерполяции даёт
+On a nonconstant track segment with keys $(t_0,y_0)$ and $(t_1,y_1)$, an intermediate level $c$ is reached exactly once. Substituting into the linear interpolation formula gives
 
 $$
 t_*=t_0+(t_1-t_0)\frac{c-y_0}{y_1-y_0}.
 $$
 
-Перед первым ключом значение постоянно. Если оно уже равно $c$, первое достижение приходится на $0$. Иначе достаточно идти по отрезкам слева направо. Касание в ключе обнаруживается в самом ключе, а для плато на нужном уровне первым является его левый конец. При отсутствии пересечения и равенства в ключах события нет. Все эти случаи определены без привязки к экспортируемым кадрам.
+Before the first key the value is constant. If it already equals $c$, the first reach is at time $0$. Otherwise, scan the segments from left to right. A touch at a key is detected at that key, and a plateau at the requested level starts at its left endpoint. A level that is neither reached between keys nor attained at a key has no event. These rules operate in continuous time, independent of the export frame times.
 
-## 3. Одна правка против линейного числа ключей
+## 3. Edit Cost for Independent Keys
 
-**Теорема 3.** Для любого $n\ge2$ существует семейство из $n$ движущихся фигур, у которого смена одной входной ячейки NSL меняет все $2n$ значений траекторий в плоском представлении с двумя независимыми числовыми ключами на фигуру.
+**Theorem 3.** For any $n\ge2$, there is a family of $n$ moving shapes for which changing one input cell in NSL changes all $2n$ trajectory values in a flat representation that stores two independent numeric keys per shape.
 
-**Доказательство.** Возьмём прямоугольники единичной ширины и траектории
+**Proof.** Take rectangles of unit width and trajectories
 
 $$
 x_i(t;p)=4i+v_i t+i p,\qquad t\in[0,1],\quad i=1,\ldots,n,
 \quad v_i\in\{1,2\},\quad p\in\{0,1\}.
 $$
 
-В NSL оба ключа каждой дорожки ссылаются на одну ячейку $p$, например `anchor.x`. При переходе $p=0\to1$ достаточно изменить эту ячейку. В плоском представлении каждая дорожка хранит два независимых значения $x_i(0;p)$ и $x_i(1;p)$. Оба изменяются на $i\ne0$ для каждой фигуры. Поэтому требуется ровно $2n$ изменений ячеек траекторий. Если плоское представление также хранит саму фигуру `anchor`, изменения её геометрии учитываются дополнительно.
+In NSL, both keys of every track refer to the same cell $p$, for example `anchor.x`. Changing $p$ from 0 to 1 takes one cell edit. In the flat representation, each track stores independent values $x_i(0;p)$ and $x_i(1;p)$. Both change by $i\ne0$ for every shape. This requires exactly $2n$ trajectory cell edits. If the flat representation also stores the `anchor` shape, count any change to its geometry separately.
 
-Семейство удовлетворяет непрерывному требованию зазора 1. Для соседей зазор равен $3+(v_{i+1}-v_i)t+p\ge2$ при $p\in\{0,1\}$. Правка $p=-3$ даёт зазор 0 уже при $t=0$. Компилятор такого профиля может отвергнуть изменение ещё до рендеринга.
+The family satisfies a continuous minimum-gap constraint of one unit. The gap between neighbors is $3+(v_{i+1}-v_i)t+p\ge2$ for $p\in\{0,1\}$. An edit to $p=-3$ produces a gap of zero at $t=0$. The compiler can reject the edit before rendering.
 
-Единица измерения здесь — изменение адресованной ячейки хранения. При фиксированном переходе `set anchor.x = 1` имеет постоянную длину и меняет одну исходную ячейку. Подсчёт не даёт общего результата о токенах, времени или размере сжатой передачи. Обновление всех материализованных траекторий требует работы и в NSL. В вариантах со ссылками, общими формулами, CSS-переменными или программой массового пересчёта применима другая модель хранения.
+The unit of cost here is an edit to an addressed storage cell. For the fixed transition, `set anchor.x = 1` has constant length and changes one source cell. This count establishes a result about storage edits. Claims about tokens, runtime, or compressed size require a separate measurement model. Updating all materialized trajectories still requires work in NSL. A different storage model applies to representations with references, shared formulas, CSS variables, or batch-update programs.
 
-## 4. Что сохраняется при правке
+## 4. Invariant Across Accepted Edits
 
-Обозначим исходные значения текущей ревизии через $p$, её граф через $G$, а набор требований через $C$. Предположим, что проверка корректна в следующем смысле. Принятие кандидата гарантирует выполнение всех условий из $C$ в новой сцене. Если начальная ревизия прошла проверку и смена состояния происходит только после проверки, то каждая наблюдаемая принятая ревизия удовлетворяет $C$.
+Let $p$ be the source values of the current revision, $G$ its dependency graph, and $C$ its set of constraints. Assume that verification is sound, so every accepted candidate satisfies all conditions in $C$. If the initial revision passes verification and an edit changes state only after validation, every observable accepted revision satisfies $C$.
 
-Доказательство идёт индукцией по числу правок. При принятии действует звуковость проверки кандидата $(G,p')$. При отказе наблюдаемое состояние остаётся прежним. В реализации NSL вызов `set` заменяет литералы, строит и проверяет новый граф и лишь затем публикует его и увеличивает номер ревизии. Проверка относится к предложенной правке и к заявленным ограничениям. Другие допустимые варианты сцены могут существовать.
+The proof is by induction over the sequence of edits. When a candidate $(G,p')$ is accepted, soundness ensures that it satisfies the constraints. When it is rejected, the observable state stays at the last accepted revision. In NSL, `set` replaces literals, builds and checks the candidate graph, then publishes it and increments the revision number on success. Verification concerns the submitted edit and its declared constraints. Other valid revisions of the scene may exist.
 
-## 5. Разрыв между математикой и текущим кодом
+## 5. Exact Model and Floating-Point Implementation
 
-Точный сертификат применим к идеальной вещественной семантике. В обычном профиле арифметика, вычисляемые времена и сравнения используют binary64, а геометрический допуск равен $10^{-6}$. Допуск задаёт порог сравнения вычисленного значения. Общей оценки его погрешности он не даёт.
+The exact certificate applies to the ideal real-number semantics. In the default profile, arithmetic, computed times, and comparisons use binary64, and the geometric tolerance is $10^{-6}$. The tolerance sets the comparison threshold for computed values. A bound on numerical error requires a separate analysis.
 
-Воспроизводимый пример использует обычные видимые координаты.
+The following reproducible example uses ordinary visible coordinates.
 
 ```nsl
 nsl 0.1
@@ -85,31 +85,31 @@ bind right.x = 22 - ((base + 1) - base)
 require gap(left,right) >= 2 from 0 to 1
 ```
 
-В точной арифметике `right.x = 21`, зазор равен 1, и условие ложно. В binary64 ближайшие к $10^{16}$ представимые числа разнесены на 2. Выражение `base + 1` округляется до `base`, компилятор получает `right.x = 22` и принимает сцену. В другой сцене вычисленный зазор в кадре при $t=0{,}059$ с выходит даже за текущий порог допуска, хотя на обоих концах проверяемого сегмента он равен 2. Точная траектория в этом случае постоянна. Округление внутри вычисленной интерполяции усиливается множителем привязки. Оба примера проверяет [скрипт свидетелей](theory/witnesses.mjs).
+In exact arithmetic, `right.x = 21`, the gap is 1, and the condition fails. In binary64, representable values near $10^{16}$ are spaced two units apart. The expression `base + 1` rounds to `base`, so the compiler obtains `right.x = 22` and accepts the scene. In a separate scene, the computed gap at $t=0.059$ seconds fails even with the current tolerance, despite being 2 at both ends of the checked segment. The exact trajectory is constant. Here rounding during interpolation is amplified by a multiplier in the binding. The [witness script](theory/witnesses.mjs) verifies both examples.
 
-Точный профиль хранит десятичные литералы как рациональные числа и проводит проверку допустимого рационального фрагмента, включая времена `crossing`. Рендер получает округлённые координаты. Гарантия о растеризованном изображении потребует отдельной модели ошибок. Другой вариант для будущих расширений — вычислять сертифицированные границы погрешности. Если $|g(t_i)-\widehat g_i|\le\varepsilon_i$ доказано для истинного узла $t_i$, то $\widehat g_i-\varepsilon_i\ge d$ гарантирует точное выполнение в этом узле. Если граница не разрешает знак, нужны более точные вычисления или отказ от сертификации. Суммарная ошибка должна учитывать и вычисление времён узлов.
+The exact profile stores decimal literals as rational numbers and verifies the supported rational fragment, including `crossing` times. The renderer receives rounded coordinates. Guarantees about rasterized images require a separate error model. A possible future extension would instead compute certified error bounds. If $|g(t_i)-\widehat g_i|\le\varepsilon_i$ holds at the true node $t_i$, the inequality $\widehat g_i-\varepsilon_i\ge d$ certifies the exact constraint at that node. If the bound leaves the sign ambiguous, higher precision or a refusal to certify is required. The total error must account for the computation of the node times as well.
 
-## 6. Где заканчивается сравнение с другими инструментами
+## 6. Scope of the Comparison
 
-Теоремы устанавливают различие с конечным просмотром кадров без доступа к структуре движения и с плоским хранением независимых ключей. JavaScript с теми же формулами, ключами и проверяющим графом может получить те же гарантии и ту же цену редактирования по исходным ячейкам. Конструктивно можно вычислять кадр по семантике NSL и выдавать ту же замороженную геометрию в SVG. Поэтому из этих результатов не следует преимущество по множеству выводимых кадров, вероятности успешного ответа конкретной модели или художественной оценке.
+The theorems characterize finite frame sampling without access to the motion structure and flat storage of independent keys. JavaScript with the same formulas, keys, and verification graph can attain the same guarantees and the same edit cost in source cells. A program can evaluate NSL frame semantics and emit the same frozen geometry as SVG. The comparison concerns continuous verification and source edits under the stated assumptions. Renderable frames, a model's success rate, and artistic preference are separate questions.
 
-Этот аргумент даёт и границу для сравнения языков по размеру программ. Пусть в базовом инструменте есть полноценный JavaScript. Можно один раз написать интерпретатор фиксированной версии NSL, а для каждой программы $s$ передавать её как строку с тем же фиксированным вызовом. При линейном кодировании строки весь результат занимает $O(|s|)$ байтов, даже если исходник интерпретатора включается как постоянная часть. Поэтому для всех таких программ нельзя обосновать асимптотический разрыв в размере самого короткого допустимого JavaScript-решения. Стоимость обучения и генерации программы конкретной моделью при этом может различаться.
+The same argument bounds relative program size when the baseline has general-purpose JavaScript. Write an interpreter once for a fixed version of NSL. For each program $s$, pass it as a string to that fixed interpreter call. With a linear string encoding, the combined program uses $O(|s|)$ bytes, even when the interpreter is included as a constant-size part. The shortest valid JavaScript solution therefore has a linear-size upper bound for any such NSL program. Training and program generation costs for a particular model can still differ.
 
-Для NSL практическая проверяемая гипотеза состоит в том, что формально гарантированные операции, доступные через небольшой язык, позволяют модели чаще выполнить сложную серию правок при том же бюджете. Её проверяют отдельно на сопоставимых программных системах, задавая одинаковые правила, активы и доступ к обратной связи.
+The practical hypothesis is that exposing formally verified operations through a small language allows a model to complete more difficult edit sequences under the same budget. Test that hypothesis separately against comparable programmatic systems, with matched rules, assets, and access to feedback.
 
-## Воспроизведение
+## Reproduction
 
-Письменные доказательства охватывают все размеры семейства и все допустимые разбиения. [SMT-проверка](theory/interval-kernel.smt2) проверяет алгебраические шаги интерполяции, пересечения и численного запаса над точными вещественными числами. Она задаёт четыре поиска контрпримера. [Определение логики QF_NRA](https://smt-lib.org/logics-all.shtml#QF_NRA) · [Решатель Z3](https://microsoft.github.io/z3guide/docs/strategies/summary/#tactic-qfnra-nlsat)
+The written proofs cover all family sizes and valid partitions. The [SMT check](theory/interval-kernel.smt2) examines algebraic steps for interpolation, crossing, and error margins over exact reals. It poses four searches for counterexamples. [QF_NRA logic](https://smt-lib.org/logics-all.shtml#QF_NRA) · [Z3 solver](https://microsoft.github.io/z3guide/docs/strategies/summary/#tactic-qfnra-nlsat)
 
 ```sh
 z3 -smt2 theory/interval-kernel.smt2
 node theory/witnesses.mjs
 ```
 
-На Windows использована установка Z3 в отдельной среде `uv`.
+A separate `uv` environment was used for Z3 on Windows.
 
 ```sh
 uv run --python 3.12 --with z3-solver==4.16.0.0 python theory/check-smt.py
 ```
 
-Ожидаются четыре ответа `unsat` и примеры из 2, 16 и 128 фигур для проверки количества изменённых ключей. Численные свидетели фиксируют текущую реализацию компилятора. SMT-запросы проверяют алгебру заявленной модели.
+Expect four `unsat` results and examples with 2, 16, and 128 shapes that verify the number of changed keys. The numerical witnesses exercise the current compiler implementation. The SMT queries check the algebra of the stated model.

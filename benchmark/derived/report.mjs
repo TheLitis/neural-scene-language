@@ -10,12 +10,12 @@ const out = join(root, 'runs');
 const json = file => JSON.parse(readFileSync(file, 'utf8'));
 const metadata = json(join(out, 'metadata.json'));
 const hash = file => createHash('sha256').update(readFileSync(file)).digest('hex');
-const names = { nsl:'NSL 0.1', js:'JavaScript на движке NSL', gsap:'SVG + GSAP' };
-const fmt = new Intl.NumberFormat('ru-RU', {maximumFractionDigits:2});
+const names = { nsl:'NSL 0.1', js:'JavaScript on the NSL engine', gsap:'SVG + GSAP' };
+const fmt = new Intl.NumberFormat('en-US', {maximumFractionDigits:2});
 const exact = step => step.status === 'accepted' || step.status === 'conflict_correct';
 const statuses = {
-  accepted:'Принято', conflict_correct:'Конфликт', conflict_wrong:'Ошибочный отказ',
-  invalid_reply:'Формат', incorrect_edit:'Нарушение', missed_conflict:'Конфликт пропущен', unavailable:'Сервис',
+  accepted:'Accepted', conflict_correct:'Conflict identified', conflict_wrong:'Incorrect refusal',
+  invalid_reply:'Invalid format', incorrect_edit:'Requirements violated', missed_conflict:'Conflict missed', unavailable:'Service failure',
 };
 const load = task => Object.fromEntries(methods.map(method => {
   const dir = join(out, task.id, method);
@@ -63,48 +63,48 @@ const pairs = methods.slice(1).map(method => {
   return {method, nslOnly, otherOnly, differencePoints:compared.length ? 100 * (nslOnly-otherOnly) / compared.length : null};
 });
 
-const lines = ['# Правки с вычисляемыми последствиями', '',
-  `Модель \`${metadata.model}\` с усилием \`${metadata.effort}\`. Сопоставимых цепочек ${compared.length} из ${all.length}. Каждый метод получил одну попытку на очередную правку.`, '',
-  '## Точность', '',
-  ...table(['Метод','Полные цепочки','Выполнимые правки','Конфликты','После конфликта','Ошибки формата','Ошибки сцены','Сбои сервиса'],
+const lines = ['# Edits with derived consequences', '',
+  `The run used \`${metadata.model}\` at \`${metadata.effort}\` reasoning effort. ${compared.length} of ${all.length} chains were comparable. Each method received one attempt at each successive edit.`, '',
+  '## Accuracy', '',
+  ...table(['Method','Complete chains','Feasible edits','Conflicts','After conflict','Format errors','Scene errors','Service failures'],
     methods.map(m => {
       const s = summary[m];
       return [names[m],...[s.complete,s.feasible,s.conflicts,s.afterConflict].map(x => x.join('/')),s.invalid,s.semanticFailures,s.unavailable];
     })),
-  ...table(['Соперник','Успех только NSL','Успех только соперника','Разница, п.п.'],
+  ...table(['Baseline','NSL only succeeded','Baseline only succeeded','Difference (percentage points)'],
     pairs.map(p => [names[p.method],p.nslOnly,p.otherOnly,p.differencePoints === null ? '—' : fmt.format(p.differencePoints)])),
-  'Проверявшие сценарии имеют общие элементы внутри семейств. Результат показывает поведение на этом наборе. Порог проекта +20 пунктов относится к подтверждающему тесту.', '',
-  '## Израсходованные токены', '',
-  ...table(['Метод','Вход','Кэш во входе','Выход','Вход + выход'], methods.map(m =>
+  'Scenarios within a family share elements. The results describe performance on this set. The project target of 20 percentage points applies to the confirmatory test.', '',
+  '## Token usage', '',
+  ...table(['Method','Input','Cached input','Output','Input + output'], methods.map(m =>
     [names[m], ...['input','cached','output','total'].map(prop => fmt.format(summary[m][prop]))])),
-  '## Сценарии и первые ответы', '',
-  ...table(['Сценарий','Фигур',...methods.map(m => names[m])], all.map(task => [
+  '## Scenarios and first responses', '',
+  ...table(['Scenario','Shapes',...methods.map(m => names[m])], all.map(task => [
     task.title,task.initial.shapes.length,...methods.map(m => task.metrics[m].map(step =>
       `[${statuses[step.status]}](runs/${task.id}/${m}/${step.step}.json)`).join(' → ')),
   ])),
-  '[Протокол и воспроизведение](protocol.md) · [Параметры запуска](runs/metadata.json)', '',
+  '[Protocol and reproduction](protocol.md) · [Run configuration](runs/metadata.json)', '',
 ];
 if (methods.every(m => summary[m].complete[0] === compared.length && compared.length > 0)) {
-  lines.push('## Что удалось различить', '',
-    'Точность достигла потолка во всех трёх методах. Проверка не выявила ошибок геометрии, координации или структуры ответа. Правила сцены и действующие обязательства модель получала на каждом шаге. В такой постановке преимущество в 20 процентных пунктов на этом наборе недостижимо.',
-    '', 'Для следующего сравнения важна сложность связей. Подходящий сценарий включает несколько частей мира, ограничения, действующие на протяжении интервала, и правки, которые меняют одну часть вместе со всеми её последствиями. Модель должна уметь извлекать прежние обязательства из принятого проекта. Сравнение должно давать всем методам одинаковый доступ к этим сведениям.', '');
+  lines.push('## What the comparison distinguished', '',
+    'All three methods reached the accuracy ceiling. Every response passed the geometry, coordination, and response structure checks. The model received the scene rules and active commitments at each step. The ceiling leaves zero headroom for the 20-percentage-point target in this setup.',
+    '', 'The next comparison needs more complex dependencies. A suitable scenario spans several parts of the scene, carries constraints across time intervals, and asks for edits that propagate from one part to the others. The model must recover earlier commitments from the accepted project. Every method should have equal access to that information.', '');
 }
 const visual = join(root, 'media', 'terminal_showcase.gif');
-if (existsSync(visual)) lines.push('## Терминал из 45 фигур', '',
-  'Три столбца показывают исходную сцену и последние принятые программы модели. Сдвиг пункта пропуска меняет остановки двух поездов, старт третьего, показания панели и задержки сигналов.', '',
-  ...table(['Метод', 'Полная цепочка', 'Выходные токены за четыре шага'],
+if (existsSync(visual)) lines.push('## The 45-shape terminal', '',
+  'The three columns show the initial scene and the final accepted programs from the model. Moving the checkpoint changes where two trains stop, when a third train starts, the panel indicators, and the signal delays.', '',
+  ...table(['Method', 'Complete chain', 'Output tokens across four steps'],
     methods.map(m => {
       const task = all.find(x => x.id === 'terminal_showcase');
-      return [names[m], full(task,m) ? 'Да' : 'Нет', fmt.format(total([task],m,'output_tokens'))];
+      return [names[m], full(task,m) ? 'Yes' : 'No', fmt.format(total([task],m,'output_tokens'))];
     })),
-  '![Сравнение реализаций терминала](media/terminal_showcase.gif)', '',
-  '[Анимация в MP4](media/terminal_showcase.mp4) · [Квитанции исходного NSL](runs/terminal_showcase/nsl/4.json)', '');
+  '![Comparison of the terminal implementations](media/terminal_showcase.gif)', '',
+  '[MP4 animation](media/terminal_showcase.mp4) · [NSL run receipt](runs/terminal_showcase/nsl/4.json)', '');
 const proofPath = join(root, 'media', 'native-terminal.json');
 if (existsSync(proofPath)) {
   const proof = json(proofPath);
-  lines.push('## Проверка нового инструмента', '',
-    `В отдельной авторской реализации терминала моменты прохождения ворот вычисляются функцией \`crossing\`. Проверены исходник, три выполнимые правки и атомарный отказ при попытке провести слишком широкий состав. Для каждого состояния сверено ${proof.proofs[0].geometrySamples} поз. Сравнение по модели выше выполнено на исходном NSL 0.1.`,
-    '', '[Авторский исходник](../../examples/freight-terminal.nsl) · [Проверка](media/native-terminal.json) · [Финальная анимация](media/native-terminal.mp4)', '');
+  lines.push('## Native crossing validation', '',
+    `A separate hand-authored implementation of the terminal uses \`crossing\` to compute when trains pass the gates. The checks cover the original source, three feasible edits, and atomic rejection when a train is too wide to pass. Each state was verified at ${proof.proofs[0].geometrySamples} poses. The model comparison above used the original NSL 0.1 profile.`,
+    '', '[Hand-authored source](../../examples/freight-terminal.nsl) · [Validation results](media/native-terminal.json) · [Final animation](media/native-terminal.mp4)', '');
 }
 writeFileSync(join(root, 'results.md'), lines.join('\n'), 'utf8');
 writeFileSync(join(root, 'summary.json'), JSON.stringify({model:metadata.model, effort:metadata.effort,

@@ -10,7 +10,7 @@ const methods = [
   ['nsl', 'NSL'], ['svg', 'SVG'], ['gsap', 'SVG + GSAP'],
   ['canvas', 'Canvas 2D'], ['d3', 'D3 + SVG'],
 ];
-const stages = [['base', 'До правки'], ['edited', 'После правки']];
+const stages = [['base', 'Before edit'], ['edited', 'After edit']];
 const cellWidth = 320, cellHeight = 180, gap = 8, labelWidth = 150;
 const width = labelWidth + methods.length * (cellWidth + gap);
 const height = 468;
@@ -50,7 +50,7 @@ export function makeGallery(scene, {
       } else if (score.status === 'error') {
         elements.push(text(methodLabel, x, y - 8, 18, '#202A34', 'start', 700),
           `<rect x="${x}" y="${y}" width="${cellWidth}" height="${cellHeight}" fill="#F0F2F4"/>`,
-          text('Ошибка выполнения', x + cellWidth / 2, y + cellHeight / 2 + 6, 18, '#58616A', 'middle'));
+          text('Execution error', x + cellWidth / 2, y + cellHeight / 2 + 6, 18, '#58616A', 'middle'));
       } else {
         throw new Error(`Unknown status in ${scoreFile}: ${score.status}`);
       }

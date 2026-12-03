@@ -1,39 +1,39 @@
-# Сравнение постановки «Под третьим фонарём»
+# Under the Third Streetlight
 
-[Общий бриф](brief.md) фиксирует четыре шестисекундных плана, сюжетные действия, признаки персонажей и цветовые ориентиры. Два независимых исполнителя с одной моделью получили этот бриф. Базовый вариант допускает SVG и встроенный JavaScript для анимации. Вариант NSL использует текущий компилятор проекта и штатный SVG-бэкенд. Оба варианта сделаны без внешних изображений и видеоматериалов. Общая звуковая дорожка синтезируется после рендера и добавляется к обоим роликам.
+Two independent animators working with the same model received a [shared brief](brief.md) specifying four six-second shots, story beats, character details, and color cues. The baseline uses SVG with inline JavaScript for animation. The NSL version uses the project's compiler and SVG backend. Both versions use original vector art. A single synthesized soundtrack was added to both after rendering.
 
-## Результат
+## Result
 
-В этой паре рецензент, которому показали версии без названий форматов, предпочёл **SVG + JavaScript** по читаемости сюжета и постановке. Он просмотрел листы, последовательности кадров с шагом в треть секунды и укрупнения действий. Плавность при воспроизведении на полной частоте отдельно не оценивалась.
+A reviewer who saw the versions without format labels preferred **SVG + JavaScript** for narrative clarity and staging. The review used contact sheets, frame sequences sampled every third of a second, and close-ups of key actions. It did not assess smoothness at the full playback rate.
 
-| План | Наблюдение |
+| Shot | Observation |
 | --- | --- |
-| Улица | В NSL вагон делает место действия более узнаваемым. В SVG лучше видны пауза курьерки и её последующий уход в глубину к сигналу. В обеих версиях три вспышки подтверждены по яркости окна на 144 последовательных кадрах. |
-| Дверь | В обоих роликах заражённый проходит рядом, тёплый луч исчезает, а из приоткрытой двери появляется бирюзовый свет. В SVG лучше различимы два жеста, когда курьерка прикрывает фонарь и тянется к ручке. Кадры NSL допускают прочтение, что фонарь просто выключили. |
-| Лампа | В NSL светильник отчётливее скрывается за стойкой. В SVG три заражённых синхронно меняют направление взгляда, и связь между открытием двери и их реакцией читается лучше. В NSL поворот двух фигур обозначен слабее. |
-| Финал | В NSL крупный силуэт и тонкая бирюзовая щель отчётливее показывают, что курьерку зажали между заражённым и дверью. Мягкое освещение в SVG сильнее отделяет тёплый свет фонаря от холодного света проёма. |
+| Street | The tram in NSL makes the setting more recognizable. SVG more clearly shows the courier pausing before moving deeper into the scene toward the signal. Window brightness across 144 consecutive frames confirms three flashes in each version. |
+| Door | In both films, an infected figure passes, the warm beam vanishes, and teal light emerges from the opening door. SVG makes it easier to distinguish the courier covering the flashlight from her reaching for the handle. In NSL, she may appear to turn off the flashlight. |
+| Lamp | In NSL, the lamp visibly disappears behind the pillar. SVG shows three infected figures turning their heads together, making their response to the opening door easier to read. The two figures' turn is less distinct in NSL. |
+| Ending | NSL frames the courier between a large silhouette and a thin strip of teal light, making the trap clearer. SVG's softer lighting better separates the warm flashlight beam from the cool light in the doorway. |
 
-SVG использует прозрачность, градиенты и иерархию трансформаций. На момент сравнения NSL поддерживал однотонную заливку и перенос контуров. В исходной NSL-версии ореол лампы собран из цветовых колец, провод из 38 движущихся кругов, и геометрия курьерки задана заново в каждом плане. Выражения NSL связывают лампу с её проводом и луч фонаря с рукой внутри плана. Оба аниматора самостоятельно выбирали композицию и движения. Результат относится к одной паре работ.
+SVG uses transparency, gradients, and nested transforms. At the time of the comparison, NSL supported solid fills and translated contours. The original NSL version builds the lamp halo from colored rings and the wire from 38 moving circles. The courier's geometry is redrawn for each shot. NSL expressions link the lamp to its wire and the flashlight beam to the courier's hand within shots. The animators made their own choices about composition and movement. The result covers one pair of films.
 
-Мотив курьерки в обеих версиях приходится выводить из действий. Видно, что она идёт к сигналу, но остаётся неясно, считает ли она его просьбой о помощи.
+Both versions imply the courier's motive through her actions. She moves toward the signal, but whether she interprets it as a call for help remains ambiguous.
 
-Три MP4 проверены FFprobe. Хэши декодированной звуковой дорожки совпадают у всех трёх видео.
+FFprobe verified all three MP4s. The decoded audio hashes match across them.
 
-Счётчики модельных сессий `gpt-6.2-sol` дали 1 608 токенов рассуждения из 14 665 выходных для SVG + JavaScript и 2 852 из 23 175 для NSL. Длительность постановки с инструментами и проверками составила 6 мин 28 с и 10 мин 33 с соответственно. Эти числа относятся к работе над целыми версиями и включают исправления после предпросмотра.
+The `gpt-6.2-sol` session counters recorded 1,608 reasoning tokens out of 14,665 output tokens for SVG + JavaScript and 2,852 out of 23,175 for NSL. Production took 6 min 28 s and 10 min 33 s respectively, including tools and checks. These figures cover each full version and include revisions after previewing.
 
-## Локальная проверка провода и свечения в NSL
+## Wire and glow trial
 
-В [варианте плана](nsl/shot-3-lighting.nsl) один `segment` заменяет 38 движущихся кругов провода. Один `glow` и маленькое ядро заменяют семь концентрических дисков лампы. Блок сократился со 135 строк и 5 679 байт до 9 строк и 247 байт. Объём полного плана сократился с 48 664 до 43 232 байт, на 11,2%. Исходный фильм сохранён.
+In the [revised shot](nsl/shot-3-lighting.nsl), one `segment` replaces 38 moving circles in the wire. One `glow` and a small core replace seven concentric discs in the lamp. The block shrank from 135 lines and 5,679 bytes to nine lines and 247 bytes. The entire shot shrank from 48,664 to 43,232 bytes, a reduction of 11.2%. The original film is available alongside the revision.
 
-Скрипт ниже проверяет все 144 кадра. Координаты конца провода, ореола и ядра совпадают с координатами исходного каркаса лампы. Все остальные фигуры, их свойства и порядок отрисовки совпадают. Он сохраняет [сравнение двух вариантов NSL](media/depot-lighting-comparison.gif). Этот замер оценивает размер описания одного эффекта. Для проверки затрат модели нужны новые независимые попытки генерации.
+The script checks all 144 frames. The end of the wire, halo, and core match the coordinates of the original lamp housing. The remaining shapes, properties, and draw order match. The script saves a [side-by-side comparison](media/depot-lighting-comparison.gif). The measurement covers the description size of one effect. Measuring model costs would require new independent generation attempts.
 
 ```sh
 node benchmark/film/lighting-trial.mjs
 ```
 
-## Воспроизведение
+## Reproduce the comparison
 
-Из корня проекта установите зависимости. Для захвата потребуется Chromium-совместимый браузер, который находит `benchmark/pilot/capture.mjs`, а для сборки — FFmpeg и FFprobe в `PATH`.
+Install the dependencies from the repository root. Frame capture uses a Chromium-compatible browser found by `benchmark/pilot/capture.mjs`. Assembly requires FFmpeg and FFprobe on your PATH.
 
 ```sh
 npm ci
@@ -43,9 +43,9 @@ node benchmark/film/render.mjs
 node benchmark/film/finish.mjs
 ```
 
-Готовые ролики лежат в `media/`. `comparison.mp4` показывает SVG + JavaScript слева и NSL справа. Каждый вариант содержит 576 кадров при 24 кадрах в секунду и длится 24 секунды. В `depot-preview.gif` — третий план из того же сравнения.
+The output is in `media/`. `comparison.mp4` shows SVG + JavaScript on the left and NSL on the right. Each version contains 576 frames at 24 fps and runs for 24 seconds. `depot-preview.gif` shows the third shot from the comparison.
 
-Для рендера одного кадра укажите номер плана и локальное время в секундах. Для просмотра без названий форматов следующая команда перемешивает порядок, создаёт копии роликов A и B и листы кадров во временном каталоге. Соответствие показывается в терминале организатора.
+To render a single frame, supply the shot number and the time within that shot. For blinded review, `review-boards.mjs` shuffles the order and writes videos A and B alongside contact sheets in a temporary directory. The terminal prints the mapping for the organizer.
 
 ```sh
 node benchmark/film/render.mjs --method nsl --shot 3 --preview 2.5

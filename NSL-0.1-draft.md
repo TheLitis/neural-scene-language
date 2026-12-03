@@ -1,16 +1,16 @@
 # Neural Scene Language (NSL) 0.1
 
-Рабочий черновик от 3 декабря 2026 года. Профиль первой реализации — управляемая векторная 2D-сцена. Разделы 1–5 задают предлагаемый контракт языка. Раздел 6 задаёт эксперимент, по которому можно принять или пересмотреть этот контракт.
+Working draft, December 3, 2026. The first implementation covers controllable 2D vector scenes. Sections 1–5 specify the proposed language contract. Section 6 describes an experiment for evaluating it.
 
-## 1. Что получает автор
+## 1. Authoring Model
 
-Модель пишет небольшой текстовый файл. Автор может указать координату числом, связать её с другим объектом или задать её изменение во времени. Все три способа доступны внутри одной сцены. Из файла можно получить изображение в выбранный момент и последовательность кадров. Воспроизведение полностью определяется файлом, версией профиля и временем. Оно доступно офлайн, без модели, случайной выборки и скрытой генерации деталей.
+A model writes a short text file. Within a scene, the author can set a coordinate directly, link it to another object, or define how it changes over time. The same file yields a still at a chosen time or a sequence of animation frames. Playback is deterministic given the file, the profile version, and the time. It runs offline and requires only the scene and renderer.
 
-Основная единица редактирования — именованное свойство. Например, радиус колеса хранится в одном месте, а высота его оси над опорой и положение метки на ободе вычисляются из этого радиуса. У автора остаётся возможность нарисовать произвольный силуэт кривыми и поставить его в точку с дробными координатами. Готовые модели объектов для этого профиля не требуются.
+The unit of editing is a named property. A wheel's radius, for example, is stored once. The height of its axle above the support and the position of a mark on its rim both derive from that radius. Authors can also draw arbitrary silhouettes with curves and place them at fractional coordinates. These primitives are sufficient to author a scene from scratch.
 
-## 2. Пример целого файла
+## 2. Complete Example
 
-Колесо с белой меткой катится вправо по столу. На второй секунде оно целиком скрыто за стойкой. К четвёртой секунде его правая точка достигает края стола. Геометрия дана в единицах холста.
+A wheel with a white mark rolls to the right along a table. At two seconds, a post hides it completely. At four seconds, the rightmost point of the wheel reaches the table's edge. Geometry is expressed in canvas units.
 
 ```nsl
 nsl 0.1
@@ -30,81 +30,81 @@ bind mark.y = wheel.y-0.75*wheel.r*cos(angle)
 require covered(wheel,post) at middle
 ```
 
-Для запроса «удвой радиус» достаточно одной правки.
+Doubling the radius takes one edit.
 
 ```nsl
 set wheel.r = 40
 ```
 
-В начале центр сместится с (60, 180) в (80, 160). В середине движения его x по-прежнему равен 300. Стойка шириной 90 закрывает диаметр 80. В конце центр окажется в (520, 160), а правая точка колеса — на x = 560. При запросе радиуса 60 диаметр станет равен 120. Стойка уже не сможет скрыть колесо, и движок должен сообщить, какое условие нарушено.
+At the start, the center moves from (60, 180) to (80, 160). At the midpoint, its x-coordinate is still 300. The 90-unit post covers the 80-unit diameter. At the end, the center is at (520, 160) and the rightmost point is at x = 560. A requested radius of 60 produces a diameter of 120, which exceeds the post's width. The engine reports the violated coverage constraint.
 
-## 3. Синтаксис профиля
+## 3. Profile Syntax
 
-Файл в UTF-8. Одна команда занимает одну строку. Пустые строки и текст от `//` до конца строки пропускаются. Имена чувствительны к регистру и соответствуют `[A-Za-z_][A-Za-z0-9_]*`. Имена объектов, событий и выражений уникальны в пределах файла. Служебные слова и имена встроенных функций зарезервированы. Первые две команды обязательны, остальные допускают ссылки вперёд.
+Source files use UTF-8 with one statement per line. The parser skips blank lines and text from `//` to the end of the line. Names are case-sensitive and match `[A-Za-z_][A-Za-z0-9_]*`. Objects, events, and named expressions share a namespace within the file. Keywords and built-in function names are reserved. The first two statements are required. The rest can use forward references.
 
-| Запись | Значение |
+| Syntax | Meaning |
 |---|---|
-| `nsl 0.1` | Версия языка. Неизвестная версия вызывает ошибку. |
-| `scene W H duration D fps F bg COLOR` | Размеры холста и частота кадров — положительные целые. Длительность в секундах — неотрицательное число. Для одиночного изображения допустимо D = 0. |
-| `circle id r=… [x=…] [y=…] fill=…` | Центр (x, y), радиус r > 0. |
-| `rect id w=… h=… [x=…] [y=…] fill=…` | Верхний левый угол (x, y), ширина и высота положительны. |
-| `path id d="…" [x=…] [y=…] fill=…` | Собственный замкнутый контур в локальных координатах. (x, y) задаёт перенос контура. |
-| `segment id x2=… y2=… w=… [x=…] [y=…] fill=…` | Отрезок от (x, y) до (x2, y2) с круглыми концами. w > 0 задаёт толщину в единицах холста. |
-| `glow id r=… [x=…] [y=…] fill=…` | Радиальный ореол с центром (x, y), радиусом r > 0 и цветом fill. |
-| `let name = expr` | Именованное числовое выражение, вычисляемое в момент запроса. |
-| `event name = expr` | Именованное время в секундах в пределах сцены. Допускаются ссылки на другие постоянные события и выражения. |
-| `bind id.prop = expr` | Свойство получает значение выражения при каждом вычислении сцены. |
-| `place a on b` | Совместить нижнюю границу фигуры a с верхней гранью прямоугольника b. Команда управляет только координатой y фигуры a. |
-| `track id.prop = time:value -> time:value …` | Два или более ключа. Время и значение каждого ключа — постоянные выражения, заново вычисляемые после правки сцены. |
-| `require covered(a,b) at time` | Проверяемое требование к перекрытию в указанный момент, включая конец сцены. |
-| `set id.prop = literal` | Команда правки существующей сцены. Передаётся отдельно от файла. |
+| `nsl 0.1` | Language version. An unsupported version produces an error. |
+| `scene W H duration D fps F bg COLOR` | The canvas dimensions and frame rate are positive integers. The duration in seconds is nonnegative. Use D = 0 for a single image. |
+| `circle id r=… [x=…] [y=…] fill=…` | Center (x, y) and radius r > 0. |
+| `rect id w=… h=… [x=…] [y=…] fill=…` | Top-left corner (x, y) with positive width and height. |
+| `path id d="…" [x=…] [y=…] fill=…` | Custom closed contour in local coordinates, translated by (x, y). |
+| `segment id x2=… y2=… w=… [x=…] [y=…] fill=…` | Round-capped segment from (x, y) to (x2, y2) with width w > 0 in canvas units. |
+| `glow id r=… [x=…] [y=…] fill=…` | Radial glow centered at (x, y) with radius r > 0 and color `fill`. |
+| `let name = expr` | Named numeric expression evaluated at the requested time. |
+| `event name = expr` | Named time in seconds within the scene. The expression can reference other constant events and expressions. |
+| `bind id.prop = expr` | Assigns the evaluated expression to the property whenever the scene is evaluated. |
+| `place a on b` | Aligns the bottom of shape a with the top of rectangle b by controlling a's y-coordinate. |
+| `track id.prop = time:value -> time:value …` | Two or more keys. Key times and values are constant expressions that are recomputed after an edit. |
+| `require covered(a,b) at time` | Checks coverage at the given time, including the end of the scene. |
+| `set id.prop = literal` | Edits an existing scene. The edit is passed separately from the source file. |
 
-Квадратные скобки в таблице означают необязательное поле. Порядок полей фигуры свободный. Свойства x и y по умолчанию равны нулю. Числовые поля при объявлении принимают десятичные литералы с точкой или целые числа, включая отрицательные. Цвет — непрозрачный sRGB в форме `#RRGGBB`. Все фигуры имеют сплошную заливку. Холст обрезает выходящую за его границы геометрию.
+Square brackets mark optional fields. Shape fields can appear in any order. The defaults for x and y are zero. Numeric fields accept signed integer and decimal literals, with a period as the decimal separator. Color literals use sRGB `#RRGGBB`. Circles, rectangles, paths, and segments use solid paint. The canvas clips geometry beyond its bounds.
 
-В выражениях доступны числа, объявленные имена, ссылки `id.prop`, круглые скобки, унарный минус, бинарные `+ - * /` и функции `sin`, `cos` от одного аргумента в радианах. Приоритеты обычные арифметические, бинарные операции одного уровня выполняются слева направо. Деление на ноль и неконечный результат дают ошибку. Постоянное выражение не зависит от дорожки движения прямо или через цепочку ссылок. События и времена ключей обязаны быть постоянными.
+Expressions support numbers, declared names, `id.prop` references, parentheses, unary minus, the binary operators `+ - * /`, and the one-argument functions `sin` and `cos` in radians. Operators follow standard arithmetic precedence. Binary operators at the same precedence associate left to right. Division by zero and nonfinite results produce errors. A constant expression is independent of every track, including through transitive references. Events and key times require constant expressions.
 
-Для контура профиль принимает абсолютные команды `M x y`, `L x y`, `C x1 y1 x2 y2 x y`, `Z`. Координаты — числовые литералы через пробел. Каждая команда записывается явно. Каждый подконтур начинается с M, содержит хотя бы один сегмент и закрывается Z. Заливка использует правило ненулевого числа обходов. Например, `path sail d="M 0 0 L 0 60 C 20 55 38 40 45 30 Z" x=110 y=25 fill=#31547C` задаёт парус произвольной формы.
+A path accepts the absolute commands `M x y`, `L x y`, `C x1 y1 x2 y2 x y`, and `Z`. Use space-separated numeric literals and write each command explicitly. Each subpath starts with `M`, contains at least one segment, and closes with `Z`. The fill uses the nonzero winding rule. For example, `path sail d="M 0 0 L 0 60 C 20 55 38 40 45 30 Z" x=110 y=25 fill=#31547C` defines a custom sail contour.
 
-У `place` есть точное раскрытие через привязку. Для круга это `bind a.y = b.top-a.r`, для прямоугольника — `bind a.y = b.top-a.h`. Координату x автор задаёт независимо, в том числе за пределами опоры. Такое положение по вертикали удобно и для объектов, которые должны съехать с края в следующем эпизоде. Компилятор учитывает раскрытую привязку при поиске повторных источников и циклов.
+`place` expands to an equivalent binding. It uses `bind a.y = b.top-a.r` for a circle and `bind a.y = b.top-a.h` for a rectangle. The author sets x independently, which lets an object move past the edge of the support. The compiler includes the expanded binding when checking for multiple sources and dependency cycles.
 
-## 4. Исполнение и конфликты
+## 4. Evaluation and Conflicts
 
-1. **Пространство.** Начало в левом верхнем углу. Ось x направлена вправо, y — вниз. Одна единица соответствует одному пикселю при экспорте в объявленном размере. Масштаб экспорта равномерно меняет размер изображения. Для круга и прямоугольника доступны вычисляемые границы `left`, `right`, `top`, `bottom`. Например, у круга `left = x − r`, у прямоугольника `bottom = y + h`. У контура в этом профиле доступны переносы x и y.
-2. **Время.** Ключи дорожки строго возрастают и лежат в [0, D]. Между ключами применяется линейная интерполяция. До первого и после последнего ключа удерживается ближайшее значение. Произвольный кадр вычисляется прямо при t ∈ [0, D]. Для экспорта анимации берутся t = k/F при целых k ≥ 0 и k/F < D. Таким образом, четыре секунды при 30 кадрах/с дают 120 кадров. Конечную позу при t = 4 можно запросить отдельно. При D = 0 экспортируется один кадр.
-3. **Зависимости.** Числовое свойство получает ровно один явный источник — литерал в объявлении, привязку или дорожку. Значение по умолчанию уступает любому явному источнику. Обязательное геометрическое поле может быть задано привязкой или дорожкой вместо литерала. Значение цвета и команды контура задаются литералами. Повторный источник, неизвестная ссылка и цикл зависимостей являются ошибками. Циклы проверяются с учётом вычисляемых границ. Выражения вычисляются в топологическом порядке.
-4. **Отрисовка.** Фигуры рисуются в порядке объявления, каждая поверх предыдущих. Координаты сохраняют дробную часть до растеризации. Эталоном обмена между движками служат упорядоченные фигуры, их геометрия и цвета для заданного t. Побитовое совпадение PNG требует также одинаковых правил сглаживания и цветового преобразования.
-5. **Перекрытие.** В первом профиле `covered(a,b)` определён для круга или прямоугольника a и непрозрачного прямоугольника b. Объект b должен следовать за a в порядке рисования, а четыре границы a должны лежать внутри соответствующего диапазона b. Касание границы допустимо. Проверка выполняется в координатах сцены до обрезки холстом. Это требование к паре объектов в один момент. Проверка интервала потребует отдельной конструкции.
-6. **Проверка.** Компилятор проверяет синтаксис, типы, ссылки, источники и порядок ключей. Затем вычисляет сцену в начальной и конечной позе и во все моменты `require`. При запросе любого другого кадра также проверяются области допустимых значений его свойств. Ошибка в промежуточный момент прерывает экспорт с указанием t. Успешная проверка нескольких поз даёт гарантию именно для этих поз.
-7. **Правки.** Пакет `set` применяется атомарно к переданной ревизии сцены. Разрешена замена литерала, в том числе исходного значения по умолчанию. Попытка записать в вычисляемое свойство возвращает его источник. Две записи одного свойства в пакете и устаревшая ревизия отклоняются. После пересчёта и проверок из п. 6 успешный пакет выдаёт новую ревизию. При отказе доступна последняя принятая сцена. Движок не подбирает новые координаты других фигур для устранения противоречия.
+1. **Space.** The origin is at the top left. The x-axis points right and the y-axis points down. One unit equals one pixel at the declared export size. Export scaling is uniform. Circles and rectangles expose the computed bounds `left`, `right`, `top`, and `bottom`. For a circle, `left = x − r`. For a rectangle, `bottom = y + h`. Paths support x and y translations in this profile.
+2. **Time.** Key times increase strictly within [0, D]. Values interpolate linearly between keys and hold the nearest key value before the first and after the last key. The engine can evaluate any time t ∈ [0, D] directly. Animation export samples t = k/F for integers k ≥ 0 and k/F < D. A four-second scene at 30 frames per second yields 120 frames. The final pose at t = 4 can be requested separately. D = 0 exports one frame.
+3. **Dependencies.** A numeric property can have one explicit source, either a declaration literal, a binding, or a track. A default applies if an explicit source is absent. A binding or track can supply a required geometry field. Colors and path commands are literals. Multiple sources, unknown references, and dependency cycles produce errors. Cycle detection includes computed bounds. Expressions evaluate in topological order.
+4. **Drawing.** Each shape is drawn over earlier shapes in declaration order. Coordinates retain their fractional part until rasterization. At a given t, the ordered shapes, geometries, and colors form the reference representation for exchanging frames between engines. Bit-identical PNG output also requires identical antialiasing and color conversion.
+5. **Coverage.** `covered(a,b)` checks whether an opaque rectangle b covers a supported shape a. The rectangle must be drawn after a, and its bounds must contain all four bounds of a. Contact at an edge is allowed. The check uses scene coordinates before canvas clipping. The `at` form checks a single time. The [interval form](NSL-components-and-intervals.md) checks an entire span.
+6. **Validation.** The compiler checks syntax, types, references, sources, and key order. It then evaluates the initial and final poses and every time specified in a `require` statement. Requests for other frames also check property ranges. An error at an intermediate time stops export and reports t. Checks at a finite set of poses guarantee the conditions at those poses.
+7. **Edits.** A `set` batch applies atomically to the supplied scene revision. It can replace a literal, including a default value. Attempting to edit a computed property reports its source. A batch that writes a property twice or targets a stale revision is rejected. After recomputation and validation, a successful batch publishes a new revision. A rejected batch leaves the last accepted scene available. Conflict diagnostics report the proposed values.
 
-Минимальный результат ошибки содержит код, строку или команду правки, затронутые имена и момент времени, если он известен. Для нарушения `require` возвращаются также наблюдаемые и ожидаемые величины. Пример содержательной диагностики после `set wheel.r = 60` — `E_REQUIRE at 2s: wheel.x bounds [240,360] exceed post.x bounds [255,345]`. Координаты сцены в эталонных проверках сравниваются с абсолютным допуском 0,000001 единицы.
+A diagnostic includes the error code, the source line or edit command, the relevant names, and the time when available. A `require` violation also reports the observed and expected values. For example, `set wheel.r = 60` can produce `E_REQUIRE at 2s: wheel.x bounds [240,360] exceed post.x bounds [255,345]`. Reference checks compare scene coordinates with an absolute tolerance of 0.000001 units.
 
-Поля геометрии `segment` и `glow` поддерживают литералы, привязки и дорожки. У `glow` границы совпадают с границами диска того же радиуса. Непрозрачность линейно интерполируется по нормированному расстоянию от центра между парами `(0, 0.95)`, `(0.22, 0.46)`, `(0.56, 0.12)`, `(0.79, 0.025)` и `(1, 0)`. Прямоугольник, следующий за ореолом, может закрыть его через `covered`. Операции, которым требуются вычисляемые границы, для `segment` возвращают `E_TYPE`.
+The geometry fields of `segment` and `glow` accept literals, bindings, and tracks. A glow has the bounds of a disk of the same radius. Its opacity uses linear interpolation between the (normalized distance from center, opacity) pairs `(0, 0.95)`, `(0.22, 0.46)`, `(0.56, 0.12)`, `(0.79, 0.025)`, and `(1, 0)`. `covered` can check whether a rectangle drawn later covers the glow. Operations that require computed bounds produce `E_TYPE` for a segment.
 
-## 5. Контрольные случаи для реализации
+## 5. Reference Cases
 
-| Вход | Наблюдаемый результат |
+| Input | Expected result |
 |---|---|
-| Исходная сцена, t = 0 | Центр колеса (60, 180), центр метки (60, 165). |
-| Та же сцена, t = 2 | Центр колеса (300, 180). Горизонтальные границы [280, 320] лежат внутри [255, 345]. Стойка закрывает колесо. |
-| Радиус 40, t = 4 | Правая граница 560, нижняя 200. Обе величины совпадают с исходными в тот же момент. |
-| После принятия радиуса 40 отправить радиус 60 | Отказ с `E_REQUIRE` в t = 2. Повторный запрос текущей сцены возвращает радиус 40. |
-| Заменить `place wheel on table` строкой `bind wheel.y = wheel.bottom` | Ошибка цикла через вычисляемую границу. |
-| Запросить `set wheel.x = 12` | Ошибка записи в свойство, которым управляет дорожка. |
-| В отдельной статичной сцене задать `circle dot x=10.25 y=7.5 r=2 fill=#123456` | Центр в представлении кадра равен (10.25, 7.5). Дробные координаты сохраняются. |
+| Original scene at t = 0 | The wheel's center is (60, 180). |
+| Original scene at t = 2 | The center is (300, 180). The horizontal bounds [280, 320] lie inside [255, 345], so the post covers the wheel. |
+| Radius 40 at t = 4 | The right edge is 560 and the bottom edge is 200. Both match the original values at that time. |
+| Set radius to 60 after accepting 40 | `E_REQUIRE` at t = 2. Querying the current scene still returns radius 40. |
+| Replace `place wheel on table` with `bind wheel.y = wheel.bottom` | Dependency cycle through the computed bound. |
+| Apply `set wheel.x = 12` | Error writing to a property controlled by a track. |
+| Set `circle dot x=10.25 y=7.5 r=2 fill=#123456` in a separate static scene | The frame representation preserves the fractional center (10.25, 7.5). |
 
-Профиль 0.1 охватывает залитые контуры, аналитические зависимости и движение. Текст, группы с преобразованиями, переиспользуемые компоненты, звук, 3D и физический решатель — кандидаты для следующих профилей. Потребность в них следует регистрировать по заданиям, которые ядро не смогло выразить. Например, повторяющиеся детали сейчас требуют нескольких деклараций. На таких иллюстрациях программная библиотека с циклом вполне может оказаться короче.
+The 0.1 core covers filled contours, analytic dependencies, and motion. The initial extension candidates included text, transformed groups, reusable components, audio, 3D, and physics. Track the need for extensions against tasks the core cannot express. Repeated details, for example, require multiple declarations in the core. A graphics library with a loop may produce shorter descriptions for such illustrations.
 
-## 6. Что считать заметным преимуществом
+## 6. Proposed Evaluation Criteria
 
-**Гипотеза.** При одинаковом доступе к геометрии, обратной связи и вычислительному бюджету флагманская модель через NSL тратит меньше токенов на корректный результат и чаще сохраняет требования при последовательных правках. Ни один показатель ниже пока не измерен.
+**Hypothesis.** Given the same access to geometry, feedback, and compute, a flagship model using NSL consumes fewer tokens for a correct result and preserves more requirements across a sequence of edits. This section proposes an evaluation protocol and decision thresholds.
 
-**Соперники.** Для статики взять SVG, разрешив группы, определения и повторное использование. Для движения взять SVG + JavaScript/GSAP с рендером и исправлением по обратной связи. Этот процесс воспроизводим по опубликованному набору MotionGraphicsBench. Для математической анимации включить Manim. Для выделения эффекта языка дать Python те же операции, зависимости, диагностику и движок, что у NSL. Перед прогоном зафиксировать актуальные версии и включить лучший доступный воспроизводимый метод для каждого класса по отдельной выборке разработки. Закрытую тестовую выборку при выборе соперника не использовать. [MotionGraphicsBench и средства запуска](https://huggingface.co/datasets/figma-ai/motion-graphics-bench) · [Manim Community](https://www.manim.community/)
+**Baselines.** For still images, use SVG with groups, definitions, and reuse enabled. For motion, use SVG with JavaScript or GSAP, rendering and revising from feedback. MotionGraphicsBench provides a reproducible version of that workflow. Include Manim for mathematical animation. To isolate the effect of the language, give Python access to the same operations, dependencies, diagnostics, and engine as NSL. Before testing, pin versions and select the strongest reproducible method available for each category on a separate development set. Reserve the held-out test set for evaluation. [MotionGraphicsBench and its runner](https://huggingface.co/datasets/figma-ai/motion-graphics-bench) · [Manim Community](https://www.manim.community/)
 
-**Задания.** Отдельно оценить создание иллюстрации по описанию, постановку движения и серию правок. Взять задания с точными координатами, собственной геометрией, повторяющимися деталями, синхронизацией, перекрытиями и конфликтами. Смешать случаи, удобные для каждого из методов. Заранее зафиксировать весь набор и долю, выразимую каждым методом. Неподдерживаемые задания считаются неудачами в общем результате. Для стартовой сцены предоставить семантически эквивалентные исходники и одинаковый графический референс. Для публичных SVG-заданий отдельно учитывать стоимость преобразования в NSL и потери при импорте. Контрольные случаи из раздела 5 служат проверке реализации и в закрытый тест не входят.
+**Tasks.** Evaluate illustration from a brief, animation authoring, and sequences of edits separately. Include precise coordinates, custom geometry, repeated details, synchronization, occlusion, and conflicts. Mix tasks suited to different methods. Fix the full task set and record the share each method can express before testing. Count unsupported tasks as failures in the overall results. Provide semantically equivalent starting scenes and a common visual reference. For public SVG tasks, report conversion cost and import losses separately. The reference cases in Section 5 exercise the implementation and stay outside the held-out test set.
 
-**Протокол.** Испытать минимум две актуальные флагманские модели разных семейств. Зафиксировать точный идентификатор версии, настройки рассуждения, дату, лимит токенов, число попыток и доступ к просмотру кадров. Сопоставлять методы внутри одной модели на одних заданиях. Всем предоставить одинаковую возможность смотреть результат и исправлять ошибки. Проверяющие программы держать закрытыми и независимыми от компилятора NSL. Сохранять каждую попытку. Визуальную координацию проверять также по итоговым кадрам. Для оценки композиции предъявлять результаты вслепую в случайном порядке. Методическая основа для проверок движения — пространственные и временные предикаты MoVer. [MoVer](https://mover-dsl.github.io/)
+**Protocol.** Test at least two current flagship models from different families. Record the exact model version, reasoning settings, date, token budget, number of attempts, and access to frame previews. Compare methods within each model on identical tasks. Give each method equal access to feedback and revision. Keep validators private and independent of the NSL compiler. Save every attempt. Verify visual coordination on the resulting frames, and randomize which result is presented first in blind composition judging. Spatial and temporal predicates from MoVer inform the motion checks. [MoVer](https://mover-dsl.github.io/)
 
-**Предварительный порог решения.** До просмотра результатов предлагается согласовать следующие цели. На закрытом наборе для каждой из двух моделей NSL должен одновременно дать (1) минимум на 25% меньше суммарных токенов на одно успешно решённое задание и (2) минимум на 10 процентных пунктов больше полностью корректных серий правок, чем сильнейший применимый соперник по соответствующей метрике. Суммарные токены включают инструкции, справку, запросы, ответы, доступные в отчёте токены рассуждения и все неудачные попытки. Считать по отчёту провайдера без двойного учёта. Если результата не достиг никто, показатель стоимости не определён. Дополнительно публиковать успех с первой попытки, задержку, стоимость вызовов и рендера, поломанные условия и результаты по каждому классу.
+**Initial decision thresholds.** Agree on the targets before examining results. On the held-out set, for each of the two models, NSL should use at least 25% fewer total tokens per successful task and produce at least 10 percentage points more fully correct edit sequences than the strongest applicable baseline for each metric. Total token counts include instructions, reference material, prompts, responses, reported reasoning, and failed attempts. Use provider reports to count each token once. Cost per success is undefined if every attempt fails. Also report first-attempt success, latency, call and render costs, violated conditions, and results by task category.
 
-**Качество и интерпретация.** Предлагаемый предел потери визуального качества — 5 процентных пунктов относительно равного предпочтения в слепом попарном выборе (ничья даёт по половине голоса). Для выводов публиковать парные 95%-е интервалы с пересэмплированием по заданиям. Для заявления о преимуществе соответствующая граница интервала должна пройти порог, включая нижнюю границу предпочтения 45%. Небольшой пилот нужен для оценки разброса и выбора размера закрытой выборки. Если выигрывают и NSL, и эквивалентная библиотека Python, сравнение с Python определит, какую долю выигрыша можно приписать записи на NSL. Вывод распространяется на испытанные профили, типы задач и версии моделей.
+**Visual quality and interpretation.** The proposed tolerance is five percentage points below an even preference share in blind pairwise judging, with ties counting as half a vote for each method. Report paired 95% confidence intervals by resampling tasks. Any claim of advantage must clear the relevant confidence bound, including a lower bound of at least 45% for visual preference. Use a small pilot to estimate variance and choose the held-out sample size. If NSL and the equivalent Python library both outperform other baselines, their head-to-head comparison estimates the contribution of the NSL syntax. Conclusions apply to the profiles, task types, and model versions tested.

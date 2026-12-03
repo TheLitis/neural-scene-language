@@ -40,7 +40,7 @@ const stagger=(id,t,amount)=>{const w=Math.sin(t*7)*amount;tr(id+'legA','rotate(
 function film(body, code, number) {
   const overlay = rect(0,0,960,540,'url(#grit)','opacity=".22"') + rect(0,0,960,540,'url(#vignette)','pointer-events="none"')
     + p('M0 4H960M0 536H960','none','stroke="#02070c" stroke-width="8"');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540"><title>Под третьим фонарём — план ${number}</title><defs>${defs}</defs>${body}${overlay}<script><![CDATA[
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540"><title>Under the Third Streetlight — Shot ${number}</title><defs>${defs}</defs>${body}${overlay}<script><![CDATA[
 ${baseScript}
 function paint(t){${code}}
 let controlled=false;

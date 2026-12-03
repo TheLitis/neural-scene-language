@@ -1,14 +1,14 @@
-# «Под третьим фонарём»
+# Under the Third Streetlight
 
-Первая часть короткого зомби-триллера. Одинокая курьерка замечает в пустом городе сигнал, принимает его за просьбу о помощи и открывает вход в трамвайное депо. Кто-то уже ждёт внутри.
+The opening of a short zombie thriller. A lone courier spots a signal in an empty city, takes it for a call for help, and opens a door to the tram depot. Someone is already waiting inside.
 
-Формат — 960 × 540, 16:9, 24 кадра в секунду, ровно 24 секунды. Четыре плана по 6 секунд, склейки на 6, 12 и 18 секундах. Сюжет читается через композицию, свет и движение, без надписей, устной речи и графического насилия.
+Render at 960 × 540, 16:9, and 24 fps. The film runs exactly 24 seconds, with four six-second shots and cuts at 6, 12, and 18 seconds. Tell the story through composition, light, and motion. The film has no text, dialogue, or graphic violence.
 
-**Визуальная непрерывность.** У курьерки короткий ярко-оранжевый шарф и фонарь тёплого оттенка. Бирюзовый сигнал принадлежит депо. Холодная городская палитра и широкие тени помогают выделить эти два цвета. Неровная походка, сутулые силуэты и синхронный поворот головы отличают заражённых. Ракурсы, устройство пространства и дополнительные детали свободны.
+**Visual continuity.** The courier wears a short, bright orange scarf and carries a warm flashlight. The teal signal comes from the depot. A cool urban palette and broad shadows help the two colors stand out. An uneven gait, hunched silhouettes, and synchronized head turns distinguish the infected. Camera angles, layouts, and additional details are open to interpretation.
 
-| Время | План | Что зритель должен увидеть |
+| Time | Shot | What the viewer should see |
 |---|---|---|
-| 0–6 с | Последний маршрут | Заброшенная трамвайная улица в сумерках. На дальнем плане неровно идут заражённые. Курьерка замечает **три коротких бирюзовых вспышки** в окне депо, останавливается и меняет направление в его сторону. |
-| 6–12 с | Служебная дверь | Курьерка скрывается у дверного проёма и прикрывает тёплый фонарь, пока по улице мимо проходит заражённый. Когда он уходит, она берётся за металлическую ручку и приоткрывает дверь. Из щели падает бирюзовый свет. |
-| 12–18 с | Источник сигнала | Внутри депо бирюзовая лампа раскачивается на проводе, поочерёдно скрывая свет за стойкой. Курьерка замечает лампу. Два или больше силуэта под ней сперва неподвижны, затем поворачиваются к открывшейся двери. |
-| 18–24 с | Склейка в темноту | Курьерка пятится. За её спиной дверь медленно идёт обратно и сужает полосу уличного света. На переднем крае тьмы появляется силуэт заражённого. Последний кадр оставляет курьерку между ним и почти закрытой дверью, затем обрыв. |
+| 0–6 s | The last route | A deserted tram street at dusk. Infected figures stagger in the distance. The courier notices **three short teal flashes** in a depot window, stops, and changes course toward it. |
+| 6–12 s | The service door | The courier ducks into the doorway and covers her warm flashlight while an infected figure passes. After it leaves, she takes the metal handle and cracks the door open. Teal light spills through the gap. |
+| 12–18 s | The signal source | A teal lamp swings from a wire inside the depot and repeatedly disappears behind a pillar. The courier notices the lamp. Two or more silhouettes beneath it stand still, then turn toward the open door. |
+| 18–24 s | Cut to black | The courier backs away. Behind her, the door swings slowly shut, narrowing the strip of light from the street. An infected silhouette appears at the front edge of the darkness. The last image holds the courier between it and the almost closed door, then cuts. |

@@ -1,6 +1,6 @@
-# Компоненты и проверки движения в NSL
+# Components and Continuous Motion Checks
 
-Компонент задаёт фигуры, дорожки, события и привязки один раз. Экземпляр получает собственные имена объектов, поэтому обе его роли можно править независимо. Проверка интервала связывает доступность правки с геометрией движения.
+A component defines shapes, tracks, events, and bindings once. Each instance has its own object names, so you can edit instances independently. Interval checks determine whether an edit preserves the required geometry throughout the motion.
 
 ```nsl
 nsl 0.1
@@ -17,21 +17,21 @@ use probe as relay (67, 30, #EFA85C)
 require gap(lead_hull,relay_hull) >= 12 from 0 to 3
 ```
 
-## Компоненты
+## Components
 
-Позиционные аргументы соответствуют параметрам в заголовке. Числа и цвета передаются как литералы и подставляются в местах с префиксом `@`. Остальные объявления работают по обычным правилам NSL. Доступ к локальному имени из основной сцены идёт через префикс экземпляра, например `lead_hull`. Экземпляры раскрываются в порядке `use`, поэтому сохраняется порядок слоёв.
+Positional arguments correspond to the parameters in the header. NSL substitutes numeric and color literals at parameter references prefixed with `@`. Other declarations follow the ordinary language rules. Use the instance prefix to refer to a local name from the main scene, as in `lead_hull`. Instances expand in `use` order, which determines their drawing order.
 
-Декларацию компонента можно разместить после первого использования. В текущем расширении компоненты объявляются на верхнем уровне. Ссылки на объекты основной сцены из тела компонента сохраняют свои имена. Правки `set` адресуются экземпляру. Проверки остаются частью скомпилированной сцены и применяются при каждой попытке создать новую ревизию.
+A top-level component declaration may follow its first use. References from the component body to objects in the main scene retain their original names. A `set` edit targets an instance. Checks remain part of the compiled scene and run whenever a new revision is proposed.
 
-## Проверки интервала
+## Interval Checks
 
-- `require gap(a,b) >= n from start to end` требует, чтобы левая граница `b` находилась минимум на `n` правее правой границы `a` в каждый момент от `start` до `end`. Зазор измеряется по оси x.
-- `require covered(a,b) from start to end` требует, чтобы непрозрачный прямоугольник `b` полностью закрывал фигуру `a` на том же замкнутом интервале. Правила слоёв совпадают с проверкой `covered(a,b) at time`.
+- `require gap(a,b) >= n from start to end` requires the left edge of `b` to be at least `n` units to the right of the right edge of `a` throughout the closed interval. NSL measures the gap along the x-axis.
+- `require covered(a,b) from start to end` requires the opaque rectangle `b` to cover shape `a` completely throughout the closed interval. It uses the same drawing-order rule as `covered(a,b) at time`.
 
-Границы интервала и требуемый зазор задаются статическими выражениями. Проверяющий граф собирает концы интервала и ключи участвующих дорожек. Между соседними ключами положения и проверяемые разности меняются линейно, поэтому их крайние значения лежат на концах каждого отрезка. Доказательство действует непрерывно с численным допуском компилятора в 0,000001 единицы сцены. Динамические выражения без поддерживаемого линейного представления получают ошибку `E_INTERVAL`. При нарушении условия `E_REQUIRE` сообщает момент, в котором найдено нарушение, и оставляет предыдущую ревизию действующей.
+Static expressions define the interval endpoints and the minimum gap. The checker collects these endpoints and the key times of the tracks on which the checks depend. Between consecutive times, the positions and the differences being checked vary linearly, so they reach their extrema at the ends of each segment. This covers continuous time, subject to the compiler's numerical tolerance of 0.000001 scene units. Unsupported dynamic expressions produce `E_INTERVAL`. If a condition fails, `E_REQUIRE` reports when the checker found the violation and leaves the previous revision active.
 
-## Что проверяет демонстрация
+## Orbital Relay Demo
 
-В [орбитальной сцене](examples/orbital-relay.nsl) 40 экземпляров пяти компонентов образуют 271 фигуру вместе с остальной геометрией. Пакет из трёх изменений сдвигает шлюз и линию выпуска, увеличивает грузовой челнок и меняет вылеты ведомого и сервисного аппаратов вместе с телеметрией. При попытке слишком рано выпустить ведомый зазор падает до 4,82037 единицы при требуемом минимуме 16. В начале и конце сцены зазоры равны 22 и 50. Компилятор отклоняет весь конфликтный пакет при 4,49074 с.
+The [orbital scene](examples/orbital-relay.nsl) contains 271 shapes, including 40 instances of five components. A three-edit patch moves the airlock and launch line, enlarges the cargo shuttle, and retimes the wingman's and service craft's departures along with their telemetry. Releasing the wingman too early reduces the gap to 4.82037 units against a minimum of 16. The gaps at the start and end of the scene are 22 and 50 units. The compiler rejects the entire conflicting patch at 4.49074 seconds.
 
-Демонстрация проверяет инструмент и поведение сцены. Для сравнительной серии правок с языковой моделью эквивалентные сцены должны хранить одинаковые требования и предоставлять одинаковые исходные материалы. Контрольный JS-интерфейс использует тот же проверяющий граф через `coveredDuring(a,b,start,end)` и `gap(a,b,minimum,start,end)`.
+The demo verifies the tool and the behavior of this scene. A comparative model-editing test requires equivalent scenes with the same constraints and starting materials. The JavaScript control uses the same verification graph through `coveredDuring(a,b,start,end)` and `gap(a,b,minimum,start,end)`.

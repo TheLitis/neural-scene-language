@@ -1,24 +1,24 @@
-# Калибровка надёжности правок NSL
+# NSL edit reliability calibration
 
-Калибровка проверяет измерительный процесс перед возможным закрытым тестом. Порог будущего теста составляет +20 процентных пунктов по доле полностью успешных цепочек против каждого соперника. Калибровочные цепочки остаются отдельной выборкой.
+This calibration exercises the measurement procedure before a possible held-out test. The proposed threshold for that test is a 20-percentage-point improvement over each baseline in fully successful edit sequences. The calibration sequences form a separate sample.
 
-## Условия
+## Conditions
 
-16 сценариев из четырёх семейств, четыре последовательных запроса на каждый, три метода. Половина сценариев выполнима полностью. В другой половине одна правка несовместима с действующими условиями и за ней следует выполнимая правка. Плановый объём составляет 192 первых ответа GPT-6.2 Astra с усилием high через Codex CLI.
+The plan covers 16 scenarios from four families, four consecutive requests per scenario, and three methods. Half the scenarios are fully feasible. The other half include one edit that conflicts with active requirements, followed by a feasible edit. The planned total is 192 first responses from GPT-6.2 Astra with high reasoning effort through Codex CLI.
 
-Начальные сцены генерируются из одной геометрической модели. Используются NSL 0.1, JavaScript с тем же компилятором и графом сцены, а также самостоятельный SVG + GSAP. До запуска начальные сцены проверяются независимым оценщиком в Chromium. Все методы получают одинаковое описание, условия и очередной запрос. Для каждого нового шага запускается изолированный вызов с инструкциями метода и последним принятым исходником. Проверка не раскрывает модели свои ответы и диагностические подробности.
+Initial scenes are generated from a shared geometric model. The methods are NSL 0.1, JavaScript using the same compiler and scene graph, and standalone SVG + GSAP. Before the run, an independent evaluator checks the initial scenes in Chromium. Each method receives the same brief, constraints, and current request. Each step runs in isolation with method instructions and the last accepted source. The evaluator's answers and diagnostic details are withheld from the model.
 
-Модель может прислать точные строковые замены, полный проработанный исходник или ответ о конфликте. Противоречие засчитывается, если в первом ответе явно назван минимальный набор несовместимых условий и дано содержательное объяснение. Смена исходника происходит только после независимой проверки. После любого отклонения следующий шаг получает последнюю принятую версию во всех методах.
+The model can submit exact line replacements, a complete revised source file, or a conflict response. A conflict response passes if the first answer names the minimal incompatible set of requirements and gives a substantive explanation. A source change takes effect after independent verification. After any rejection, the next request receives the last accepted version for its method.
 
-## Результаты
+## Outcomes
 
-Цепочка полностью успешна, когда все четыре первых ответа правильны. Единица сравнения между методами — один и тот же сценарий. Основные показатели — доля успешных цепочек, расхождения на одних и тех же сценариях, ошибки выполнимых правок, распознавание конфликтов, восстановление после конфликта и расход. Сбой сервиса записывается отдельно. Если сбой лишает хотя бы один метод сравнимого ответа, сценарий не входит в основное сравнение цепочек.
+A sequence passes when all four first responses are correct. The unit of comparison is the same scenario across methods. Metrics cover complete sequences, paired disagreements, failed feasible edits, conflict recognition, recovery after conflict, and token use. Service failures are recorded separately. A scenario is omitted from the primary comparison if a service failure leaves any method without a comparable response.
 
-Доля расхождений и расход на одном сценарии помогают оценить объём закрытой проверки. Пол и потолок точности проверяются отдельно. Каждый критерий, включая +20 пунктов, относится к успешным целым цепочкам. Калибровочные цифры описывают только эти сценарии и этот запуск.
+The disagreement rate and per-scenario cost help size the held-out test. The analysis checks floor and ceiling effects separately. All thresholds, including the 20-point target, apply to complete sequences. Calibration figures describe these scenarios and this run.
 
-## Воспроизведение
+## Reproduce the calibration
 
-Из корня репозитория запустить `npm ci` и `npm ci --prefix benchmark/pilot`. Захват использует локальный Chromium. Эксперимент использует авторизованный Codex CLI. Воспроизведение вывода из сохранённых данных не вызывает модель.
+From the repository root, run `npm ci` and `npm ci --prefix benchmark/pilot`. Frame capture uses a local Chromium browser. New model calls require authenticated Codex CLI. Replaying saved outputs uses the recorded data.
 
 ```sh
 node benchmark/calibration/run.mjs --check-fixtures
@@ -27,4 +27,4 @@ node benchmark/calibration/report.mjs
 node benchmark/calibration/evidence.mjs
 ```
 
-Для нового прогона передать отдельный пустой каталог через `--out`. При возобновлении завершённые ответы с совпадающими хешами не запрашиваются повторно.
+Pass a separate empty directory with `--out` for a new run. On resume, completed responses with matching hashes are reused.

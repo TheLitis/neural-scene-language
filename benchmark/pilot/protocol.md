@@ -1,17 +1,17 @@
-# Первый пилот NSL 0.1
+# First NSL 0.1 pilot
 
-Дата фиксации — 3 декабря 2026 года, Москва. Используется компилятор из коммита `c2e4ac2`. До первой генерации фиксируются три новых задания, по одной правке на каждое, пиксельные проверки в `cases.mjs`, инструкции и алгоритм изменения исходника в `generate.mjs`.
+The protocol was locked on December 3, 2026 (Moscow time), using the compiler at commit `c2e4ac2`. Before the first generation, the pilot fixed three new tasks, one edit per task, the pixel checks in `cases.mjs`, and the prompts and source-edit procedure in `generate.mjs`.
 
-## Условия
+## Conditions
 
-Одна модель `gpt-6.2-astra`, усилие рассуждения `high`. Для каждой комбинации задания и метода — одна генерация с нуля и одна правка собственного исходника. Каждый запрос запускается в новой временной сессии Codex CLI из пустого каталога. Модель получает только интерфейс метода и одинаковый бриф. На этапе правки ей дополнительно дают собственный исходник и одинаковое требование. Для малоизвестного NSL в интерфейс включена справка по грамматике и семантике. Она входит в расход. Просмотра кадров, инструментов и обратной связи от проверяющей программы в этой серии нет. При случайном вызове инструмента прогон помечается нарушением протокола.
+Each task and method received one creation attempt and one edit attempt using `gpt-6.2-astra` with `high` reasoning effort. Every request ran in a new temporary Codex CLI session from an empty directory. The model received its method interface and the same brief. At the edit stage, it also received its own source and the shared edit request. The NSL interface included a grammar and semantics reference, which counted toward token use. The series provided no frame previews, tools, or evaluator feedback. An accidental tool call marks the run as a protocol violation.
 
-Форматы — NSL 0.1, декларативный SVG с SMIL, SVG с GSAP, Canvas 2D с JavaScript и SVG с D3. Для последних четырёх разрешены штатные способы переиспользования геометрии, включая группы, функции и циклы там, где их допускает язык. Все методы могут прислать краткие текстовые подстановки либо переписать файл при правке. Это измеряет авторинг исходников. Транзакционный API NSL в данном сравнении не участвует.
+The methods were NSL 0.1, declarative SVG with SMIL, SVG with GSAP, Canvas 2D with JavaScript, and SVG with D3. The four baselines could reuse geometry through their usual mechanisms, including groups, functions, and loops where supported. All methods could return exact text substitutions or a complete rewritten file for an edit. The measured workload was source authoring. The NSL transaction API was outside the comparison.
 
-## Оценка
+## Scoring
 
-Компоновка имеет размер 320×180. Итоговый ролик длится 3 секунды при 20 кадрах/с. Семь контрольных поз включают конечное состояние t = 3, которое вычисляется отдельно. Баллы начисляются по пикселям. Каждое требование даёт один балл, прошедшая сцена удовлетворяет всем требованиям. Ошибка компиляции, проигрывания или применения ответа даёт ноль баллов за соответствующий вариант. В галерее показывается фактический вывод. Оценка художественного качества в этот пилот не входит.
+Each animation is 320 × 180 and runs for 3 seconds at 20 fps. Seven sampled poses include the final state at t = 3, which is evaluated separately. Pixel checks award one point per requirement, and a passing scene satisfies all requirements. A compilation, playback, or reply application error yields zero points for that variant. The gallery shows actual outputs. Artistic quality was outside the scoring criteria.
 
-Записываются счётчики JSONL-события `turn.completed` Codex CLI. Вход включает системные инструкции клиента, справку, запрос и исходник на этапе правки. Кэшированный вход приводится отдельно и входит во входные токены. Основная сумма — входные плюс выходные токены. Отдельно приводятся выход и рассуждение. Процент экономии рассчитывается относительно показателя сравниваемого метода. Стоимость в деньгах по этим данным не оценивается.
+The recorded token counts come from the Codex CLI `turn.completed` JSONL event. Input includes client system instructions, the method reference, the prompt, and the source at the edit stage. Cached input is shown separately and included in input tokens. The main total is input plus output tokens. Output and reasoning tokens are also reported separately. Savings percentages use the comparison method as the reference. The data do not establish monetary cost.
 
-Три разные задачи и один прогон на условие позволяют выявить отдельные ошибки и проверить измерительный процесс. Порог доказательства из раздела 6 спецификации требует более широкой выборки и двух моделей.
+Three tasks and one run per condition can reveal individual failures and validate the measurement procedure. The evidence threshold in Section 6 of the specification requires a larger sample and two models.

@@ -1,6 +1,6 @@
-# Вычисляемые события NSL
+# Derived Events in NSL
 
-Событие может зависеть от момента, в который линейная дорожка впервые достигает заданного значения. При применении патча NSL пересчитывает граф до принятия правки.
+An event can depend on the first time a linear track reaches a given value. When a patch is applied, NSL recomputes the dependency graph before accepting the edit.
 
 ```text
 nsl 0.1
@@ -13,13 +13,13 @@ event hit = crossing(probe.x, gate.x + 1)
 track lamp.x = hit:0 -> hit + 1:20
 ```
 
-Здесь лампа начинает движение в 4 секунды. Правка `set gate.x = 29` сдвигает запуск до 5 секунд. При `set gate.x = 49` движок сообщает `E_EVENT` и сохраняет последнее принятое состояние.
+The lamp starts moving at 4 seconds. The edit `set gate.x = 29` delays the start to 5 seconds. The edit `set gate.x = 49` produces `E_EVENT` and preserves the last accepted state.
 
-## Синтаксис и семантика
+## Syntax and Semantics
 
-- `crossing(id.prop, level)` занимает правую часть события целиком. Первый аргумент обозначает свойство с собственной дорожкой `track`, а второй — постоянное числовое выражение. Допустимы ссылки на другие вычисленные события и статические свойства объектов.
-- Учитываются рост и спад. Попадание между ключами определяется линейной интерполяцией. Если уровень достигнут несколько раз, используется первый момент. Для плато возвращается его первый момент. Если дорожка удерживает нужное стартовое значение с начала сцены, результат равен нулю даже при более позднем первом ключе.
-- Включать вычисляемое пересечение в ключи той же дорожки нельзя, поскольку граф выдаст `E_CYCLE`. При планировании остановки задайте время прибытия из расстояния и скорости. Затем используйте `crossing` для событий, которые происходят после построения движения.
-- Функции `min(a,b)` и `max(a,b)` принимают по два числовых выражения. Например, для общей части двух интервалов используйте `max(aStart,bStart)` как начало и `min(aEnd,bEnd)` как конец. При раздельных интервалах конец окажется раньше начала.
+- `crossing(id.prop, level)` occupies the entire right-hand side of an event. The first argument names a property with its own `track`. The second is a constant numeric expression, which may reference other derived events and static object properties.
+- Crossings count in either direction. A crossing between keys is found by linear interpolation. NSL uses the earliest crossing, including the first time of an interval that stays at the requested level. If the track holds that value from the start of the scene, the result is zero even when its first key occurs later.
+- Using a derived crossing in a key of its own track creates a cycle and produces `E_CYCLE`. To plan a stop, define the arrival time from distance and speed. Use `crossing` for subsequent events that depend on the resulting motion.
+- `min(a,b)` and `max(a,b)` each take two numeric expressions. For the intersection of two intervals, use `max(aStart,bStart)` as the start and `min(aEnd,bEnd)` as the end. Disjoint intervals produce an end earlier than the start.
 
-В JavaScript на том же движке используется строковое выражение `event("hit", "crossing(probe.x, gate.x + 1)")`. Правила вычисления совпадают с NSL.
+The JavaScript interface to the same engine uses a string expression, as in `event("hit", "crossing(probe.x, gate.x + 1)")`. It follows the same evaluation rules as NSL.

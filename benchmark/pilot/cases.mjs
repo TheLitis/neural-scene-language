@@ -83,7 +83,7 @@ function makeScorer(palette, shapesAt, checks) {
 
 const liftPalette = ['#F3EEE3', '#435569', '#CD532F', '#A3DADA', '#F3C54C'];
 const lift = {
-  id: 'lift', title: 'Грузовой лифт',
+  id: 'lift', title: 'Freight elevator',
   brief: common + ' Draw a cargo lift on background #F3EEE3. ' +
     'Behind the cabin draw two stationary rails #435569 at (94,16) and (218,16), each 8 wide by 148 tall. ' +
     'The cabin is a solid #CD532F rectangle 94 wide by 40 tall. Its top-left x stays 113; ' +
@@ -97,14 +97,14 @@ const lift = {
     return [rect(1, 94, 16, 8, 148), rect(1, 218, 16, 8, 148), rect(2, 113, y, 94, edited ? 52 : 40),
       rect(3, 123, y + 8, 46, 16), circle(4, 191, y + 16, 5)];
   }, [
-    ['Фон', [0], times], ['Направляющие', [1], times], ['Кабина в крайних позах', [2], [0, 1.5, 3]],
-    ['Кабина между крайними позами', [2], [0.5, 1, 2, 2.5]], ['Окно', [3], times], ['Сигнальная лампа', [4], times],
+    ['Background', [0], times], ['Guide rails', [1], times], ['Cab at end positions', [2], [0, 1.5, 3]],
+    ['Cab between end positions', [2], [0.5, 1, 2, 2.5]], ['Window', [3], times], ['Signal light', [4], times],
   ]),
 };
 
 const barsPalette = ['#172A38', '#598099', '#F29754', '#75CFBE'];
 const bars = {
-  id: 'wave', title: 'Волна индикаторов',
+  id: 'wave', title: 'Indicator wave',
   brief: common + ' Background #172A38. Draw one horizontal baseline #598099 at (26,145), width 268, height 4. ' +
     'Six vertical rectangles sit on it, their bottom edges always at y=145. Number them 0 through 5 from left to right. ' +
     'Bar i has left x=40+42*i, width 24. Even indices are #F29754, odd indices #75CFBE. ' +
@@ -122,15 +122,15 @@ const bars = {
     }
     return shapes;
   }, [
-    ['Фон', [0], times], ['Опорная линия', [1], times], ['Чётные столбцы в покое', [2], [0, 2.5, 3]],
-    ['Нечётные столбцы в покое', [3], [0, 2.5, 3]], ['Движение чётных столбцов', [2], [0.5, 1, 1.5, 2]],
-    ['Движение нечётных столбцов', [3], [0.5, 1, 1.5, 2]],
+    ['Background', [0], times], ['Baseline', [1], times], ['Even bars at rest', [2], [0, 2.5, 3]],
+    ['Odd bars at rest', [3], [0, 2.5, 3]], ['Even bar motion', [2], [0.5, 1, 1.5, 2]],
+    ['Odd bar motion', [3], [0.5, 1, 1.5, 2]],
   ]),
 };
 
 const planePalette = ['#C8E6EA', '#BA4B32', '#EB9250', '#FFFAE9'];
 const plane = {
-  id: 'plane', title: 'Бумажный самолёт',
+  id: 'plane', title: 'Paper airplane',
   brief: common + ' A paper airplane crosses a cloud against the #C8E6EA sky. ' +
     'In local coordinates the red #BA4B32 body is a closed polygon (-18,-8),(20,0),(-18,10),(-9,0). ' +
     'On top draw the orange #EB9250 wing triangle (-9,0),(20,0),(-18,10). ' +
@@ -146,9 +146,9 @@ const plane = {
       polygon(2, [[-9, 0], [20, 0], [-18, 10]], x, y), rect(3, 120, 56, 80, 24),
       circle(3, 144, 55, 18), circle(3, 169, 50, 23)];
   }, [
-    ['Небо', [0], times], ['Облако', [3], times], ['Корпус в начале и конце', [1], [0, 3]],
-    ['Крыло в начале и конце', [2], [0, 3]], ['Путь самолёта', [1, 2], [0.5, 1, 2, 2.5]],
-    ['Положение относительно облака в середине', [1, 2, 3], [1.5]],
+    ['Sky', [0], times], ['Cloud', [3], times], ['Fuselage at start and end', [1], [0, 3]],
+    ['Wing at start and end', [2], [0, 3]], ['Flight path', [1, 2], [0.5, 1, 2, 2.5]],
+    ['Midpoint position relative to cloud', [1, 2, 3], [1.5]],
   ]),
 };
 

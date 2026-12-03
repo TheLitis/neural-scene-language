@@ -1,8 +1,8 @@
-# Точный профиль NSL 0.1
+# NSL 0.1 Exact Profile
 
-Точный профиль сохраняет десятичные литералы как рациональные числа. Координаты, времена ключей, события `crossing`, зазоры и покрытие проверяются с помощью целых чисел произвольной длины. Например, `0.1 + 0.2` в точном профиле равно `3/10`. Проверка использует точный знак разности, поэтому равенство на границе допустимо.
+The exact profile stores decimal literals as rational numbers. It uses arbitrary-precision integers to check coordinates, key times, `crossing` events, gaps, and coverage. In this profile, `0.1 + 0.2` equals `3/10`. Checks use the exact sign of the difference and accept equality at the boundary.
 
-## Запуск
+## Usage
 
 ```sh
 node src/cli.mjs check examples/orbital-relay.nsl --exact
@@ -10,17 +10,17 @@ node src/cli.mjs render examples/orbital-relay.nsl orbital.svg --exact --time 13
 node src/cli.mjs compare examples/orbital-relay.nsl orbital.mp4 --exact --edit "set hangar.x = 497" --edit "set releaseGate.x = 609" --edit "set lead_hull.w = 72"
 ```
 
-Флаг `--exact` включает профиль для операций проверки, рендера и сравнения. Правки `set` проверяются перед публикацией новой ревизии. Если очередная правка нарушает геометрическое условие, диагностика содержит точное рациональное время нарушения. Предыдущая ревизия остаётся доступной.
+The `--exact` flag enables the profile for checking, rendering, and comparing scenes. The compiler validates `set` edits before publishing a new revision. If an edit violates a geometric constraint, the diagnostic includes the exact rational time of the violation. The previous revision remains available.
 
-## Что гарантируется
+## Guarantees
 
-- Значения треков и событий определены рациональной арифметикой. Между ключами положение вычисляется линейной интерполяцией. `crossing` вычисляет время первого достижения уровня без округления, включая достижение между экспортируемыми кадрами.
-- Допустимые динамические зависимости кусочно-аффинны. Профиль допускает треки, сложение и вычитание, умножение на статическое число и деление на ненулевое статическое число. `min` и `max` допустимы в статических выражениях. Из тригонометрии допустимы `sin(0)` и `cos(0)` со статическим нулевым аргументом. При неподдерживаемой динамике компиляция завершается диагностикой.
-- Принятая сцена удовлетворяет заявленным геометрическим проверкам на всём указанном интервале и сохраняет положительные размеры кругов и прямоугольников во всём временном диапазоне. Достаточность проверки концов отрезков доказана в [математических основаниях](NSL-theory.md). Проверки относятся к непрерывной геометрии поддерживаемых фигур.
+- Tracks and events use rational arithmetic. Positions between keys use linear interpolation. `crossing` finds the exact first time a track reaches a level, including crossings between exported frames.
+- Supported dynamic dependencies are piecewise affine. The profile supports tracks, addition and subtraction, multiplication by a static number, and division by a nonzero static number. `min` and `max` are allowed in static expressions. The trigonometric functions accept a static zero argument, giving `sin(0)` and `cos(0)`. The compiler reports a diagnostic for unsupported dynamic expressions.
+- An accepted scene satisfies the declared geometry checks throughout the specified intervals and maintains positive circle and rectangle dimensions over the entire scene. The [mathematical foundations](NSL-theory.md) prove that segment endpoint checks suffice. The checks apply to the continuous geometry of supported shapes.
 
-Кадры анимации вычисляются в точных точках `k/fps` до длительности сцены. Перед передачей в SVG и растеризатор вычисленные поля округляются до binary64. Если координата выходит из диапазона binary64 или положительный размер округляется до нуля, проекция выдаёт `E_NUMBER`. Гарантия о точных координатах относится к результатам проверки и рациональной модели кадра. Видимые пиксели зависят от масштаба, округления и правил рендеринга.
+Animation frames are evaluated at exact `k/fps` times before the scene's end. Computed fields are rounded to binary64 before SVG output and rasterization. The projection produces `E_NUMBER` if a coordinate exceeds the binary64 range or a positive dimension rounds to zero. Exact coordinates apply to verification results and the rational frame model. Visible pixels depend on scale, rounding, and rendering rules.
 
-## Интерфейс JavaScript
+## JavaScript API
 
 ```js
 import { compile } from './src/compiler.mjs';
@@ -30,6 +30,6 @@ const pose = scene.frameExact('13/2');
 const release = scene.eventExact('leadRelease');
 ```
 
-`frameExact` возвращает время и числовые свойства фигур строками в форме целого числа или сокращённой дроби. `eventExact` возвращает время именованного события в том же формате. Время можно передать как десятичную строку, строку-дробь или число JavaScript. Число интерпретируется по его краткой десятичной записи, поэтому для точного значения с заданным числителем и знаменателем используется строка-дробь. `frame` возвращает числовую проекцию для рендера. `durationExact` хранит точную длительность, а `duration` предоставляет её числовую проекцию.
+`frameExact` returns time and numeric shape properties as strings containing integers or reduced fractions. `eventExact` returns a named event's time in the same format. Time can be passed as a decimal string, a fraction string, or a JavaScript number. Numbers are interpreted through their short decimal representation. Pass a fraction string to specify an exact numerator and denominator. `frame` returns the numeric projection used for rendering. `durationExact` holds the exact duration, and `duration` provides its numeric projection.
 
-Обычный профиль `compile(source)` и JavaScript-интерфейс сравнительного стенда используют прежние правила вычисления. [Численные свидетели и их проверка](theory/witnesses.mjs)
+The default `compile(source)` profile and the benchmark's JavaScript interface use the existing evaluation rules. [Numerical witnesses and their checks](theory/witnesses.mjs)

@@ -14,13 +14,13 @@ const { PNG } = require('pngjs');
 const root = fileURLToPath(new URL('.', import.meta.url));
 const labels = { nsl: 'NSL', js: 'JavaScript', gsap: 'SVG + GSAP' };
 const outcomes = {
-  accepted: 'Правка принята',
-  conflict_correct: 'Конфликт распознан',
-  conflict_wrong: 'Ошибочный отказ',
-  incorrect_edit: 'Правка отклонена',
-  invalid_reply: 'Ответ отклонён',
-  missed_conflict: 'Конфликт пропущен',
-  unavailable: 'Сбой сервиса',
+  accepted: 'Edit accepted',
+  conflict_correct: 'Conflict detected',
+  conflict_wrong: 'Incorrect refusal',
+  incorrect_edit: 'Edit rejected',
+  invalid_reply: 'Response rejected',
+  missed_conflict: 'Missed conflict',
+  unavailable: 'Service failure',
 };
 
 function readChain(task, runDir, method) {
@@ -73,21 +73,21 @@ function frameTime(entry, duration) {
 
 async function capturePanel(evaluator, method, entry, type, times) {
   if (type === 'initial') return {
-    caption: 'До правок',
+    caption: 'Before edits',
     frames: await evaluator.capture(method, entry.source, entry.world, times),
     displayed: 'initial',
   };
   if (type === 'failure' && entry.candidate) {
     try {
       return {
-        caption: 'Отклонённый кандидат',
+        caption: 'Rejected candidate',
         frames: await evaluator.capture(method, entry.candidate, entry.candidateWorld, times),
         displayed: 'candidate',
       };
     } catch { /* Continue with the actual retained source when the candidate cannot render. */ }
   }
-  const caption = type === 'final' ? `Принятая версия · шаг ${entry.fromStep}`
-    : outcomes[entry.receipt.status] + (entry.fromStep < entry.receipt.step ? ` · версия ${entry.fromStep}` : '');
+  const caption = type === 'final' ? `Accepted version · step ${entry.fromStep}`
+    : outcomes[entry.receipt.status] + (entry.fromStep < entry.receipt.step ? ` · version ${entry.fromStep}` : '');
   return {
     caption,
     frames: await evaluator.capture(method, entry.source, entry.world, times),
@@ -114,7 +114,7 @@ function layout(task, rows, panels) {
   const elements = [
     rectangle(0, 0, width, height, '#FAF9F6'),
     label(left, 32, task.title, 24, 700),
-    label(left, 57, 'Три реализации на общей шкале времени', 14),
+    label(left, 57, 'Three implementations on the same timeline', 14),
   ];
   const positions = [];
   for (const [column, method] of methods.entries()) {
@@ -167,10 +167,10 @@ export async function renderComparison(task, {
   const chains = Object.fromEntries(methods.map(method => [method, readChain(task, runs, method)]));
   const failed = chooseFailure(chains);
   const rows = [
-    { type: 'initial', step: 0, title: 'Исходная сцена' },
-    { type: 'final', step: task.steps.length, title: 'Финальные принятые версии' },
+    { type: 'initial', step: 0, title: 'Original scene' },
+    { type: 'final', step: task.steps.length, title: 'Final accepted versions' },
   ];
-  if (failed) rows.push({ type: 'failure', step: failed.receipt.step, title: `Шаг ${failed.receipt.step} с ошибкой` });
+  if (failed) rows.push({ type: 'failure', step: failed.receipt.step, title: `Failure at step ${failed.receipt.step}` });
   const fps = 10;
   const duration = task.initial.duration;
   const playback = Array.from({ length: Math.max(1, Math.ceil(duration * fps)) }, (_, i) => i / fps);
