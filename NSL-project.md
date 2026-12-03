@@ -23,7 +23,10 @@ node src/cli.mjs project preview project.json final.mp4
 | `events` | Named times in seconds |
 | `shots` | Cuts, cameras, and optional reorderable groups |
 | `attachments` | Optional intervals that align two world anchors |
+| `points` | Optional editable named points in world coordinates |
+| `contacts` | Optional two-joint constraints for supports and reaches |
 | `conditions` | Optional precedence constraints with a minimum gap in seconds |
+| `visibility` | Optional screen-space and foreground checks for named action anchors |
 | `minShotDuration` | Minimum time between adjacent cuts, default 0.25 seconds |
 
 An asset has `layers`, optional `paints`, and optional `anchors`. A layer has an `id`, a list of `shapes`, and optional `parent` and `transform`. Layer declaration order sets the paint order. Parent links supply transform and opacity inheritance. An anchor such as `{ "layer": "hand", "x": 7, "y": 2 }` gives a named local point. Drawing primitives use SVG geometry for paths, rectangles, ellipses, circles, lines, polylines, and polygons. A shape may reference a linear or radial paint with `"fill": "@paintName"`.
@@ -47,4 +50,51 @@ Keys, cuts, and attachment endpoints accept a number, an event name, or `{ "even
 
 A shot's `camera` specifies top-left `x`, `y`, and visible world `width`. Output aspect ratio determines its height. An optional `moveTo` changes the camera smoothly over the shot. Within each contiguous run of the same `group`, the compiler sorts cuts by resolved start time. A group that moves past a neighbouring cut, or leaves any shot too short, makes the patch invalid. A shot can also declare `"cues": [{ "event": "gullAlert", "before": 0.35, "after": 0.5 }]` to protect its viewing window. The compiler rejects edits that shorten either margin. A patch can explicitly move the neighbouring locked cut to make room.
 
-An actor can use a `path` with `{ "at": 0, "x": 25, "y": 40 }` keys or `{ "at": "catch", "to": "courier.hand", "anchor": "grip" }` keys. A destination key evaluates the named world anchor at its own time and aligns the optional local anchor to it. An attachment `{ "actor": "boat", "anchor": "grip", "to": "courier.hand", "start": "catch", "end": "release" }` maintains this alignment at each time in its interval. Matching path keys supply the approach and release positions. With continuous source and target tracks these joins are position-continuous. Actor dependencies must be acyclic. Visibility, rotation, articulation, occlusion, and artistic consistency remain authored.
+An actor can use a `path` with `{ "at": 0, "x": 25, "y": 40 }` keys or `{ "at": "catch", "to": "courier.hand", "anchor": "grip" }` keys. A destination key evaluates the named world anchor at its own time and aligns the optional local anchor to it. An attachment `{ "actor": "boat", "anchor": "grip", "to": "courier.hand", "start": "catch", "end": "release" }` maintains this alignment at each time in its interval. Matching path keys supply the approach and release positions. With continuous source and target tracks these joins are position-continuous. Actor dependencies must be acyclic.
+
+## Supports and reaches
+
+```json
+{
+  "points": {
+    "footing": { "x": 40, "y": 65 },
+    "pickup": { "x": 82, "y": 41 }
+  },
+  "contacts": [
+    { "id": "brace", "actor": "worker", "anchor": "sole", "chain": ["thigh", "shin"], "to": "footing",
+      "start": 1.2, "end": 2.4, "approach": 0.2, "release": 0.2 },
+    { "id": "reach", "actor": "worker", "anchor": "hand", "chain": ["upperArm", "forearm"], "to": "pickup",
+      "start": "catch", "approach": 0.25, "release": 0.3 }
+  ]
+}
+```
+
+A contact rotates two existing joint layers so the source anchor reaches a named point or an `actor.anchor` on another actor. The second joint must be a direct child of the first and the anchor must belong to its subtree. The first joint needs equal nonzero absolute scales. Parent transforms can include reflection and nonuniform scaling. The solver preserves the links' local geometry and the authored root motion. Independent limbs can stay engaged at the same time.
+
+The target is held from `start` through `end`. Omitting `end` makes the hold instantaneous. Optional `approach` and `release` times blend between the authored and contact poses. Optional `bend` selects either world-space bend direction with `1` or `-1`. The default follows the authored bend. A contact locates its named point. A planted sole's angle, surface collision, and weight distribution remain authored.
+
+A grasp combines a hand contact with the prop's existing attachment to that hand. Changing only the target point recomputes the hand pose, prop approach, and attached prop placement.
+
+```json
+{
+  "revision": 0,
+  "ops": [{ "op": "setPoint", "id": "pickup", "value": { "x": 71, "y": 47 } }]
+}
+```
+
+The compiler checks reachability on the output frame lattice and at contact and transition endpoints. An unreachable sample or overlapping use of the same joint subtree rejects the patch. At rendering time the solver evaluates the requested time directly. The compile-time coverage is limited to the sampled times.
+
+## Action visibility
+
+```json
+{
+  "visibility": [
+    { "id": "showGrip", "target": "worker.wrist", "start": "catch", "end": { "event": "catch", "offset": 0.4 },
+      "margin": 12, "radius": 4, "minInk": 0.75, "occluders": ["prop", "counter.front"], "maxCoverage": 0.25 }
+  ]
+}
+```
+
+The compiler projects the target anchor and an optional pixel-radius aperture through the actual camera. `margin` is the minimum distance in output pixels from the aperture to a frame edge. `minOpacity` checks the effective target layer opacity and defaults to 0.05. If supplied, `occluders` names actor instances or `actor.layer` items. Only their paint that comes after the target contributes to foreground coverage, as rasterized from the same SVG geometry. `maxCoverage` limits average foreground alpha and defaults to 0.25. Optional `minInk` checks the average target ink that remains visible through those occluders.
+
+Checks sample output frame times and both interval endpoints. An omitted `end` checks one instant. Inspect reports the measured minima and maxima. A failing sample identifies the rule and time and preserves the accepted project. The rule measures declared regions and foreground layers. The readability of the full action remains a visual judgment.

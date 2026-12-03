@@ -331,7 +331,7 @@ export function poseDrawnAsset(compiled, root = {}, parts = {}) {
     assert(Number.isFinite(point.x) && Number.isFinite(point.y), `pose ${compiled.id}.${anchor.id}`, 'anchor overflow');
     return [anchor.id, point];
   }));
-  return { compiled, matrices, anchors, opacity };
+  return { compiled, rootMatrix: rootPose, matrices, anchors, opacity };
 }
 
 export function drawDrawnAsset({ compiled, matrices, opacity }, prefix = compiled.id, viewport) {

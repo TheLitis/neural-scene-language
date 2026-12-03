@@ -1,4 +1,6 @@
 import { compileDrawnAsset, DRAWN_TRANSFORM_FIELDS, drawDrawnAsset, poseDrawnAsset } from './drawn-art.mjs';
+import { compileContactChain, solveContactChain } from './project-contact.mjs';
+import { checkVisibility, compileVisibility } from './project-visibility.mjs';
 import { rational as q } from './rational.mjs';
 
 const namePattern = /^[A-Za-z_][\w-]*$/;
@@ -87,6 +89,37 @@ function interval(timeline, time) {
 
 function mix(a, b, weight) {
   return a * (1 - weight) + b * weight;
+}
+
+function point(value, label) {
+  const { x, y } = object(value, label);
+  return { x: number(x, `${label}.x`), y: number(y, `${label}.y`) };
+}
+
+function contactWeight({ enter, from, until, leave }, at) {
+  if (at < enter || at > leave) return 0;
+  if (at < from) return easings.smooth((at - enter) / (from - enter));
+  if (at > until) return easings.smooth((leave - at) / (leave - until));
+  return 1;
+}
+
+function layerDescends(layers, part, ancestor) {
+  for (let id = part; id !== undefined; id = layers.get(id).parent) {
+    if (id === ancestor) return true;
+  }
+  return false;
+}
+
+function contactSamples(contact, fps) {
+  const { enter, from, until, leave } = contact;
+  const samples = new Set([enter, from, until, leave]);
+  const firstFrame = Math.ceil(enter * fps);
+  const endFrame = Math.ceil(leave * fps);
+  assert(Number.isSafeInteger(endFrame), `Contact ${contact.id} exceeds the supported frame index`);
+  for (let frame = firstFrame; frame < endFrame; frame++) {
+    samples.add(frame / fps);
+  }
+  return samples;
 }
 
 function camera(value, width, aspect, label) {
@@ -206,6 +239,8 @@ export function compileProject(source) {
   }));
   const actors = named(project.actors, 'actor');
   const compiled = new Map();
+  const points = new Map(Object.entries(object(project.points ?? {}, 'Points')).map(([id, value]) =>
+    [name(id, 'Point id'), point(value, `Point ${id}`)]));
   function link(value, label) {
     const parts = typeof value === 'string' ? value.split('.') : [];
     assert(parts.length === 2, `${label} must reference actor.anchor`);
@@ -237,7 +272,7 @@ export function compileProject(source) {
       if (frame.anchor !== undefined) link(`${id}.${frame.anchor}`, `${id} path anchor`);
       return { target: link(frame.to, `${id} path destination`), anchor: frame.anchor };
     });
-    compiled.set(id, { root, parts, tracks, path, asset, attachments: [] });
+    compiled.set(id, { root, parts, tracks, path, asset, attachments: [], contacts: [] });
   }
   for (const item of list(project.attachments ?? [], 'Attachments')) {
     const { actor, anchor, to, start, end } = object(item, 'Attachment');
@@ -256,6 +291,43 @@ export function compileProject(source) {
     }
     body.attachments.push({ anchor, target, from: q.toNumber(from), until: q.toNumber(until) });
   }
+  for (const [id, spec] of named(project.contacts ?? [], 'contact')) {
+    const label = `Contact ${id}`;
+    const { actor, anchor, chain, to, start, end = start, approach = 0, release = 0, bend } = spec;
+    const sourceAnchor = link(`${actor}.${anchor}`, label);
+    const target = points.has(to) ? { point: points.get(to) } : link(to, `${label} target`);
+    const body = compiled.get(actor);
+    const solver = compileContactChain(body.asset.art, sourceAnchor.anchor, chain, label);
+    const first = stamp(start, `${label} start`);
+    const last = stamp(end, `${label} end`);
+    assert(q.cmp(first, last) <= 0, `${label} ends before it starts`);
+    assert(number(approach, `${label} approach`) >= 0 && number(release, `${label} release`) >= 0,
+      `${label} fades must be nonnegative`);
+    assert(bend === undefined || bend === 1 || bend === -1, `${label} bend must be 1 or -1`);
+    const from = q.toNumber(first);
+    const until = q.toNumber(last);
+    const enter = q.toNumber(bounded(q.sub(first, q.from(approach)), `${label} approach`));
+    const leave = q.toNumber(bounded(q.add(last, q.from(release)), `${label} release`));
+    const layers = new Map(body.asset.spec.layers.map(layer => [layer.id, layer]));
+    const controlsAnchor = anchorId => layerDescends(layers, body.asset.spec.anchors[anchorId].layer, chain[0]);
+    for (const key of body.path ?? []) {
+      assert(key.anchor === undefined || !controlsAnchor(key.anchor) || key.time < enter || key.time > leave,
+        `${label} cannot control an anchor used to place the same actor's root on its path`);
+    }
+    for (const attachment of body.attachments) {
+      assert(attachment.until < enter || attachment.from > leave || !controlsAnchor(attachment.anchor),
+        `${label} cannot control an anchor used to attach the same actor's root`);
+    }
+    for (const other of body.contacts) {
+      const overlap = other.enter <= leave && other.leave >= enter;
+      assert(!overlap || (!layerDescends(layers, chain[0], other.upper) && !layerDescends(layers, other.upper, chain[0])),
+        `${label} overlaps the joints controlled by contact ${other.id}`);
+    }
+    body.contacts.push({ id, anchor, target, solver, upper: chain[0], from, until, enter, leave, bend });
+  }
+  const visibilityChecks = compileVisibility(project.visibility, {
+    stamp, link, actors, layers: id => compiled.get(id).asset.art.layerIds,
+  });
   const done = new Set();
   const visiting = new Set();
   function visit(id) {
@@ -265,6 +337,7 @@ export function compileProject(source) {
     const body = compiled.get(id);
     body.path?.forEach(key => { if (key.target) visit(key.target.actor); });
     body.attachments.forEach(({ target }) => visit(target.actor));
+    body.contacts.forEach(({ target }) => { if (target.actor) visit(target.actor); });
     body.attachments.sort((a, b) => a.from - b.from);
     for (let i = 0; i < body.attachments.length; i++) {
       const hold = body.attachments[i];
@@ -276,7 +349,7 @@ export function compileProject(source) {
   }
   for (const id of actors.keys()) visit(id);
 
-  function frame(time) {
+  function evaluateFrame(time, onlyActor) {
     assert(Number.isFinite(time) && time >= 0 && time <= duration, 'Frame time is outside the episode');
     const poses = new Map();
     function transforms(body, at) {
@@ -307,7 +380,7 @@ export function compileProject(source) {
       const cacheKey = `${id}:${at}`;
       if (poses.has(cacheKey)) return poses.get(cacheKey);
       const body = compiled.get(id);
-      const { root, parts } = transforms(body, at);
+      let { root, parts } = transforms(body, at);
       const attachment = body.attachments.find(hold => at >= hold.from && at <= hold.until);
       if (attachment) {
         const target = atAnchor(attachment.target, at);
@@ -321,6 +394,25 @@ export function compileProject(source) {
         root.x = mix(start.x, end.x, weight);
         root.y = mix(start.y, end.y, weight);
       }
+      for (const contact of body.contacts) {
+        const weight = contactWeight(contact, at);
+        if (weight === 0) continue;
+        const label = `Contact ${contact.id} at ${at.toFixed(5)}s`;
+        const target = contact.target.point ?? atAnchor(contact.target, at);
+        const posed = poseDrawnAsset(body.asset.art, root, parts);
+        const base = posed.anchors[contact.anchor];
+        const goal = { x: mix(base.x, target.x, weight), y: mix(base.y, target.y, weight) };
+        const solved = solveContactChain(posed, parts, contact.solver, goal, contact.bend, label);
+        if (contact.bend !== undefined && weight < 1) {
+          // An explicit bend may be on the other side of the authored limb.
+          // Rotate toward it during the transition so the first frame cannot flip.
+          for (const layer of [contact.solver.upper, contact.solver.lower]) {
+            const authored = (parts[layer.id]?.rotation ?? layer.transform.rotation ?? 0) % 360;
+            solved[layer.id].rotation = mix(authored, solved[layer.id].rotation, weight);
+          }
+        }
+        parts = solved;
+      }
       const result = poseDrawnAsset(body.asset.art, root, parts);
       poses.set(cacheKey, result);
       return result;
@@ -329,9 +421,21 @@ export function compileProject(source) {
     const weight = easings.smooth((time - shot.start) / (shot.end - shot.start));
     const viewport = Object.fromEntries(Object.keys(shot.from).map(key =>
       [key, mix(shot.from[key], shot.move[key], weight)]));
-    const drawn = [...actors.keys()].map(id => [id, pose(id, time)]);
+    const drawn = (onlyActor === undefined ? [...actors.keys()] : [onlyActor]).map(id => [id, pose(id, time)]);
     return { time, shot: shot.id, viewport, drawn };
   }
+
+  const frame = time => evaluateFrame(time);
+  const contactReport = [];
+  for (const [id, body] of compiled) {
+    for (const contact of body.contacts) {
+      const samples = contactSamples(contact, fps);
+      for (const time of samples) evaluateFrame(time, id);
+      contactReport.push({ id: contact.id, source: `${id}.${contact.anchor}`, start: contact.from, end: contact.until,
+        samples: samples.size });
+    }
+  }
+  const visibility = checkVisibility(visibilityChecks, frame, { width, height, fps });
 
   function svg(time, prefix = 'frame') {
     const { viewport, drawn } = frame(time);
@@ -350,6 +454,9 @@ export function compileProject(source) {
       events: Object.fromEntries([...events].map(([id, value]) => [id, q.toNumber(value)])),
       actors: [...actors.keys()],
       shots: shots.map(({ id, group, start, end }) => ({ id, group, start, end })),
+      ...(points.size ? { points: Object.fromEntries([...points].map(([id, value]) => [id, { ...value }])) } : {}),
+      ...(contactReport.length ? { contacts: structuredClone(contactReport) } : {}),
+      ...(visibility.length ? { visibility: structuredClone(visibility) } : {}),
     }),
   };
 }
@@ -369,6 +476,10 @@ export function patchProject(current, edit) {
       case 'setEvent':
         assert(Object.hasOwn(project.events, id), `Unknown event ${id}`);
         project.events[id] = value;
+        break;
+      case 'setPoint':
+        assert(project.points && Object.hasOwn(project.points, id), `Unknown point ${id}`);
+        project.points[id] = point(value, id);
         break;
       case 'setAsset':
         Object.defineProperty(project.assets, id, { value, enumerable: true, configurable: true, writable: true });
