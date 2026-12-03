@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "kind": { "type": "string", "enum": ["edit", "conflict"] },
+    "source": { "type": "string" },
+    "conflicts": { "type": "array", "items": { "type": "string" } },
+    "explanation": { "type": "string" }
+  },
+  "required": ["kind", "source", "conflicts", "explanation"]
+}
