@@ -56,3 +56,13 @@ node benchmark/episode/preview-pair.mjs paper-passage-media
 ```
 
 The media runner requires FFmpeg. It produces the original, automatically retimed, and corrected clips along with randomized A/B labels. The [machine-readable audit](edits.json) records cut times, guard outcomes, and contact measurements.
+
+## Contact editing demonstration
+
+The [three-second comparison](contacts-demo.mjs) uses the frozen NSL episode's rig, camera, and authored keyframes. Its common project data adds a boot support, a hand reach, and visibility rules around the cuff and paper boat. A single `setPoint` patch moves the catch from `(1428, 425)` to `(1399, 443)` in scene coordinates. The same solver adjusts both arm joints, and the prop's authored attachment follows the hand.
+
+```sh
+node benchmark/episode/contacts-demo.mjs paper-passage-contacts
+```
+
+The script writes a labeled MP4, a still at contact, and a JSON audit. Pass `--audit-only` to validate the before/after pair without FFmpeg. The audit measures support point drift over the planted interval, hand-to-boat separation until release, and protected visibility at each sampled frame and interval boundary.
