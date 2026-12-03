@@ -1,0 +1,10 @@
+{
+  "kind": "edit",
+  "changes": [
+    {
+      "old": "\"handoff\": { \"x\": 612, \"y\": 361 }",
+      "next": "\"handoff\": { \"x\": 638, \"y\": 375 }"
+    }
+  ],
+  "reason": ""
+}

@@ -1,0 +1,16 @@
+{
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "timeoutMs": 240000,
+  "outputLimits": {
+    "draft": 12000,
+    "revision": 12000,
+    "edit": 4000
+  },
+  "methods": [
+    "nsl",
+    "svg-js",
+    "js-api"
+  ],
+  "commonBriefSha256": "a459f948cd073bbb4fffaf2244c7d332b6721ea13f44752b766c54dfd5109a4c"
+}

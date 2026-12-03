@@ -1,0 +1,1 @@
+{"kind":"edit","changes":[{"old":"d.point(\"exchangeGlass\", 612, 361);","next":"d.point(\"exchangeGlass\", 638, 375);"}],"reason":""}

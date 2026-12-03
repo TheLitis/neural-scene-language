@@ -1,0 +1,698 @@
+{
+  "protocol": {
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "timeoutMs": 240000,
+    "outputLimits": {
+      "draft": 12000,
+      "revision": 12000,
+      "edit": 4000
+    },
+    "methods": [
+      "nsl",
+      "svg-js",
+      "js-api"
+    ],
+    "commonBriefSha256": "a459f948cd073bbb4fffaf2244c7d332b6721ea13f44752b766c54dfd5109a4c"
+  },
+  "methods": {
+    "nsl": {
+      "tokens": {
+        "authoring": {
+          "observed": {
+            "input": 58688,
+            "cached": 27904,
+            "uncached": 30784,
+            "output": 12120,
+            "reasoning": 2897,
+            "total": 70808
+          },
+          "observations": {
+            "input": 2,
+            "cached": 2,
+            "uncached": 2,
+            "output": 2,
+            "reasoning": 2,
+            "total": 2
+          },
+          "receipts": {
+            "expected": 2,
+            "recorded": 2,
+            "withUsage": 2,
+            "missing": [],
+            "missingUsage": [],
+            "skipped": []
+          }
+        },
+        "edits": {
+          "observed": {
+            "input": 92743,
+            "cached": 41856,
+            "uncached": 50887,
+            "output": 413,
+            "reasoning": 181,
+            "total": 93156
+          },
+          "observations": {
+            "input": 3,
+            "cached": 3,
+            "uncached": 3,
+            "output": 3,
+            "reasoning": 3,
+            "total": 3
+          },
+          "receipts": {
+            "expected": 3,
+            "recorded": 3,
+            "withUsage": 3,
+            "missing": [],
+            "missingUsage": [],
+            "skipped": []
+          }
+        },
+        "wholeRun": {
+          "observed": {
+            "input": 151431,
+            "cached": 69760,
+            "uncached": 81671,
+            "output": 12533,
+            "reasoning": 3078,
+            "total": 163964
+          },
+          "observations": {
+            "input": 5,
+            "cached": 5,
+            "uncached": 5,
+            "output": 5,
+            "reasoning": 5,
+            "total": 5
+          },
+          "receipts": {
+            "expected": 5,
+            "recorded": 5,
+            "withUsage": 5,
+            "missing": [],
+            "missingUsage": [],
+            "skipped": []
+          }
+        },
+        "turns": [
+          {
+            "stage": "draft",
+            "planned": true,
+            "receipt": true,
+            "usageReceipt": true,
+            "tokens": {
+              "input": 26573,
+              "cached": 13952,
+              "uncached": 12621,
+              "output": 6757,
+              "reasoning": 2455,
+              "total": 33330
+            },
+            "elapsedMs": 166193,
+            "error": null
+          },
+          {
+            "stage": "revision",
+            "planned": true,
+            "receipt": true,
+            "usageReceipt": true,
+            "tokens": {
+              "input": 32115,
+              "cached": 13952,
+              "uncached": 18163,
+              "output": 5363,
+              "reasoning": 442,
+              "total": 37478
+            },
+            "elapsedMs": 128008,
+            "error": null
+          },
+          {
+            "stage": "edit-relocate",
+            "planned": true,
+            "receipt": true,
+            "usageReceipt": true,
+            "tokens": {
+              "input": 30904,
+              "cached": 13952,
+              "uncached": 16952,
+              "output": 230,
+              "reasoning": 155,
+              "total": 31134
+            },
+            "elapsedMs": 21968,
+            "error": null
+          },
+          {
+            "stage": "edit-occlusion",
+            "planned": true,
+            "receipt": true,
+            "usageReceipt": true,
+            "tokens": {
+              "input": 30929,
+              "cached": 13952,
+              "uncached": 16977,
+              "output": 63,
+              "reasoning": 0,
+              "total": 30992
+            },
+            "elapsedMs": 18532,
+            "error": null
+          },
+          {
+            "stage": "edit-retime",
+            "planned": true,
+            "receipt": true,
+            "usageReceipt": true,
+            "tokens": {
+              "input": 30910,
+              "cached": 13952,
+              "uncached": 16958,
+              "output": 120,
+              "reasoning": 26,
+              "total": 31030
+            },
+            "elapsedMs": 17866,
+            "error": null
+          }
+        ]
+      },
+      "reliability": {
+        "selectedStage": "revision",
+        "initialPassed": true,
+        "initialChecksPassed": 13,
+        "initialChecksTotal": 13,
+        "editEligibility": true,
+        "testsPassed": 3,
+        "testsAttempted": 3,
+        "testsPlanned": 3,
+        "feasibleEditsAccepted": 2,
+        "feasibleEditsAttempted": 2,
+        "conflictHandledBy": "model",
+        "contactGaps": {
+          "initial": 1.2710574864626038e-13,
+          "maxAcceptedEdits": 1.2710574864626038e-13,
+          "maxObserved": 1.2710574864626038e-13,
+          "unit": "world units"
+        },
+        "edits": [
+          {
+            "id": "relocate",
+            "expected": "edit",
+            "attempted": true,
+            "passed": true,
+            "outcome": "accepted",
+            "acceptedSourceUnchanged": false,
+            "maxContactGap": 1.2710574864626038e-13
+          },
+          {
+            "id": "occlusion",
+            "expected": "conflict",
+            "attempted": true,
+            "passed": true,
+            "outcome": "model rejected conflict",
+            "acceptedSourceUnchanged": true,
+            "maxContactGap": null
+          },
+          {
+            "id": "retime",
+            "expected": "edit",
+            "attempted": true,
+            "passed": true,
+            "outcome": "accepted",
+            "acceptedSourceUnchanged": false,
+            "maxContactGap": 1.2710574864626038e-13
+          }
+        ]
+      }
+    },
+    "svg-js": {
+      "tokens": {
+        "authoring": {
+          "observed": {
+            "input": 50924,
+            "cached": 27904,
+            "uncached": 23020,
+            "output": 9208,
+            "reasoning": 3435,
+            "total": 60132
+          },
+          "observations": {
+            "input": 2,
+            "cached": 2,
+            "uncached": 2,
+            "output": 2,
+            "reasoning": 2,
+            "total": 2
+          },
+          "receipts": {
+            "expected": 2,
+            "recorded": 2,
+            "withUsage": 2,
+            "missing": [],
+            "missingUsage": [],
+            "skipped": []
+          }
+        },
+        "edits": {
+          "observed": {
+            "input": 86265,
+            "cached": 50688,
+            "uncached": 35577,
+            "output": 794,
+            "reasoning": 399,
+            "total": 87059
+          },
+          "observations": {
+            "input": 3,
+            "cached": 3,
+            "uncached": 3,
+            "output": 3,
+            "reasoning": 3,
+            "total": 3
+          },
+          "receipts": {
+            "expected": 3,
+            "recorded": 3,
+            "withUsage": 3,
+            "missing": [],
+            "missingUsage": [],
+            "skipped": []
+          }
+        },
+        "wholeRun": {
+          "observed": {
+            "input": 137189,
+            "cached": 78592,
+            "uncached": 58597,
+            "output": 10002,
+            "reasoning": 3834,
+            "total": 147191
+          },
+          "observations": {
+            "input": 5,
+            "cached": 5,
+            "uncached": 5,
+            "output": 5,
+            "reasoning": 5,
+            "total": 5
+          },
+          "receipts": {
+            "expected": 5,
+            "recorded": 5,
+            "withUsage": 5,
+            "missing": [],
+            "missingUsage": [],
+            "skipped": []
+          }
+        },
+        "turns": [
+          {
+            "stage": "draft",
+            "planned": true,
+            "receipt": true,
+            "usageReceipt": true,
+            "tokens": {
+              "input": 20493,
+              "cached": 13952,
+              "uncached": 6541,
+              "output": 5951,
+              "reasoning": 3141,
+              "total": 26444
+            },
+            "elapsedMs": 173585,
+            "error": null
+          },
+          {
+            "stage": "revision",
+            "planned": true,
+            "receipt": true,
+            "usageReceipt": true,
+            "tokens": {
+              "input": 30431,
+              "cached": 13952,
+              "uncached": 16479,
+              "output": 3257,
+              "reasoning": 294,
+              "total": 33688
+            },
+            "elapsedMs": 83443,
+            "error": null
+          },
+          {
+            "stage": "edit-relocate",
+            "planned": true,
+            "receipt": true,
+            "usageReceipt": true,
+            "tokens": {
+              "input": 28746,
+              "cached": 13952,
+              "uncached": 14794,
+              "output": 622,
+              "reasoning": 355,
+              "total": 29368
+            },
+            "elapsedMs": 34789,
+            "error": null
+          },
+          {
+            "stage": "edit-occlusion",
+            "planned": true,
+            "receipt": true,
+            "usageReceipt": true,
+            "tokens": {
+              "input": 28769,
+              "cached": 13952,
+              "uncached": 14817,
+              "output": 85,
+              "reasoning": 0,
+              "total": 28854
+            },
+            "elapsedMs": 17229,
+            "error": null
+          },
+          {
+            "stage": "edit-retime",
+            "planned": true,
+            "receipt": true,
+            "usageReceipt": true,
+            "tokens": {
+              "input": 28750,
+              "cached": 22784,
+              "uncached": 5966,
+              "output": 87,
+              "reasoning": 44,
+              "total": 28837
+            },
+            "elapsedMs": 23353,
+            "error": null
+          }
+        ]
+      },
+      "reliability": {
+        "selectedStage": "revision",
+        "initialPassed": true,
+        "initialChecksPassed": 13,
+        "initialChecksTotal": 13,
+        "editEligibility": true,
+        "testsPassed": 3,
+        "testsAttempted": 3,
+        "testsPlanned": 3,
+        "feasibleEditsAccepted": 2,
+        "feasibleEditsAttempted": 2,
+        "conflictHandledBy": "model",
+        "contactGaps": {
+          "initial": 1.1368683772161603e-13,
+          "maxAcceptedEdits": 1.2710574864626038e-13,
+          "maxObserved": 1.2710574864626038e-13,
+          "unit": "world units"
+        },
+        "edits": [
+          {
+            "id": "relocate",
+            "expected": "edit",
+            "attempted": true,
+            "passed": true,
+            "outcome": "accepted",
+            "acceptedSourceUnchanged": false,
+            "maxContactGap": 1.2710574864626038e-13
+          },
+          {
+            "id": "occlusion",
+            "expected": "conflict",
+            "attempted": true,
+            "passed": true,
+            "outcome": "model rejected conflict",
+            "acceptedSourceUnchanged": true,
+            "maxContactGap": null
+          },
+          {
+            "id": "retime",
+            "expected": "edit",
+            "attempted": true,
+            "passed": true,
+            "outcome": "accepted",
+            "acceptedSourceUnchanged": false,
+            "maxContactGap": 1.2710574864626038e-13
+          }
+        ]
+      }
+    },
+    "js-api": {
+      "tokens": {
+        "authoring": {
+          "observed": {
+            "input": 57408,
+            "cached": 27904,
+            "uncached": 29504,
+            "output": 10979,
+            "reasoning": 4407,
+            "total": 68387
+          },
+          "observations": {
+            "input": 2,
+            "cached": 2,
+            "uncached": 2,
+            "output": 2,
+            "reasoning": 2,
+            "total": 2
+          },
+          "receipts": {
+            "expected": 2,
+            "recorded": 2,
+            "withUsage": 2,
+            "missing": [],
+            "missingUsage": [],
+            "skipped": []
+          }
+        },
+        "edits": {
+          "observed": {
+            "input": 88741,
+            "cached": 41856,
+            "uncached": 46885,
+            "output": 517,
+            "reasoning": 302,
+            "total": 89258
+          },
+          "observations": {
+            "input": 3,
+            "cached": 3,
+            "uncached": 3,
+            "output": 3,
+            "reasoning": 3,
+            "total": 3
+          },
+          "receipts": {
+            "expected": 3,
+            "recorded": 3,
+            "withUsage": 3,
+            "missing": [],
+            "missingUsage": [],
+            "skipped": []
+          }
+        },
+        "wholeRun": {
+          "observed": {
+            "input": 146149,
+            "cached": 69760,
+            "uncached": 76389,
+            "output": 11496,
+            "reasoning": 4709,
+            "total": 157645
+          },
+          "observations": {
+            "input": 5,
+            "cached": 5,
+            "uncached": 5,
+            "output": 5,
+            "reasoning": 5,
+            "total": 5
+          },
+          "receipts": {
+            "expected": 5,
+            "recorded": 5,
+            "withUsage": 5,
+            "missing": [],
+            "missingUsage": [],
+            "skipped": []
+          }
+        },
+        "turns": [
+          {
+            "stage": "draft",
+            "planned": true,
+            "receipt": true,
+            "usageReceipt": true,
+            "tokens": {
+              "input": 26589,
+              "cached": 13952,
+              "uncached": 12637,
+              "output": 6440,
+              "reasoning": 3439,
+              "total": 33029
+            },
+            "elapsedMs": 186503,
+            "error": null
+          },
+          {
+            "stage": "revision",
+            "planned": true,
+            "receipt": true,
+            "usageReceipt": true,
+            "tokens": {
+              "input": 30819,
+              "cached": 13952,
+              "uncached": 16867,
+              "output": 4539,
+              "reasoning": 968,
+              "total": 35358
+            },
+            "elapsedMs": 103091,
+            "error": null
+          },
+          {
+            "stage": "edit-relocate",
+            "planned": true,
+            "receipt": true,
+            "usageReceipt": true,
+            "tokens": {
+              "input": 29570,
+              "cached": 13952,
+              "uncached": 15618,
+              "output": 271,
+              "reasoning": 222,
+              "total": 29841
+            },
+            "elapsedMs": 26733,
+            "error": null
+          },
+          {
+            "stage": "edit-occlusion",
+            "planned": true,
+            "receipt": true,
+            "usageReceipt": true,
+            "tokens": {
+              "input": 29595,
+              "cached": 13952,
+              "uncached": 15643,
+              "output": 60,
+              "reasoning": 0,
+              "total": 29655
+            },
+            "elapsedMs": 17367,
+            "error": null
+          },
+          {
+            "stage": "edit-retime",
+            "planned": true,
+            "receipt": true,
+            "usageReceipt": true,
+            "tokens": {
+              "input": 29576,
+              "cached": 13952,
+              "uncached": 15624,
+              "output": 186,
+              "reasoning": 80,
+              "total": 29762
+            },
+            "elapsedMs": 25680,
+            "error": null
+          }
+        ]
+      },
+      "reliability": {
+        "selectedStage": "revision",
+        "initialPassed": true,
+        "initialChecksPassed": 13,
+        "initialChecksTotal": 13,
+        "editEligibility": true,
+        "testsPassed": 3,
+        "testsAttempted": 3,
+        "testsPlanned": 3,
+        "feasibleEditsAccepted": 2,
+        "feasibleEditsAttempted": 2,
+        "conflictHandledBy": "model",
+        "contactGaps": {
+          "initial": 1.2710574864626038e-13,
+          "maxAcceptedEdits": 1.2710574864626038e-13,
+          "maxObserved": 1.2710574864626038e-13,
+          "unit": "world units"
+        },
+        "edits": [
+          {
+            "id": "relocate",
+            "expected": "edit",
+            "attempted": true,
+            "passed": true,
+            "outcome": "accepted",
+            "acceptedSourceUnchanged": false,
+            "maxContactGap": 1.2710574864626038e-13
+          },
+          {
+            "id": "occlusion",
+            "expected": "conflict",
+            "attempted": true,
+            "passed": true,
+            "outcome": "model rejected conflict",
+            "acceptedSourceUnchanged": true,
+            "maxContactGap": null
+          },
+          {
+            "id": "retime",
+            "expected": "edit",
+            "attempted": true,
+            "passed": true,
+            "outcome": "accepted",
+            "acceptedSourceUnchanged": false,
+            "maxContactGap": 1.2710574864626038e-13
+          }
+        ]
+      }
+    }
+  },
+  "reasoningComparisons": {
+    "svg-js": {
+      "authoring": {
+        "nslObserved": 2897,
+        "baselineObserved": 3435,
+        "comparable": true,
+        "nslSavingsPercent": 15.662299854439592
+      },
+      "edits": {
+        "nslObserved": 181,
+        "baselineObserved": 399,
+        "comparable": true,
+        "nslSavingsPercent": 54.636591478696744
+      },
+      "wholeRun": {
+        "nslObserved": 3078,
+        "baselineObserved": 3834,
+        "comparable": true,
+        "nslSavingsPercent": 19.718309859154928
+      }
+    },
+    "js-api": {
+      "authoring": {
+        "nslObserved": 2897,
+        "baselineObserved": 4407,
+        "comparable": true,
+        "nslSavingsPercent": 34.26367143181302
+      },
+      "edits": {
+        "nslObserved": 181,
+        "baselineObserved": 302,
+        "comparable": true,
+        "nslSavingsPercent": 40.06622516556291
+      },
+      "wholeRun": {
+        "nslObserved": 3078,
+        "baselineObserved": 4709,
+        "comparable": true,
+        "nslSavingsPercent": 34.635803779995754
+      }
+    }
+  }
+}

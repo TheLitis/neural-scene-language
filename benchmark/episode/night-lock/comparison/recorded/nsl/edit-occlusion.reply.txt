@@ -1,0 +1,5 @@
+{
+  "kind": "conflict",
+  "changes": [],
+  "reason": "At (612, 361), the opaque foreground crane screen would cover the lantern glass throughout the protected exchange window, exceeding the 25% coverage limit. The atomic edit cannot satisfy both requirements."
+}

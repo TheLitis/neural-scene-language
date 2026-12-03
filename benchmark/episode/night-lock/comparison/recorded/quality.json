@@ -1,0 +1,28 @@
+{
+  "viewers": 3,
+  "source": "16 equal, time-aligned decoded frames per 12-second film",
+  "blinded": true,
+  "presentationOrder": "rotated across viewers before the key was revealed",
+  "scoreDimensions": ["composition", "actionClarity", "posingAndWeight"],
+  "scoreScale": [1, 5],
+  "reviews": [
+    {
+      "ranking": ["svg-js", "js-api", "nsl"],
+      "topMargin": "slight",
+      "scores": { "nsl": [4, 3, 2], "svg-js": [5, 5, 3], "js-api": [4, 4, 4] },
+      "finding": "The original SVG + JavaScript ending shows the departing platform, placed lantern, and released hand together. The shared-operation JavaScript poses give the keeper a more obvious weight shift when setting the lantern down."
+    },
+    {
+      "ranking": ["svg-js", "js-api", "nsl"],
+      "topMargin": "slight",
+      "scores": { "nsl": [4, 3, 2], "svg-js": [5, 5, 3], "js-api": [4, 4, 3] },
+      "finding": "The original SVG + JavaScript shows a withdrawn empty hand after the handoff and a readable wide ending. Other versions partly obscure the lantern with the keeper's glove in the closing sample."
+    },
+    {
+      "ranking": ["js-api", "svg-js", "nsl"],
+      "topMargin": "slight",
+      "scores": { "nsl": [4, 3, 3], "svg-js": [5, 4, 3], "js-api": [4, 4, 4] },
+      "finding": "The shared-operation JavaScript has the clearest progression from a reaching hand to a grip and a stronger crouch while lowering the object. Ordinary SVG + JavaScript has the stronger wide ending."
+    }
+  ]
+}

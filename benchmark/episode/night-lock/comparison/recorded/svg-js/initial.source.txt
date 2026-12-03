@@ -1,0 +1,210 @@
+api => {
+  const cue = 6.00;
+  const exchange = { x: 612, y: 361 };
+  const berth = { x: 545, y: 458 };
+  const socket = { x: 760, y: 458 };
+  const dockTime = 4.00;
+  const takeHold = cue - 0.25;
+  const letGo = cue + 0.38;
+  const seated = cue + 3.72;
+  const depart = letGo + 0.68;
+  const rad = Math.PI / 180;
+
+  const point = (x, y) => ({ x, y });
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const mix = (a, b, u) => a + (b - a) * u;
+  const between = (a, b, u) => point(mix(a.x, b.x, u), mix(a.y, b.y, u));
+
+  function ease(t, start, end) {
+    const u = clamp((t - start) / (end - start), 0, 1);
+    return u * u * (3 - 2 * u);
+  }
+
+  function beat(t, start, peak, end) {
+    return ease(t, start, peak) * (1 - ease(t, peak, end));
+  }
+
+  function walkingFoot(t, startX, steps) {
+    const foot = point(startX, berth.y);
+    for (const [start, end, distance, lift] of steps) {
+      const u = ease(t - letGo, start, end);
+      foot.x += distance * u;
+      foot.y -= lift * Math.sin(Math.PI * u);
+    }
+    return foot;
+  }
+
+  function pelvis(front, back, x, height, facing) {
+    function lowestReachableHip(foot, hipOffset) {
+      const dx = foot.x - (x + facing * hipOffset);
+      return foot.y - Math.sqrt(Math.max(0, 83.8 * 83.8 - dx * dx));
+    }
+    return point(x, Math.max(
+      (front.y + back.y) / 2 - height,
+      lowestReachableHip(front, 6),
+      lowestReachableHip(back, -10)
+    ));
+  }
+
+  function chain(parts, upper, lower, root, facing, pivot, target, a, b, bend) {
+    const dx = facing * (target.x - root.x) - pivot.x;
+    const dy = target.y - root.y - pivot.y;
+    const d = clamp(Math.hypot(dx, dy), Math.abs(a - b) + 0.00001, a + b - 0.00001);
+    const acos = value => Math.acos(clamp(value, -1, 1));
+    const offset = acos((a * a + d * d - b * b) / (2 * a * d));
+    parts[upper] = { rotation: (Math.atan2(-dx, dy) + bend * offset) / rad };
+    parts[lower] = { rotation: -bend * acos((d * d - a * a - b * b) / (2 * a * b)) / rad };
+  }
+
+  function worker(id, root, facing, front, back, hand, head, farArm, farElbow) {
+    const parts = {
+      head: { rotation: head },
+      backArm: { rotation: farArm },
+      backForearm: { rotation: farElbow }
+    };
+    chain(parts, "thigh", "shin", root, facing, point(6, 0), front, 43, 41, -1);
+    chain(parts, "backThigh", "backShin", root, facing, point(-10, 0), back, 43, 41, -1);
+    chain(parts, "upperArm", "forearm", root, facing, point(12, -57), hand, 55, 52, 1);
+    return { id, asset: id, transform: { ...root, scaleX: facing }, parts };
+  }
+
+  function camera(cx, cy, width) {
+    const height = width * 540 / 960;
+    return {
+      x: clamp(cx - width / 2, 0, 960 - width),
+      y: clamp(cy - height / 2, 0, 540 - height),
+      width
+    };
+  }
+
+  return {
+    inspect() {
+      return {
+        events: { dock: dockTime, keeperGrasps: takeHold, exchange: cue, runnerReleases: letGo, seated },
+        points: { exchange: { ...exchange }, berth: { ...berth }, socket: { ...socket } }
+      };
+    },
+
+    frame(t) {
+      const arrival = ease(t, 0, dockTime);
+      const departure = ease(t, depart, 11.84);
+      const underway = Math.sin(Math.PI * arrival);
+      const returning = Math.sin(Math.PI * departure);
+      const wind = Math.sin(2.6 * t + 0.3);
+      const deck = point(
+        mix(343, berth.x, arrival) - 219 * departure,
+        mix(511, berth.y, arrival) + 2.7 * underway * Math.sin(3.2 * t)
+          + 47 * departure + 1.8 * returning * wind
+      );
+
+      const brake = beat(t, dockTime - 0.49, dockTime + 0.04, dockTime + 0.50);
+      const offer = ease(t, dockTime + 0.27, takeHold - 0.09);
+      const recoil = beat(t, letGo + 0.06, letGo + 0.43, letGo + 1.19);
+      const runnerFront = point(deck.x, deck.y);
+      const runnerBack = point(deck.x - 29, deck.y);
+      const runnerRoot = pelvis(
+        runnerFront, runnerBack,
+        deck.x - 4 + 5.4 * brake + 4 * offer * (1 - departure) - 4.5 * recoil,
+        75 - 7.5 * brake - 2.8 * recoil + (underway + returning) * wind, 1
+      );
+
+      const keeperFront = walkingFoot(t, 705, [
+        [0.71, 1.29, 38, 9], [1.73, 2.36, 39, 8], [2.77, 3.22, 23, 5],
+        [4.24, 4.77, 20, 5]
+      ]);
+      const keeperBack = walkingFoot(t, 729, [
+        [0.20, 0.79, 38, 8], [1.22, 1.83, 39, 9], [2.32, 2.88, 23, 6],
+        [3.88, 4.31, 20, 5]
+      ]);
+      const stride = (keeperFront.x + keeperBack.x - 705 - 729) / 2;
+      const lean = beat(t, takeHold - 0.95, takeHold + 0.04, letGo + 0.78);
+      const stoop = beat(t, seated - 1.04, seated, seated + 0.91);
+      const keeperRoot = pelvis(
+        keeperFront, keeperBack, 711 + stride - 5.5 * lean - 5 * stoop,
+        76 - 3.2 * lean - 16 * stoop, -1
+      );
+
+      const carried = point(
+        deck.x + 52 + underway * 2.4 * wind + 6 * brake,
+        deck.y - 94 + underway * 1.8 * Math.cos(2.6 * t + 0.3) - 4 * brake
+      );
+      const gather = ease(t, letGo + 0.04, letGo + 1.08);
+      const lift = beat(t, letGo, letGo + 0.33, letGo + 1.04);
+      const lower = ease(t, seated - 1.06, seated);
+      const passage = point(
+        exchange.x + stride + 34 * gather,
+        exchange.y - 7 * gather - 4 * lift
+          + (keeperFront.y + keeperBack.y - 2 * berth.y) * 0.24
+      );
+      const glass = t <= letGo
+        ? between(carried, exchange, offer)
+        : between(passage, point(socket.x, socket.y - 24), lower);
+      const tilt = t <= letGo
+        ? (3.4 * underway * wind - 5.5 * brake) * (1 - offer)
+        : (1 - lower) * ((keeperFront.y - keeperBack.y) * 0.32 - 2 * lift);
+      const lamp = { ...glass, rotation: tilt };
+      const left = api.anchor("lantern", "leftGrip", lamp);
+      const right = api.anchor("lantern", "rightGrip", lamp);
+
+      const releasePoint = api.anchor("lantern", "leftGrip", exchange);
+      const emptyHand = point(deck.x + 24 - 5 * departure, runnerRoot.y - 32 + 8 * departure);
+      const runnerHand = t <= letGo ? left : between(
+        releasePoint, emptyHand, ease(t, letGo + 0.09, letGo + 0.77)
+      );
+
+      const ready = beat(t, dockTime - 0.70, dockTime + 0.14, takeHold);
+      const waitingHand = point(keeperRoot.x - 31 - 13 * ready, keeperRoot.y + 11 - 25 * ready);
+      const reach = ease(t, takeHold - 0.91, takeHold);
+      const keeperHand = between(
+        between(waitingHand, right, reach),
+        point(keeperRoot.x - 29, keeperRoot.y - 5),
+        ease(t, seated + 0.15, seated + 0.84)
+      );
+
+      const checkHandle = beat(t, takeHold - 0.39, takeHold - 0.02, cue + 0.19);
+      const receipt = beat(t, cue - 0.08, cue + 0.16, letGo + 0.12);
+      const glanceBack = ease(t, seated + 0.57, seated + 1.30);
+      const runner = worker(
+        "runner", runnerRoot, 1, runnerFront, runnerBack, runnerHand,
+        9 - 15 * ease(t, 0.74, 1.36) + 12 * brake + 6 * offer
+          + 12 * checkHandle - 8 * recoil - 5 * departure,
+        14 + 23 * brake + 11 * recoil + 3 * underway * wind,
+        -32 - 27 * brake - 22 * recoil
+      );
+      const keeper = worker(
+        "keeper", keeperRoot, -1, keeperFront, keeperBack, keeperHand,
+        10 - 18 * ease(t, 1.18, 1.66) + 12 * lean + 10 * receipt + 18 * stoop - 5 * glanceBack,
+        9 - 18 * ready + 12 * gather - 33 * glanceBack,
+        -29 - 21 * ready - 55 * glanceBack
+      );
+
+      let view;
+      if (t < dockTime - 0.58) {
+        view = camera(492 + 58 * arrival, 308 + 12 * (1 - arrival), 850 - 52 * arrival);
+      } else if (t < takeHold - 0.54) {
+        view = camera((deck.x + 705) / 2 - 7, 361 - 4 * offer, 521);
+      } else if (t < letGo + 0.66) {
+        const push = ease(t, takeHold - 0.54, takeHold - 0.04);
+        view = camera(exchange.x + 7 + 4 * lift, exchange.y - 27, 375 - 20 * push);
+      } else if (t < seated + 0.62) {
+        const follow = ease(t, letGo + 0.66, seated - 0.55);
+        view = camera(638 + 89 * follow, 364 + 15 * lower, 495);
+      } else {
+        const settle = ease(t, seated + 0.62, 11.84);
+        view = camera(583 - 17 * settle, 345 + 3 * settle, 758 + 25 * settle);
+      }
+
+      return api.frame(t, view, [
+        { id: "harbor", asset: "environment", transform: { x: 0, y: 0 } },
+        { id: "water", asset: "ripples", transform: { x: 0, y: 0 } },
+        { id: "weather", asset: "rain", transform: { x: 0, y: 0 } },
+        { id: "pierSocket", asset: "dockEye", transform: { ...socket } },
+        { id: "platform", asset: "platform", transform: deck },
+        { id: "lantern", asset: "lantern", transform: lamp },
+        runner,
+        keeper,
+        { id: "craneScreen", asset: "occluder", transform: { x: 1015, y: 365, opacity: 1 } }
+      ]);
+    }
+  };
+}

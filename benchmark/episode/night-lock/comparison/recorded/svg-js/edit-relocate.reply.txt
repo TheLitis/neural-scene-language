@@ -1,0 +1,18 @@
+{
+  "kind": "edit",
+  "changes": [
+    {
+      "old": "const exchange = { x: 612, y: 361 };",
+      "next": "const exchange = { x: 638, y: 375 };"
+    },
+    {
+      "old": "exchange.x + stride + 34 * gather,\n        exchange.y - 7 * gather - 4 * lift",
+      "next": "mix(exchange.x, 646, gather) + stride,\n        mix(exchange.y, 354, gather) - 4 * lift"
+    },
+    {
+      "old": "view = camera(exchange.x + 7 + 4 * lift, exchange.y - 27, 375 - 20 * push);",
+      "next": "view = camera(619 + 4 * lift, 334, 375 - 20 * push);"
+    }
+  ],
+  "reason": "The lantern glass holds at (638, 375) throughout the shared grip, including the 6.00 s cue. Both hands follow their grip anchors within reach of the planted poses. The camera keeps its original framing and motion, and the lantern rejoins its original path as the keeper draws it in."
+}

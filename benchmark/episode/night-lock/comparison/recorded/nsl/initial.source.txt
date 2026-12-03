@@ -1,0 +1,361 @@
+{
+  "events": {
+    "dock": 4,
+    "exchange": 6,
+    "seated": 10.65,
+    "end": 12
+  },
+  "points": {
+    "handoff": { "x": 612, "y": 361 },
+    "keeperFront": { "x": 705, "y": 458 },
+    "keeperRear": { "x": 729, "y": 458 },
+    "rearStep": { "x": 763, "y": 458 },
+    "frontStep": { "x": 747, "y": 458 },
+    "rearFinish": { "x": 819, "y": 458 },
+    "frontFinish": { "x": 797, "y": 458 },
+    "socket": { "x": 760, "y": 458 },
+    "seatedGlass": { "x": 760, "y": 429 }
+  },
+  "actors": [
+    { "id": "harbor", "asset": "environment", "transform": { "x": 0, "y": 0 } },
+    { "id": "water", "asset": "ripples", "transform": { "x": 0, "y": 0 } },
+    { "id": "shower", "asset": "rain", "transform": { "x": 0, "y": 0 } },
+    { "id": "socketEye", "asset": "dockEye", "path": [{ "at": 0, "to": "socket" }] },
+    {
+      "id": "platform",
+      "asset": "platform",
+      "path": [
+        { "at": 0, "x": 343, "y": 511, "ease": "out" },
+        { "at": "dock", "x": 545, "y": 458, "ease": "hold" },
+        { "at": { "event": "exchange", "offset": 0.87 }, "x": 545, "y": 458, "ease": "in" },
+        { "at": { "event": "exchange", "offset": 2.7 }, "x": 495, "y": 471, "ease": "linear" },
+        { "at": "end", "x": 298, "y": 518 }
+      ]
+    },
+    {
+      "id": "lantern",
+      "asset": "lantern",
+      "path": [
+        { "at": 0, "x": 401, "y": 420, "ease": "out" },
+        { "at": "dock", "x": 603, "y": 367, "ease": "smooth" },
+        { "at": { "event": "dock", "offset": 0.24 }, "x": 605, "y": 372, "ease": "smooth" },
+        { "at": { "event": "exchange", "offset": -0.25 }, "to": "handoff", "anchor": "glass", "ease": "hold" },
+        { "at": "exchange", "to": "handoff", "anchor": "glass", "ease": "hold" },
+        { "at": { "event": "exchange", "offset": 0.38 }, "to": "handoff", "anchor": "glass", "ease": "smooth" },
+        { "at": { "event": "exchange", "offset": 0.94 }, "x": 642, "y": 355, "ease": "smooth" },
+        { "at": { "event": "exchange", "offset": 1.8 }, "x": 677, "y": 369, "ease": "smooth" },
+        { "at": { "event": "exchange", "offset": 2.6 }, "x": 708, "y": 367, "ease": "smooth" },
+        { "at": { "event": "seated", "offset": -1.05 }, "x": 753, "y": 383, "ease": "smooth" },
+        { "at": { "event": "seated", "offset": -0.71 }, "x": 760, "y": 387, "ease": "smooth" },
+        { "at": "seated", "to": "seatedGlass", "anchor": "glass", "ease": "hold" },
+        { "at": "end", "to": "seatedGlass", "anchor": "glass" }
+      ]
+    },
+    {
+      "id": "runner",
+      "asset": "runner",
+      "path": [
+        { "at": 0, "x": 340, "y": 434, "ease": "out" },
+        { "at": "dock", "x": 542, "y": 381, "ease": "smooth" },
+        { "at": { "event": "dock", "offset": 0.24 }, "x": 546, "y": 386, "ease": "smooth" },
+        { "at": { "event": "exchange", "offset": -0.28 }, "x": 546, "y": 379, "ease": "hold" },
+        { "at": { "event": "exchange", "offset": 0.38 }, "x": 546, "y": 379, "ease": "smooth" },
+        { "at": { "event": "exchange", "offset": 0.87 }, "x": 542, "y": 381, "ease": "in" },
+        { "at": { "event": "exchange", "offset": 2.7 }, "x": 492, "y": 394, "ease": "linear" },
+        { "at": "end", "x": 295, "y": 441 }
+      ],
+      "parts": {
+        "upperArm": { "rotation": 8 },
+        "forearm": { "rotation": -39 },
+        "backArm": { "rotation": 18 },
+        "backForearm": { "rotation": -32 }
+      },
+      "tracks": {
+        "parts.head.rotation": [
+          { "at": 0, "value": 13 },
+          { "at": 1.15, "value": 11 },
+          { "at": 1.53, "value": -7 },
+          { "at": { "event": "dock", "offset": -0.34 }, "value": -5 },
+          { "at": { "event": "dock", "offset": 0.18 }, "value": 11 },
+          { "at": { "event": "exchange", "offset": -0.55 }, "value": 9 },
+          { "at": { "event": "exchange", "offset": -0.12 }, "value": -6 },
+          { "at": { "event": "exchange", "offset": 0.38 }, "value": -6 },
+          { "at": { "event": "exchange", "offset": 0.72 }, "value": 12 },
+          { "at": { "event": "exchange", "offset": 1.17 }, "value": -4 },
+          { "at": { "event": "seated", "offset": 0.25 }, "value": 3 },
+          { "at": "end", "value": -5 }
+        ],
+        "parts.backArm.rotation": [
+          { "at": 0, "value": 22 },
+          { "at": { "event": "dock", "offset": -0.35 }, "value": 15 },
+          { "at": { "event": "dock", "offset": 0.16 }, "value": 41 },
+          { "at": { "event": "dock", "offset": 0.85 }, "value": 18 },
+          { "at": { "event": "exchange", "offset": 0.75 }, "value": 15 },
+          { "at": { "event": "exchange", "offset": 2.45 }, "value": 28 }
+        ],
+        "parts.upperArm.rotation": [
+          { "at": 0, "value": 8 },
+          { "at": "exchange", "value": 8 },
+          { "at": { "event": "exchange", "offset": 0.73 }, "value": -11 },
+          { "at": { "event": "exchange", "offset": 1.36 }, "value": 6 },
+          { "at": "end", "value": 10 }
+        ],
+        "parts.forearm.rotation": [
+          { "at": 0, "value": -100 },
+          { "at": "exchange", "value": -133 },
+          { "at": { "event": "exchange", "offset": 0.73 }, "value": -92 },
+          { "at": { "event": "exchange", "offset": 1.36 }, "value": -37 },
+          { "at": "end", "value": -24 }
+        ]
+      }
+    },
+    {
+      "id": "keeper",
+      "asset": "keeper",
+      "transform": { "scaleX": -1 },
+      "path": [
+        { "at": 0, "x": 713, "y": 379, "ease": "hold" },
+        { "at": { "event": "dock", "offset": -0.62 }, "x": 713, "y": 379, "ease": "smooth" },
+        { "at": "dock", "x": 709, "y": 382, "ease": "smooth" },
+        { "at": { "event": "exchange", "offset": -0.25 }, "x": 704, "y": 380, "ease": "hold" },
+        { "at": { "event": "exchange", "offset": 0.38 }, "x": 704, "y": 380, "ease": "smooth" },
+        { "at": { "event": "exchange", "offset": 1.3 }, "x": 722, "y": 383, "ease": "smooth" },
+        { "at": { "event": "exchange", "offset": 2.01 }, "x": 739, "y": 385, "ease": "smooth" },
+        { "at": { "event": "exchange", "offset": 2.42 }, "x": 751, "y": 381, "ease": "smooth" },
+        { "at": { "event": "seated", "offset": -1.32 }, "x": 779, "y": 386, "ease": "smooth" },
+        { "at": { "event": "seated", "offset": -0.71 }, "x": 798, "y": 382, "ease": "smooth" },
+        { "at": "seated", "x": 804, "y": 397, "ease": "hold" },
+        { "at": { "event": "seated", "offset": 0.27 }, "x": 804, "y": 397, "ease": "smooth" },
+        { "at": { "event": "end", "offset": -0.3 }, "x": 805, "y": 379, "ease": "hold" },
+        { "at": "end", "x": 805, "y": 379 }
+      ],
+      "parts": {
+        "upperArm": { "rotation": -9 },
+        "forearm": { "rotation": -32 },
+        "backArm": { "rotation": 16 },
+        "backForearm": { "rotation": -35 },
+        "thigh": { "rotation": -15 },
+        "backThigh": { "rotation": -15 },
+        "shin": { "rotation": 55 },
+        "backShin": { "rotation": 55 }
+      },
+      "tracks": {
+        "parts.head.rotation": [
+          { "at": 0, "value": 16 },
+          { "at": 1.4, "value": 16 },
+          { "at": 1.83, "value": -6 },
+          { "at": { "event": "dock", "offset": -0.28 }, "value": -5 },
+          { "at": { "event": "dock", "offset": 0.6 }, "value": 12 },
+          { "at": { "event": "exchange", "offset": -0.21 }, "value": 15 },
+          { "at": { "event": "exchange", "offset": 0.08 }, "value": -5 },
+          { "at": { "event": "exchange", "offset": 0.3 }, "value": 9 },
+          { "at": { "event": "exchange", "offset": 0.49 }, "value": 4 },
+          { "at": { "event": "exchange", "offset": 1.1 }, "value": 14 },
+          { "at": { "event": "seated", "offset": -0.9 }, "value": 20 },
+          { "at": "seated", "value": 26 },
+          { "at": { "event": "seated", "offset": 0.35 }, "value": 24 },
+          { "at": { "event": "end", "offset": -0.32 }, "value": -8 },
+          { "at": "end", "value": -8 }
+        ],
+        "parts.backArm.rotation": [
+          { "at": 0, "value": 13 },
+          { "at": "dock", "value": 17 },
+          { "at": "exchange", "value": 25 },
+          { "at": { "event": "exchange", "offset": 1.8 }, "value": 35 },
+          { "at": { "event": "seated", "offset": -0.9 }, "value": 15 },
+          { "at": "seated", "value": 31 },
+          { "at": { "event": "end", "offset": -0.18 }, "value": 12 }
+        ]
+      }
+    },
+    {
+      "id": "craneScreen",
+      "asset": "occluder",
+      "transform": { "x": 1015, "y": 365, "opacity": 1 }
+    }
+  ],
+  "shots": [
+    {
+      "id": "incoming",
+      "start": 0,
+      "camera": { "x": 135, "y": 130, "width": 775 },
+      "moveTo": { "x": 225, "y": 152, "width": 692 }
+    },
+    {
+      "id": "dock_and_brace",
+      "start": { "event": "dock", "offset": -0.48 },
+      "camera": { "x": 371, "y": 223, "width": 478 },
+      "moveTo": { "x": 389, "y": 229, "width": 452 }
+    },
+    {
+      "id": "receipt",
+      "start": { "event": "exchange", "offset": -0.93 },
+      "camera": { "x": 454, "y": 237, "width": 326 },
+      "cues": [{ "event": "exchange", "before": 0.25, "after": 0.38 }]
+    },
+    {
+      "id": "parting",
+      "start": { "event": "exchange", "offset": 0.96 },
+      "camera": { "x": 297, "y": 177, "width": 625 },
+      "moveTo": { "x": 246, "y": 150, "width": 712 }
+    },
+    {
+      "id": "socket",
+      "start": { "event": "seated", "offset":  -0.71 },
+      "camera": { "x": 445, "y": 219, "width": 500 }
+    }
+  ],
+  "contacts": [
+    {
+      "id": "runner_boot",
+      "actor": "runner",
+      "anchor": "sole",
+      "chain": ["thigh", "shin"],
+      "to": "platform.footing",
+      "start": 0,
+      "end": "end",
+      "bend": 1
+    },
+    {
+      "id": "runner_heel",
+      "actor": "runner",
+      "anchor": "backSole",
+      "chain": ["backThigh", "backShin"],
+      "to": "platform.rearFooting",
+      "start": 0,
+      "end": "end",
+      "bend": 1
+    },
+    {
+      "id": "runner_carry",
+      "actor": "runner",
+      "anchor": "hand",
+      "chain": ["upperArm", "forearm"],
+      "to": "lantern.leftGrip",
+      "start": 0,
+      "end": { "event": "exchange", "offset": 0.38 },
+      "release": 0.34,
+      "bend": 1
+    },
+    {
+      "id": "keeper_receive",
+      "actor": "keeper",
+      "anchor": "hand",
+      "chain": ["upperArm", "forearm"],
+      "to": "lantern.rightGrip",
+      "start": { "event": "exchange", "offset": -0.25 },
+      "end": { "event": "seated", "offset": 0.27 },
+      "approach": 0.8,
+      "release": 0.47,
+      "bend": -1
+    },
+    {
+      "id": "keeper_front_brace",
+      "actor": "keeper",
+      "anchor": "sole",
+      "chain": ["thigh", "shin"],
+      "to": "keeperFront",
+      "start": 0,
+      "end": { "event": "exchange", "offset": 1.31 },
+      "release": 0.22,
+      "bend": 1
+    },
+    {
+      "id": "keeper_rear_brace",
+      "actor": "keeper",
+      "anchor": "backSole",
+      "chain": ["backThigh", "backShin"],
+      "to": "keeperRear",
+      "start": 0,
+      "end": { "event": "exchange", "offset": 0.58 },
+      "release": 0.22,
+      "bend": 1
+    },
+    {
+      "id": "keeper_rear_first_step",
+      "actor": "keeper",
+      "anchor": "backSole",
+      "chain": ["backThigh", "backShin"],
+      "to": "rearStep",
+      "start": { "event": "exchange", "offset": 1.27 },
+      "end": { "event": "exchange", "offset": 2.46 },
+      "approach": 0.28,
+      "release": 0.27,
+      "bend": 1
+    },
+    {
+      "id": "keeper_front_first_step",
+      "actor": "keeper",
+      "anchor": "sole",
+      "chain": ["thigh", "shin"],
+      "to": "frontStep",
+      "start": { "event": "exchange", "offset": 1.99 },
+      "end": { "event": "seated", "offset": -1.29 },
+      "approach": 0.27,
+      "release": 0.2,
+      "bend": 1
+    },
+    {
+      "id": "keeper_rear_last_step",
+      "actor": "keeper",
+      "anchor": "backSole",
+      "chain": ["backThigh", "backShin"],
+      "to": "rearFinish",
+      "start": { "event": "seated", "offset": -1.34 },
+      "end": "end",
+      "approach": 0.31,
+      "bend": 1
+    },
+    {
+      "id": "keeper_front_last_step",
+      "actor": "keeper",
+      "anchor": "sole",
+      "chain": ["thigh", "shin"],
+      "to": "frontFinish",
+      "start": { "event": "seated", "offset": -0.67 },
+      "end": "end",
+      "approach": 0.26,
+      "bend": 1
+    }
+  ],
+  "visibility": [
+    {
+      "id": "left_cuff_in_frame",
+      "target": "runner.cuff",
+      "start": { "event": "exchange", "offset": -0.25 },
+      "end": { "event": "exchange", "offset": 0.38 },
+      "margin": 18,
+      "radius": 4,
+      "minInk": 0.65,
+      "maxCoverage": 0.25,
+      "occluders": ["keeper", "craneScreen"]
+    },
+    {
+      "id": "right_cuff_in_frame",
+      "target": "keeper.cuff",
+      "start": { "event": "exchange", "offset": -0.25 },
+      "end": { "event": "exchange", "offset": 0.38 },
+      "margin": 18,
+      "radius": 4,
+      "minInk": 0.65,
+      "maxCoverage": 0.25,
+      "occluders": ["craneScreen"]
+    },
+    {
+      "id": "flame_between_hands",
+      "target": "lantern.glass",
+      "start": { "event": "exchange", "offset": -0.25 },
+      "end": { "event": "exchange", "offset": 0.38 },
+      "margin": 18,
+      "radius": 5,
+      "minInk": 0.7,
+      "maxCoverage": 0.25,
+      "occluders": ["runner", "keeper", "craneScreen"]
+    }
+  ],
+  "conditions": [
+    { "before": "dock", "after": "exchange", "minGap": 1.2 },
+    { "before": "exchange", "after": "seated", "minGap": 2 },
+    { "before": "seated", "after": "end", "minGap": 0.9 }
+  ]
+}

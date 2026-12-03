@@ -1,0 +1,5 @@
+{
+  "kind": "conflict",
+  "changes": [],
+  "reason": "Both the lantern glass and the crane screen root would be at (612, 361) at 6.00 s. At its current scale and angle, the opaque foreground beam would cover the protected glass aperture, exceeding the 25% foreground-alpha limit and preventing the required 70% glass exposure."
+}

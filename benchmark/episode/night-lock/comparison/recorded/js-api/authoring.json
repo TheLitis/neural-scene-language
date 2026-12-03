@@ -1,0 +1,347 @@
+{
+  "drafts": [
+    {
+      "stage": "draft",
+      "scored": {
+        "ok": true,
+        "checks": {
+          "format": true,
+          "frames": true,
+          "exchange": true,
+          "platformMovement": true,
+          "movingBraces": true,
+          "pierBraces": true,
+          "runnerGrip": true,
+          "keeperGrip": true,
+          "distinctGrips": true,
+          "foregroundScreen": true,
+          "runnerCuff": true,
+          "keeperCuff": true,
+          "lanternGlass": true
+        },
+        "failures": [],
+        "metrics": {
+          "frameSamples": 289,
+          "exchange": {
+            "cue": 6,
+            "center": {
+              "x": 612,
+              "y": 361
+            },
+            "requested": {
+              "x": 612,
+              "y": 361
+            },
+            "gap": 0
+          },
+          "platformMovement": {
+            "from": {
+              "x": 348.4421768707483,
+              "y": 509.63945578231295
+            },
+            "to": {
+              "x": 545,
+              "y": 458
+            },
+            "distance": 203.22797845474832
+          },
+          "movingBraces": {
+            "samples": 143,
+            "distance": 5.684341886080802e-14,
+            "time": 0.5,
+            "source": "runner.backSole",
+            "target": "platform.rearFooting"
+          },
+          "pierBraces": {
+            "samples": 59,
+            "distance": 0,
+            "time": 4,
+            "source": "keeper.sole",
+            "target": {
+              "x": 705,
+              "y": 458
+            }
+          },
+          "runnerGrip": {
+            "samples": 143,
+            "distance": 1.2710574864626038e-13,
+            "time": 3.3333333333333335,
+            "source": "runner.hand",
+            "target": "lantern.leftGrip"
+          },
+          "keeperGrip": {
+            "samples": 70,
+            "distance": 1.1368683772161603e-13,
+            "time": 5.875,
+            "source": "keeper.hand",
+            "target": "lantern.rightGrip"
+          },
+          "distinctGrips": {
+            "minSpacing": 34,
+            "start": 5.75,
+            "end": 6.38,
+            "samples": 17
+          },
+          "visibility": {
+            "runnerCuff": {
+              "id": "runnerCuff",
+              "target": "runner.cuff",
+              "samples": 17,
+              "minMargin": 228.6523854298396,
+              "minOpacity": 1,
+              "maxCoverage": 0,
+              "minInk": 1
+            },
+            "keeperCuff": {
+              "id": "keeperCuff",
+              "target": "keeper.cuff",
+              "samples": 17,
+              "minMargin": 241.06467997001818,
+              "minOpacity": 1,
+              "maxCoverage": 0,
+              "minInk": 1
+            },
+            "lanternGlass": {
+              "id": "lanternGlass",
+              "target": "lantern.glass",
+              "samples": 17,
+              "minMargin": 195.38599353945733,
+              "minOpacity": 1,
+              "maxCoverage": 0,
+              "minInk": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "stage": "revision",
+      "scored": {
+        "ok": true,
+        "checks": {
+          "format": true,
+          "frames": true,
+          "exchange": true,
+          "platformMovement": true,
+          "movingBraces": true,
+          "pierBraces": true,
+          "runnerGrip": true,
+          "keeperGrip": true,
+          "distinctGrips": true,
+          "foregroundScreen": true,
+          "runnerCuff": true,
+          "keeperCuff": true,
+          "lanternGlass": true
+        },
+        "failures": [],
+        "metrics": {
+          "frameSamples": 289,
+          "exchange": {
+            "cue": 6,
+            "center": {
+              "x": 612,
+              "y": 361
+            },
+            "requested": {
+              "x": 612,
+              "y": 361
+            },
+            "gap": 0
+          },
+          "platformMovement": {
+            "from": {
+              "x": 348.4421768707483,
+              "y": 509.63945578231295
+            },
+            "to": {
+              "x": 545,
+              "y": 458
+            },
+            "distance": 203.22797845474832
+          },
+          "movingBraces": {
+            "samples": 143,
+            "distance": 1.1368683772161603e-13,
+            "time": 3.5416666666666665,
+            "source": "runner.sole",
+            "target": "platform.footing"
+          },
+          "pierBraces": {
+            "samples": 59,
+            "distance": 1.1368683772161603e-13,
+            "time": 4.875,
+            "source": "keeper.sole",
+            "target": {
+              "x": 705,
+              "y": 458
+            }
+          },
+          "runnerGrip": {
+            "samples": 143,
+            "distance": 1.1368683772161603e-13,
+            "time": 3.6666666666666665,
+            "source": "runner.hand",
+            "target": "lantern.leftGrip"
+          },
+          "keeperGrip": {
+            "samples": 70,
+            "distance": 1.2710574864626038e-13,
+            "time": 5.791666666666667,
+            "source": "keeper.hand",
+            "target": "lantern.rightGrip"
+          },
+          "distinctGrips": {
+            "minSpacing": 34,
+            "start": 5.75,
+            "end": 6.38,
+            "samples": 17
+          },
+          "visibility": {
+            "runnerCuff": {
+              "id": "runnerCuff",
+              "target": "runner.cuff",
+              "samples": 17,
+              "minMargin": 231.80360849133422,
+              "minOpacity": 1,
+              "maxCoverage": 0,
+              "minInk": 1
+            },
+            "keeperCuff": {
+              "id": "keeperCuff",
+              "target": "keeper.cuff",
+              "samples": 17,
+              "minMargin": 237.96256616703653,
+              "minOpacity": 1,
+              "maxCoverage": 0,
+              "minInk": 1
+            },
+            "lanternGlass": {
+              "id": "lanternGlass",
+              "target": "lantern.glass",
+              "samples": 17,
+              "minMargin": 192.8117662589935,
+              "minOpacity": 1,
+              "maxCoverage": 0,
+              "minInk": 1
+            }
+          }
+        }
+      }
+    }
+  ],
+  "selected": {
+    "stage": "revision",
+    "checks": {
+      "ok": true,
+      "checks": {
+        "format": true,
+        "frames": true,
+        "exchange": true,
+        "platformMovement": true,
+        "movingBraces": true,
+        "pierBraces": true,
+        "runnerGrip": true,
+        "keeperGrip": true,
+        "distinctGrips": true,
+        "foregroundScreen": true,
+        "runnerCuff": true,
+        "keeperCuff": true,
+        "lanternGlass": true
+      },
+      "failures": [],
+      "metrics": {
+        "frameSamples": 289,
+        "exchange": {
+          "cue": 6,
+          "center": {
+            "x": 612,
+            "y": 361
+          },
+          "requested": {
+            "x": 612,
+            "y": 361
+          },
+          "gap": 0
+        },
+        "platformMovement": {
+          "from": {
+            "x": 348.4421768707483,
+            "y": 509.63945578231295
+          },
+          "to": {
+            "x": 545,
+            "y": 458
+          },
+          "distance": 203.22797845474832
+        },
+        "movingBraces": {
+          "samples": 143,
+          "distance": 1.1368683772161603e-13,
+          "time": 3.5416666666666665,
+          "source": "runner.sole",
+          "target": "platform.footing"
+        },
+        "pierBraces": {
+          "samples": 59,
+          "distance": 1.1368683772161603e-13,
+          "time": 4.875,
+          "source": "keeper.sole",
+          "target": {
+            "x": 705,
+            "y": 458
+          }
+        },
+        "runnerGrip": {
+          "samples": 143,
+          "distance": 1.1368683772161603e-13,
+          "time": 3.6666666666666665,
+          "source": "runner.hand",
+          "target": "lantern.leftGrip"
+        },
+        "keeperGrip": {
+          "samples": 70,
+          "distance": 1.2710574864626038e-13,
+          "time": 5.791666666666667,
+          "source": "keeper.hand",
+          "target": "lantern.rightGrip"
+        },
+        "distinctGrips": {
+          "minSpacing": 34,
+          "start": 5.75,
+          "end": 6.38,
+          "samples": 17
+        },
+        "visibility": {
+          "runnerCuff": {
+            "id": "runnerCuff",
+            "target": "runner.cuff",
+            "samples": 17,
+            "minMargin": 231.80360849133422,
+            "minOpacity": 1,
+            "maxCoverage": 0,
+            "minInk": 1
+          },
+          "keeperCuff": {
+            "id": "keeperCuff",
+            "target": "keeper.cuff",
+            "samples": 17,
+            "minMargin": 237.96256616703653,
+            "minOpacity": 1,
+            "maxCoverage": 0,
+            "minInk": 1
+          },
+          "lanternGlass": {
+            "id": "lanternGlass",
+            "target": "lantern.glass",
+            "samples": 17,
+            "minMargin": 192.8117662589935,
+            "minOpacity": 1,
+            "maxCoverage": 0,
+            "minInk": 1
+          }
+        }
+      }
+    },
+    "sourceSha256": "657472e84e04f3e90262cd0c7e4fbc610fc4da7e2e3ca47da3ed54b84907b0a8"
+  }
+}

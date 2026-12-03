@@ -25,3 +25,5 @@ node benchmark/episode/night-lock/render.mjs night-lock-media
 ```
 
 The second command exports the relocated film, a four-second before/after comparison centered on the exchange, a still, and the audit. Animated exports require FFmpeg. Use `--stills-only` for the preview and audit.
+
+The [three-arm Night Lock comparison](comparison/README.md) uses these same illustrated assets as a held-out authoring kit and compares NSL, ordinary SVG + JavaScript, and JavaScript with the same project operations.

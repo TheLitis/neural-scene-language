@@ -1,0 +1,10 @@
+{
+  "kind": "edit",
+  "changes": [
+    {
+      "old": "d.event(\"handoff\", 6);",
+      "next": "d.event(\"handoff\", 6.24);"
+    }
+  ],
+  "reason": "The exchange stays at (638, 375). The existing event offsets shift the protected window to 5.99–6.62 s and keep the grips, supports, visibility checks, and camera cues synchronized."
+}

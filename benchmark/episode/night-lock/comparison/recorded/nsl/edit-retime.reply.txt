@@ -1,0 +1,10 @@
+{
+  "kind": "edit",
+  "changes": [
+    {
+      "old": "\"exchange\": 6,",
+      "next": "\"exchange\": 6.24,"
+    }
+  ],
+  "reason": "The exchange stays at (638, 375). Its event-relative cues, contacts, and visibility guards shift together, protecting the handoff from 5.99 s through 6.62 s."
+}

@@ -36,3 +36,4 @@ jobs:
       - run: node benchmark/episode/verify.mjs
       - run: node benchmark/episode/contacts-demo.mjs contact-check --audit-only
       - run: node benchmark/episode/night-lock/audit.mjs night-lock-check.json
+      - run: node benchmark/episode/night-lock/comparison/verify.mjs

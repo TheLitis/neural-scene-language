@@ -1,0 +1,1 @@
+{"kind":"conflict","changes":[],"reason":"At 6.00 s, the opaque foreground crane screen would cover the lantern glass aperture at (612, 361), exceeding the 25% foreground coverage limit and preventing the required 70% exposed glass ink."}
