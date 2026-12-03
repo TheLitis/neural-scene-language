@@ -114,7 +114,8 @@ function compileShots(specs, stamp, duration, width, aspect, minimum) {
     const group = spec.group === undefined ? undefined : name(spec.group, `Shot ${id} group`);
     const from = camera(spec.camera ?? {}, width, aspect, `Shot ${id} camera`);
     const move = camera({ ...from, ...object(spec.moveTo ?? {}, `Shot ${id} moveTo`) }, width, aspect, `Shot ${id} moveTo`);
-    const cut = { id, group, exact, start: q.toNumber(exact), from, move };
+    const cues = list(spec.cues ?? [], `Shot ${id} cues`);
+    const cut = { id, group, exact, start: q.toNumber(exact), from, move, cues };
     if (members.length && group !== members[0].group) flush();
     if (group === undefined) {
       cuts.push(cut);
@@ -136,6 +137,16 @@ function compileShots(specs, stamp, duration, width, aspect, minimum) {
       `Shot ${shot.id} violates fixed order or minimum duration before ${next?.id ?? 'episode end'}`);
     shot.end = q.toNumber(end);
     assert(shot.end > shot.start, `Shot ${shot.id} is too short for the renderer`);
+    for (const cue of shot.cues) {
+      const { event, before = 0, after = 0 } = object(cue, `Shot ${shot.id} cue`);
+      const at = stamp(name(event, `Shot ${shot.id} cue event`), `Shot ${shot.id} cue`);
+      const lead = number(before, `Shot ${shot.id} cue before`);
+      const tail = number(after, `Shot ${shot.id} cue after`);
+      assert(lead >= 0 && tail >= 0, `Shot ${shot.id} cue margins must be nonnegative`);
+      assert(q.cmp(q.sub(at, shot.exact), q.from(lead)) >= 0 && q.cmp(at, end) < 0 &&
+        q.cmp(q.sub(end, at), q.from(tail)) >= 0,
+      `Shot ${shot.id} needs ${lead}s before and ${tail}s after cue ${event}`);
+    }
   }
   return cuts;
 }

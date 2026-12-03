@@ -107,6 +107,16 @@ test('interval-relative keys and cuts stay within the retimed event span', () =>
   assert.equal(scene.frame(17.6).drawn[0][1].matrices.get('body').x, 60);
 });
 
+test('a cue window can reject a reorder that cuts its action too soon', () => {
+  const input = fixture();
+  input.project.shots[1].cues = [{ event: 'gullAlert', before: 0.4, after: 0.8 }];
+  assert.throws(() => patchProject(input, edit(0, 'gullAlert', 12.8)), /gull needs 0.4s before and 0.8s after cue/);
+  const update = edit(0, 'gullAlert', 12.8);
+  update.ops.push({ op: 'setShot', id: 'catch', value: { start: 13.6 } });
+  const result = patchProject(input, update);
+  assert.equal(result.scene.inspect().shots.find(shot => shot.id === 'gull').end, 13.6);
+});
+
 test('off-camera opacity groups do not abort the rasterizer or change pixels', () => {
   const onlyFrame = fixture().project;
   const empty = { ...onlyFrame, actors: [], attachments: [] };
