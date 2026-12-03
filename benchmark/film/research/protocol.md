@@ -54,11 +54,26 @@ node benchmark/film/research/verify.mjs --export  # Requires FFmpeg
 
 [Watch the original and half-speed cuts side by side](../media/depot-reveal-retime.gif). These results describe one authored scene. Stage 2 evaluates model authoring and perceptual quality.
 
+## Stage 1b. Matched plain JavaScript control
+
+We gave an [independent timing controller](plain-svg.mjs) the same 228 vector shapes and four affine pose controls. The [artwork extractor](matched-artwork.mjs) prepares that drawing data once from the original rig. The JavaScript controller then calculates motion, ray intersections, reaction times, and edit validation using ordinary numeric JavaScript. At playback it uses the prepared drawing data. Both controllers feed the same SVG emitter and camera cuts.
+
+The [comparison](compare-control.mjs) applies seven successive edits to both versions. Both accepted four edits and rejected three conflicts, preserving their last accepted revisions and accepting valid edits after rejection. All four event times agreed within the declared tolerance. For the original and each step, the script checked 193 poses, including the final pose. Across 1,544 pairs, the largest coordinate difference was approximately $1.14\times10^{-13}$ canvas units. The acceptance tolerance was $10^{-8}$ canvas units.
+
+The pixel check rasterized all 192 output frames of the original and each of the four accepted edits at 480 × 270. All 960 frame pairs matched byte for byte, covering 124,416,000 compared pixel positions.
+
+```sh
+node benchmark/film/research/matched-artwork.mjs
+node benchmark/film/research/compare-control.mjs --pixels
+```
+
+The matched rig fixes drawing, blocking, and camera. This phase measures reproduction and revision behavior on that rig. Artistic direction, rig authoring, and model tokens fall under the separate held-out comparison.
+
 ## Stage 2. Matched authoring and editing comparison
 
 This stage has yet to run. Use new held-out scenes and compare NSL with two controls, plain SVG plus JavaScript and JavaScript calling the same semantic kernel as NSL. Keep assets, visual and animation capabilities, briefs, model version, reasoning budget, retry limits, and preview access matched. Use the same edits, including feasible changes and explicit conflicts. Check declared geometry, event timing, diagnostic accuracy, and atomic rollback with an independent validator. Randomize the display order and conceal the method labels for the visual review.
 
-Before running, freeze the scene set, sample size, model configuration, acceptance rubric, and analysis. Report paired results against each baseline. The comparison with the shared kernel helps estimate the contribution of the notation under matched semantic operations.
+Before running, freeze the scene set, sample size, model configuration, acceptance rubric, and analysis. Include edit chains that change event order and affect more than one previously established relationship. Follow a rejected edit with a feasible one. In the authoring briefs, leave staging, composition, and camera timing open to each method, while giving all methods the same rig and rendering capabilities. Report paired results against each baseline. The comparison with the shared kernel helps estimate the contribution of the notation under matched semantic operations.
 
 | Outcome | Decision threshold |
 | --- | --- |
