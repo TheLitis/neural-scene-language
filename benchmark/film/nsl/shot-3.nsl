@@ -1,0 +1,679 @@
+nsl 0.1
+scene 960 540 duration 6 fps 24 bg #142A33
+
+// 03 / at the depot / the pendulum crosses a pillar
+circle beat y=-4000 r=1 fill=#000000
+track beat.x = 0:0 -> 6:6
+path farwall d="M 132 165 L 608 163 L 760 186 L 760 401 L 132 379 Z" fill=#263D44
+path greenfog d="M 121 301 L 691 282 L 771 302 L 782 390 L 138 397 Z" fill=#2D464A
+path leftside d="M 0 0 L 176 154 L 198 369 L 0 509 Z" fill=#172F36
+path rightside d="M 960 0 L 723 156 L 714 393 L 960 490 Z" fill=#182D37
+path floor d="M 0 511 L 216 345 L 707 345 L 960 501 L 960 540 L 0 540 Z" fill=#213640
+path worn_floor d="M 0 540 L 352 353 L 611 354 L 839 540 Z" fill=#29464B
+path shaded_floor d="M 0 540 L 349 361 L 318 405 L 113 540 Z" fill=#172D37
+path pit_dark d="M 372 394 L 608 382 L 865 540 L 386 540 Z" fill=#132B34
+path pit_left d="M 368 391 L 371 393 L 397 540 L 385 540 Z" fill=#506768
+path pit_right d="M 606 382 L 612 381 L 883 540 L 865 540 Z" fill=#3A5258
+path catwalk d="M 174 221 L 725 214 L 744 228 L 176 239 Z" fill=#112831
+path catwalk_rim d="M 174 228 L 756 219 L 751 223 L 175 235 Z" fill=#456062
+path guardrail_a0 d="M 183.0006 196.0333 L 184.0006 226.0333 L 185.9994 225.9667 L 184.9994 195.9667 Z" fill=#4A6264
+path guardrail_a1 d="M 214.0006 196.0333 L 215.0006 226.0333 L 216.9994 225.9667 L 215.9994 195.9667 Z" fill=#4A6264
+path guardrail_a2 d="M 245.0006 196.0333 L 246.0006 226.0333 L 247.9994 225.9667 L 246.9994 195.9667 Z" fill=#4A6264
+path guardrail_a3 d="M 276.0006 196.0333 L 277.0006 226.0333 L 278.9994 225.9667 L 277.9994 195.9667 Z" fill=#4A6264
+path guardrail_a4 d="M 307.0006 196.0333 L 308.0006 226.0333 L 309.9994 225.9667 L 308.9994 195.9667 Z" fill=#4A6264
+path guardrail_a5 d="M 338.0006 196.0333 L 339.0006 226.0333 L 340.9994 225.9667 L 339.9994 195.9667 Z" fill=#4A6264
+path guardrail_a6 d="M 369.0006 196.0333 L 370.0006 226.0333 L 371.9994 225.9667 L 370.9994 195.9667 Z" fill=#4A6264
+path guardrail_a7 d="M 400.0006 196.0333 L 401.0006 226.0333 L 402.9994 225.9667 L 401.9994 195.9667 Z" fill=#4A6264
+path guardrail_a8 d="M 431.0006 196.0333 L 432.0006 226.0333 L 433.9994 225.9667 L 432.9994 195.9667 Z" fill=#4A6264
+path guardrail_a9 d="M 462.0006 196.0333 L 463.0006 226.0333 L 464.9994 225.9667 L 463.9994 195.9667 Z" fill=#4A6264
+path guardrail_a10 d="M 493.0006 196.0333 L 494.0006 226.0333 L 495.9994 225.9667 L 494.9994 195.9667 Z" fill=#4A6264
+path guardrail_a11 d="M 524.0006 196.0333 L 525.0006 226.0333 L 526.9994 225.9667 L 525.9994 195.9667 Z" fill=#4A6264
+path guardrail_a12 d="M 555.0006 196.0333 L 556.0006 226.0333 L 557.9994 225.9667 L 556.9994 195.9667 Z" fill=#4A6264
+path guardrail_a13 d="M 586.0006 196.0333 L 587.0006 226.0333 L 588.9994 225.9667 L 587.9994 195.9667 Z" fill=#4A6264
+path guardrail_a14 d="M 617.0006 196.0333 L 618.0006 226.0333 L 619.9994 225.9667 L 618.9994 195.9667 Z" fill=#4A6264
+path guardrail_a15 d="M 648.0006 196.0333 L 649.0006 226.0333 L 650.9994 225.9667 L 649.9994 195.9667 Z" fill=#4A6264
+path guardrail_a16 d="M 679.0006 196.0333 L 680.0006 226.0333 L 681.9994 225.9667 L 680.9994 195.9667 Z" fill=#4A6264
+path guardrail_a17 d="M 710.0006 196.0333 L 711.0006 226.0333 L 712.9994 225.9667 L 711.9994 195.9667 Z" fill=#4A6264
+path guardrail_a18 d="M 741.0006 196.0333 L 742.0006 226.0333 L 743.9994 225.9667 L 742.9994 195.9667 Z" fill=#4A6264
+path guardrail_top d="M 183.0147 197.0499 L 753.0147 189.0499 L 752.9853 186.9501 L 182.9853 194.9501 Z" fill=#4A6264
+path guardrail_low d="M 183.0091 210.6499 L 753.0091 202.6499 L 752.9909 201.3501 L 182.9909 209.3501 Z" fill=#4A6264
+path roof d="M 0 0 L 960 0 L 960 57 L 721 157 L 180 158 L 0 66 Z" fill=#10242D
+path ceiling_1 d="M 0 9 L 960 16 L 960 38 L 0 37 Z" fill=#263D44
+path ceiling_2 d="M 0 58 L 782 78 L 782 98 L 0 83 Z" fill=#243942
+path ceiling_3 d="M 149 109 L 798 104 L 758 126 L 175 131 Z" fill=#233941
+path ceiling_4 d="M 190 145 L 721 143 L 721 157 L 186 156 Z" fill=#3C5052
+path trussframe_a d="M 0 0 L 35 0 L 380 167 L 355 166 L 0 37 Z" fill=#31484C
+path trussframe_b d="M 776 0 L 808 0 L 591 163 L 574 164 Z" fill=#31484C
+path trussframe_c d="M 483 0 L 513 0 L 497 159 L 480 159 Z" fill=#32494D
+path trussbrace0 d="M 51.8379 22.3014 L 426.8379 154.3014 L 429.1621 147.6986 L 54.1621 15.6986 Z" fill=#172D36
+path trussbrace1 d="M 243.2769 34.9299 L 328.2769 113.9299 L 333.7231 108.0701 L 248.7231 29.0701 Z" fill=#172D36
+path trussbrace2 d="M 822.0158 18.1168 L 636.0158 146.1168 L 639.9842 151.8832 L 825.9842 23.8832 Z" fill=#172D36
+path trussbrace3 d="M 713.9103 83.5011 L 518.9103 88.5011 L 519.0897 95.4989 L 714.0897 90.4989 Z" fill=#172D36
+path pipe d="M 207 0 L 222 0 L 220 66 L 423 179 L 423 203 L 406 203 L 407 186 L 204 77 Z" fill=#102831
+path pipe_lit d="M 209 0 L 214 0 L 213 74 L 414 183 L 414 203 L 407 203 L 408 186 L 208 77 Z" fill=#4B6060
+path far_hole0 d="M 202 165 L 240 165 L 240 186 L 202 187 Z" fill=#172F38
+path far_hole_trim0 d="M 202 186.6 L 241 186.6 L 241 185.4 L 202 185.4 Z" fill=#556968
+path far_hole1 d="M 272 165 L 310 165 L 310 186 L 272 187 Z" fill=#172F38
+path far_hole_trim1 d="M 272 186.6 L 311 186.6 L 311 185.4 L 272 185.4 Z" fill=#556968
+path far_hole2 d="M 342 165 L 380 165 L 380 186 L 342 187 Z" fill=#172F38
+path far_hole_trim2 d="M 342 186.6 L 381 186.6 L 381 185.4 L 342 185.4 Z" fill=#556968
+path far_hole3 d="M 412 165 L 450 165 L 450 186 L 412 187 Z" fill=#172F38
+path far_hole_trim3 d="M 412 186.6 L 451 186.6 L 451 185.4 L 412 185.4 Z" fill=#556968
+path far_hole4 d="M 482 165 L 520 165 L 520 186 L 482 187 Z" fill=#172F38
+path far_hole_trim4 d="M 482 186.6 L 521 186.6 L 521 185.4 L 482 185.4 Z" fill=#556968
+path far_hole5 d="M 552 165 L 590 165 L 590 186 L 552 187 Z" fill=#172F38
+path far_hole_trim5 d="M 552 186.6 L 591 186.6 L 591 185.4 L 552 185.4 Z" fill=#556968
+path far_hole6 d="M 622 165 L 660 165 L 660 186 L 622 187 Z" fill=#172F38
+path far_hole_trim6 d="M 622 186.6 L 661 186.6 L 661 185.4 L 622 185.4 Z" fill=#556968
+path far_hole7 d="M 692 165 L 730 165 L 730 186 L 692 187 Z" fill=#172F38
+path far_hole_trim7 d="M 692 186.6 L 731 186.6 L 731 185.4 L 692 185.4 Z" fill=#556968
+path back_steps d="M 101 376 L 153 321 L 207 315 L 203 367 L 112 413 Z" fill=#1A3039
+path steps0 d="M 118.3059 399.7392 L 205.3059 363.7392 L 204.6941 362.2608 L 117.6941 398.2608 Z" fill=#4B5F60
+path steps1 d="M 127.3352 393.7264 L 205.3352 357.7264 L 204.6648 356.2736 L 126.6648 392.2736 Z" fill=#4B5F60
+path steps2 d="M 136.3701 387.7093 L 205.3701 351.7093 L 204.6299 350.2907 L 135.6299 386.2907 Z" fill=#4B5F60
+path steps3 d="M 145.4116 381.686 L 205.4116 345.686 L 204.5884 344.314 L 144.5884 380.314 Z" fill=#4B5F60
+path steps4 d="M 154.4613 375.6536 L 205.4613 339.6536 L 204.5387 338.3464 L 153.5387 374.3464 Z" fill=#4B5F60
+path steps5 d="M 163.5206 369.6074 L 205.5206 333.6074 L 204.4794 332.3926 L 162.4794 368.3926 Z" fill=#4B5F60
+path steps6 d="M 172.5897 363.5406 L 205.5897 327.5406 L 204.4103 326.4594 L 171.4103 362.4594 Z" fill=#4B5F60
+path steps7 d="M 181.6656 357.4438 L 205.6656 321.4438 L 204.3344 320.5562 L 180.3344 356.5562 Z" fill=#4B5F60
+path duct d="M 454 153 L 503 154 L 503 212 L 488 240 L 467 240 L 452 214 Z" fill=#1C343D
+path ductlight d="M 456 155 L 461 155 L 461 210 L 472 235 L 467 240 L 454 216 Z" fill=#516363
+path silofloor d="M 239 353 L 318 330 L 377 349 L 372 371 L 237 393 Z" fill=#172E37
+path silo0 d="M 246 365 L 246 274.1 C 250.5 252.5 286.5 250.7 297.3 271.4 L 297.3 365 C 291.9 372.2 255 372.2 246 365 Z" fill=#263D42
+path siloedge0 d="M 249.6 358.7 L 249.6 274.1 C 251.4 265.1 256.8 261.5 264.9 259.7 L 263.1 264.2 L 256.8 275 L 256.8 365 Z" fill=#4A6261
+rect siloband0 x=246 y=312.8 w=51.3 h=3.42 fill=#152C34
+rect siloband_b0 x=246 y=317.3 w=51.3 h=1.26 fill=#455757
+path silo1 d="M 311 356 L 311 290.35 C 314.25 274.75 340.25 273.45 348.05 288.4 L 348.05 356 C 344.15 361.2 317.5 361.2 311 356 Z" fill=#263D42
+path siloedge1 d="M 313.6 351.45 L 313.6 290.35 C 314.9 283.85 318.8 281.25 324.65 279.95 L 323.35 283.2 L 318.8 291 L 318.8 356 Z" fill=#4A6261
+rect siloband1 x=311 y=318.3 w=37.05 h=2.47 fill=#152C34
+rect siloband_b1 x=311 y=321.55 w=37.05 h=0.91 fill=#455757
+path silo2 d="M 625 371 L 625 301.31 C 628.45 284.75 656.05 283.37 664.33 299.24 L 664.33 371 C 660.19 376.52 631.9 376.52 625 371 Z" fill=#263D42
+path siloedge2 d="M 627.76 366.17 L 627.76 301.31 C 629.14 294.41 633.28 291.65 639.49 290.27 L 638.11 293.72 L 633.28 302 L 633.28 371 Z" fill=#4A6261
+rect siloband2 x=625 y=330.98 w=39.33 h=2.622 fill=#152C34
+rect siloband_b2 x=625 y=334.43 w=39.33 h=0.966 fill=#455757
+path silo3 d="M 686 389 L 686 290.02 C 690.9 266.5 730.1 264.54 741.86 287.08 L 741.86 389 C 735.98 396.84 695.8 396.84 686 389 Z" fill=#263D42
+path siloedge3 d="M 689.92 382.14 L 689.92 290.02 C 691.88 280.22 697.76 276.3 706.58 274.34000000000003 L 704.62 279.24 L 697.76 291 L 697.76 389 Z" fill=#4A6261
+rect siloband3 x=686 y=332.16 w=55.86 h=3.724 fill=#152C34
+rect siloband_b3 x=686 y=337.06 w=55.86 h=1.372 fill=#455757
+path rear_debris d="M 121 445 L 217 428 L 231 411 L 316 419 L 389 462 L 322 495 L 143 493 Z" fill=#20363E
+path debris_top d="M 245 433 L 306 426 L 377 453 L 320 465 Z" fill=#536363
+path debris_face d="M 244 433 L 319 465 L 320 493 L 245 464 Z" fill=#364B50
+path debris_side d="M 319 465 L 378 453 L 377 481 L 320 493 Z" fill=#1B343E
+path ground_seam0 d="M 813.7271 466.1104 L 842.2941 465.9916 L 842.2876 464.4333 L 813.7206 464.5522 Z" fill=#375257
+path ground_seam1 d="M 910.5437 399.3682 L 914.5427 397.9836 L 913.9877 396.3808 L 909.9888 397.7654 Z" fill=#455E62
+path ground_seam2 d="M 948.0051 509.1004 L 982.3768 507.2419 L 982.3322 506.4165 L 947.9605 508.2749 Z" fill=#172C34
+path ground_seam3 d="M 170.681 382.5454 L 178.3382 381.7492 L 178.1345 379.7904 L 170.4773 380.5866 Z" fill=#3E5356
+path ground_seam4 d="M 222.7156 474.5193 L 237.2681 474.0227 L 237.2444 473.3272 L 222.6919 473.8237 Z" fill=#375257
+path ground_seam5 d="M 640.4169 402.3425 L 652.769 401.1218 L 652.6077 399.4892 L 640.2556 400.71 Z" fill=#455E62
+path ground_seam6 d="M 2.3285 386.5002 L 4.3902 385.5405 L 3.5796 383.799 L 1.5178 384.7587 Z" fill=#172C34
+path ground_seam7 d="M 577.5375 440.9127 L 592.0738 440.7421 L 592.0479 438.5381 L 577.5116 438.7086 Z" fill=#3E5356
+path ground_seam8 d="M 413.3043 389.1525 L 420.9947 387.7446 L 420.7954 386.6559 L 413.105 388.0638 Z" fill=#375257
+path ground_seam9 d="M 562.4914 457.3134 L 575.9987 455.7976 L 575.9123 455.0278 L 562.405 456.5437 Z" fill=#455E62
+path ground_seam10 d="M 619.8908 484.0313 L 639.5309 482.1014 L 639.4602 481.3822 L 619.8201 483.3122 Z" fill=#172C34
+path ground_seam11 d="M 676.3955 534.7056 L 698.5321 533.9781 L 698.4947 532.8404 L 676.3581 533.5679 Z" fill=#3E5356
+path ground_seam12 d="M 353.0304 446.6727 L 372.5161 445.468 L 372.433 444.1231 L 352.9472 445.3278 Z" fill=#375257
+path ground_seam13 d="M 634.3419 405.0809 L 643.7272 404.1192 L 643.5556 402.444 L 634.1703 403.4056 Z" fill=#455E62
+path ground_seam14 d="M 896.1853 426.738 L 906.7713 425.5313 L 906.5444 423.5408 L 895.9584 424.7475 Z" fill=#172C34
+path ground_seam15 d="M 761.1819 398.5029 L 764.0078 396.5471 L 762.7161 394.6809 L 759.8903 396.6367 Z" fill=#3E5356
+path ground_seam16 d="M 85.7022 444.2569 L 106.8627 442.5906 L 106.685 440.3343 L 85.5245 442.0007 Z" fill=#375257
+path ground_seam17 d="M 459.4635 465.7737 L 477.5037 464.762 L 477.4658 464.0858 L 459.4256 465.0975 Z" fill=#455E62
+path ground_seam18 d="M 651.1004 419.169 L 658.7196 417.6622 L 658.306 415.5709 L 650.6869 417.0776 Z" fill=#172C34
+path ground_seam19 d="M 947.6166 381.9176 L 948.2955 381.4397 L 947.2613 379.9707 L 946.5824 380.4487 Z" fill=#3E5356
+path ground_seam20 d="M 479.9969 437.2413 L 493.1822 437.2244 L 493.1802 435.6239 L 479.9949 435.6408 Z" fill=#375257
+path ground_seam21 d="M 546.1241 468.6814 L 574.4269 467.9497 L 574.3746 465.93 L 546.0719 466.6616 Z" fill=#455E62
+path ground_seam22 d="M 744.8201 422.7964 L 756.4013 421.604 L 756.2413 420.0496 L 744.6601 421.242 Z" fill=#172C34
+path ground_seam23 d="M 254.0124 430.8931 L 272.523 430.5706 L 272.503 429.4208 L 253.9924 429.7432 Z" fill=#3E5356
+path ground_seam24 d="M 870.8319 510.8571 L 871.172 510.2413 L 870.153 509.6785 L 869.813 510.2943 Z" fill=#375257
+path ground_seam25 d="M 883.2777 417.1583 L 886.3382 415.8421 L 885.4961 413.8839 L 882.4356 415.2001 Z" fill=#455E62
+path ground_seam26 d="M 110.4439 410.3417 L 118.9862 409.7652 L 118.8948 408.4112 L 110.3525 408.9876 Z" fill=#172C34
+path ground_seam27 d="M 935.9298 402.9614 L 942.9598 402.3943 L 942.8387 400.8941 L 935.8087 401.4612 Z" fill=#3E5356
+path ground_seam28 d="M 49.9634 497.9722 L 58.1599 495.9929 L 58.0138 495.3876 L 49.8173 497.367 Z" fill=#375257
+path ground_seam29 d="M 81.2308 490.6941 L 83.0793 490.391 L 82.7751 488.536 L 80.9267 488.8391 Z" fill=#455E62
+path ground_seam30 d="M 397.8417 528.5815 L 417.6251 528.508 L 417.6167 526.2593 L 397.8334 526.3328 Z" fill=#172C34
+path ground_seam31 d="M 370.578 538.566 L 388.5069 537.9338 L 388.4336 535.8567 L 370.5048 536.489 Z" fill=#3E5356
+path ground_seam32 d="M 574.2685 410.7921 L 578.0574 409.504 L 577.4819 407.8111 L 573.693 409.0992 Z" fill=#375257
+path ground_seam33 d="M 486.7275 492.4244 L 506.6737 492.4089 L 506.6722 490.5501 L 486.7261 490.5657 Z" fill=#455E62
+path open_frame_outer d="M 774 127 L 927 75 L 932 491 L 776 439 Z" fill=#4D6565
+path open_frame_recess d="M 794 143 L 903 108 L 918 469 L 795 432 Z" fill=#102831
+path open_frame_light d="M 805 151 L 894 122 L 906 456 L 806 419 Z" fill=#3B7272
+path open_frame_far d="M 828 160 L 876 143 L 884 434 L 830 415 Z" fill=#5B9B89
+path open_frame_floor d="M 805 417 L 906 455 L 644 536 L 584 474 Z" fill=#3B6C66
+path open_frame_floor_soft d="M 805 417 L 913 458 L 716 539 L 642 540 L 559 474 Z" fill=#345955
+path open_frame_floor_again d="M 809 419 L 894 447 L 719 506 L 676 478 Z" fill=#4A766B
+path open_window d="M 887 128 L 900 123 L 913 458 L 901 452 Z" fill=#9FC7A5
+path open_window_up d="M 799 151 L 898 120 L 900 125 L 801 155 Z" fill=#92BA9A
+
+// Pendulum wire, lattice and lamp
+rect hanginganchor x=501 y=138 w=52 h=16 fill=#0F282F
+rect hangingplate x=506 y=151 w=46 h=9.3 fill=#455F5D
+circle swing y=-3000 r=1 fill=#000000
+track swing.x = 0:0 -> 6:6
+let arcX = 526 + sin((swing.x - 0.1) * 2.67) * 132
+let arcY = 321 - (arcX - 526) * (arcX - 526) * 0.00212
+circle wire_seg0 r=2.4 fill=#A0A397
+bind wire_seg0.x = 526 + (arcX - 526) * 0.02632
+bind wire_seg0.y = 157 + (arcY - 157) * 0.02632
+circle wire_seg1 r=2.4 fill=#547677
+bind wire_seg1.x = 526 + (arcX - 526) * 0.05263
+bind wire_seg1.y = 157 + (arcY - 157) * 0.05263
+circle wire_seg2 r=2.4 fill=#547677
+bind wire_seg2.x = 526 + (arcX - 526) * 0.07895
+bind wire_seg2.y = 157 + (arcY - 157) * 0.07895
+circle wire_seg3 r=2.4 fill=#547677
+bind wire_seg3.x = 526 + (arcX - 526) * 0.10526
+bind wire_seg3.y = 157 + (arcY - 157) * 0.10526
+circle wire_seg4 r=2.4 fill=#547677
+bind wire_seg4.x = 526 + (arcX - 526) * 0.13158
+bind wire_seg4.y = 157 + (arcY - 157) * 0.13158
+circle wire_seg5 r=2.4 fill=#A0A397
+bind wire_seg5.x = 526 + (arcX - 526) * 0.15789
+bind wire_seg5.y = 157 + (arcY - 157) * 0.15789
+circle wire_seg6 r=2.4 fill=#547677
+bind wire_seg6.x = 526 + (arcX - 526) * 0.18421
+bind wire_seg6.y = 157 + (arcY - 157) * 0.18421
+circle wire_seg7 r=2.4 fill=#547677
+bind wire_seg7.x = 526 + (arcX - 526) * 0.21053
+bind wire_seg7.y = 157 + (arcY - 157) * 0.21053
+circle wire_seg8 r=2.4 fill=#547677
+bind wire_seg8.x = 526 + (arcX - 526) * 0.23684
+bind wire_seg8.y = 157 + (arcY - 157) * 0.23684
+circle wire_seg9 r=2.4 fill=#547677
+bind wire_seg9.x = 526 + (arcX - 526) * 0.26316
+bind wire_seg9.y = 157 + (arcY - 157) * 0.26316
+circle wire_seg10 r=2.4 fill=#A0A397
+bind wire_seg10.x = 526 + (arcX - 526) * 0.28947
+bind wire_seg10.y = 157 + (arcY - 157) * 0.28947
+circle wire_seg11 r=2.4 fill=#547677
+bind wire_seg11.x = 526 + (arcX - 526) * 0.31579
+bind wire_seg11.y = 157 + (arcY - 157) * 0.31579
+circle wire_seg12 r=2.4 fill=#547677
+bind wire_seg12.x = 526 + (arcX - 526) * 0.34211
+bind wire_seg12.y = 157 + (arcY - 157) * 0.34211
+circle wire_seg13 r=2.4 fill=#547677
+bind wire_seg13.x = 526 + (arcX - 526) * 0.36842
+bind wire_seg13.y = 157 + (arcY - 157) * 0.36842
+circle wire_seg14 r=2.4 fill=#547677
+bind wire_seg14.x = 526 + (arcX - 526) * 0.39474
+bind wire_seg14.y = 157 + (arcY - 157) * 0.39474
+circle wire_seg15 r=2.4 fill=#A0A397
+bind wire_seg15.x = 526 + (arcX - 526) * 0.42105
+bind wire_seg15.y = 157 + (arcY - 157) * 0.42105
+circle wire_seg16 r=2.4 fill=#547677
+bind wire_seg16.x = 526 + (arcX - 526) * 0.44737
+bind wire_seg16.y = 157 + (arcY - 157) * 0.44737
+circle wire_seg17 r=2.4 fill=#547677
+bind wire_seg17.x = 526 + (arcX - 526) * 0.47368
+bind wire_seg17.y = 157 + (arcY - 157) * 0.47368
+circle wire_seg18 r=2.4 fill=#547677
+bind wire_seg18.x = 526 + (arcX - 526) * 0.50000
+bind wire_seg18.y = 157 + (arcY - 157) * 0.50000
+circle wire_seg19 r=2.4 fill=#547677
+bind wire_seg19.x = 526 + (arcX - 526) * 0.52632
+bind wire_seg19.y = 157 + (arcY - 157) * 0.52632
+circle wire_seg20 r=2.4 fill=#A0A397
+bind wire_seg20.x = 526 + (arcX - 526) * 0.55263
+bind wire_seg20.y = 157 + (arcY - 157) * 0.55263
+circle wire_seg21 r=2.4 fill=#547677
+bind wire_seg21.x = 526 + (arcX - 526) * 0.57895
+bind wire_seg21.y = 157 + (arcY - 157) * 0.57895
+circle wire_seg22 r=2.4 fill=#547677
+bind wire_seg22.x = 526 + (arcX - 526) * 0.60526
+bind wire_seg22.y = 157 + (arcY - 157) * 0.60526
+circle wire_seg23 r=2.4 fill=#547677
+bind wire_seg23.x = 526 + (arcX - 526) * 0.63158
+bind wire_seg23.y = 157 + (arcY - 157) * 0.63158
+circle wire_seg24 r=2.4 fill=#547677
+bind wire_seg24.x = 526 + (arcX - 526) * 0.65789
+bind wire_seg24.y = 157 + (arcY - 157) * 0.65789
+circle wire_seg25 r=2.4 fill=#A0A397
+bind wire_seg25.x = 526 + (arcX - 526) * 0.68421
+bind wire_seg25.y = 157 + (arcY - 157) * 0.68421
+circle wire_seg26 r=2.4 fill=#547677
+bind wire_seg26.x = 526 + (arcX - 526) * 0.71053
+bind wire_seg26.y = 157 + (arcY - 157) * 0.71053
+circle wire_seg27 r=2.4 fill=#547677
+bind wire_seg27.x = 526 + (arcX - 526) * 0.73684
+bind wire_seg27.y = 157 + (arcY - 157) * 0.73684
+circle wire_seg28 r=2.4 fill=#547677
+bind wire_seg28.x = 526 + (arcX - 526) * 0.76316
+bind wire_seg28.y = 157 + (arcY - 157) * 0.76316
+circle wire_seg29 r=2.4 fill=#547677
+bind wire_seg29.x = 526 + (arcX - 526) * 0.78947
+bind wire_seg29.y = 157 + (arcY - 157) * 0.78947
+circle wire_seg30 r=2.4 fill=#A0A397
+bind wire_seg30.x = 526 + (arcX - 526) * 0.81579
+bind wire_seg30.y = 157 + (arcY - 157) * 0.81579
+circle wire_seg31 r=2.4 fill=#547677
+bind wire_seg31.x = 526 + (arcX - 526) * 0.84211
+bind wire_seg31.y = 157 + (arcY - 157) * 0.84211
+circle wire_seg32 r=2.4 fill=#547677
+bind wire_seg32.x = 526 + (arcX - 526) * 0.86842
+bind wire_seg32.y = 157 + (arcY - 157) * 0.86842
+circle wire_seg33 r=2.4 fill=#547677
+bind wire_seg33.x = 526 + (arcX - 526) * 0.89474
+bind wire_seg33.y = 157 + (arcY - 157) * 0.89474
+circle wire_seg34 r=2.4 fill=#547677
+bind wire_seg34.x = 526 + (arcX - 526) * 0.92105
+bind wire_seg34.y = 157 + (arcY - 157) * 0.92105
+circle wire_seg35 r=2.4 fill=#A0A397
+bind wire_seg35.x = 526 + (arcX - 526) * 0.94737
+bind wire_seg35.y = 157 + (arcY - 157) * 0.94737
+circle wire_seg36 r=2.4 fill=#547677
+bind wire_seg36.x = 526 + (arcX - 526) * 0.97368
+bind wire_seg36.y = 157 + (arcY - 157) * 0.97368
+circle wire_seg37 r=2.4 fill=#547677
+bind wire_seg37.x = 526 + (arcX - 526) * 1.00000
+bind wire_seg37.y = 157 + (arcY - 157) * 1.00000
+circle lampglow0 r=54 fill=#2B4849
+bind lampglow0.x = arcX
+bind lampglow0.y = arcY
+circle lampglow1 r=39 fill=#416761
+bind lampglow1.x = arcX
+bind lampglow1.y = arcY
+circle lampglow2 r=28 fill=#4D8577
+bind lampglow2.x = arcX
+bind lampglow2.y = arcY
+circle lampglow3 r=20 fill=#244747
+bind lampglow3.x = arcX
+bind lampglow3.y = arcY
+circle lampglow4 r=14 fill=#70CCAC
+bind lampglow4.x = arcX
+bind lampglow4.y = arcY
+circle lampglow5 r=8 fill=#A4E8B7
+bind lampglow5.x = arcX
+bind lampglow5.y = arcY
+circle lampglow6 r=4 fill=#E0F5CD
+bind lampglow6.x = arcX
+bind lampglow6.y = arcY
+path lamp_cage d="M -13 -14 L -8 -20 L 8 -20 L 13 -14 L 13 9 L 8 15 L -8 15 L -13 9 L -9 6 L -5 12 L 6 12 L 9 7 L 9 -13 L 6 -16 L -6 -16 L -9 -12 L -9 6 L -13 9 Z" fill=#2D4D4D
+bind lamp_cage.x = arcX
+bind lamp_cage.y = arcY
+path pillar_edge d="M 503 102 L 535 98 L 560 105 L 566 445 L 528 462 L 505 455 Z" fill=#476263
+path pillar_side d="M 535 98 L 560 105 L 566 445 L 538 457 Z" fill=#223B43
+path pillar_front d="M 503 104 L 525 106 L 528 461 L 504 455 Z" fill=#324C52
+path pillar_hardedge d="M 511 108 L 517 107 L 522 457 L 515 457 Z" fill=#576E6C
+path pillar_foot d="M 498 433 L 527 437 L 573 424 L 576 451 L 533 475 L 495 465 Z" fill=#192E39
+path pillarbase_rim d="M 497 435 L 527 438 L 571 425 L 572 431 L 528 445 L 497 441 Z" fill=#516A69
+circle startled y=-3000 r=1 fill=#000000
+track startled.x = 0:0 -> 2.65:0 -> 3.02:1 -> 6:1
+path stillflash d="M 0 0 L -205 -47 L -262 -27 L -8 8 Z" fill=#616A58
+bind stillflash.x = ninatorchtip.x
+bind stillflash.y = ninatorchtip.y
+path core_flash d="M 0 0 L -166 -21 L -233 -30 L -9 6 Z" fill=#87836A
+bind core_flash.x = ninatorchtip.x
+bind core_flash.y = ninatorchtip.y
+
+// Courier / linked rig
+circle ninaroot y=-3000 r=1 fill=#000000
+track ninaroot.x = 0:875 -> 1.3:856 -> 2.51:844 -> 3.03:842 -> 6:842
+circle ninasole x=-3000 r=1 fill=#000000
+track ninasole.y = 0:454 -> 2.6:448 -> 6:448
+let ninawalk = 1 - startled.x
+let ninaturn = startled.x
+let ninareach = 0
+let ninapulse = sin(beat.x * 10) * ninawalk
+path ninashadow d="M 18.27 -0.63 C 27.72 1.26 19.53 5.04 0.63 5.67 C -13.23 5.67 -35.91 3.15 -38.43 1.26 C -37.17 -1.26 -5.67 -3.15 18.27 -0.63 Z" fill=#09131B
+bind ninashadow.x = ninaroot.x + 0 + 0
+bind ninashadow.y = ninasole.y + 0 + 0
+path ninabackboot d="M 5.04 -5.67 L -1.89 -5.67 L -4.41 -3.15 L -15.12 -2.52 L -15.75 0 L -5.67 1.26 L 6.3 0.63 Z" fill=#131918
+bind ninabackboot.x = ninaroot.x + 0 + ninapulse * -5.04
+bind ninabackboot.y = ninasole.y + 0 + max(0, ninapulse * 1.89)
+path ninafrontboot d="M -8.19 -6.3 L -15.75 -5.67 L -18.27 -3.15 L -27.09 -1.89 L -27.72 1.26 L -16.38 1.89 L -6.93 0.63 Z" fill=#0B1118
+bind ninafrontboot.x = ninaroot.x + 0 + ninapulse * 5.04
+bind ninafrontboot.y = ninasole.y + 0 + max(0, ninapulse * -1.89)
+path ninabackleg d="M 11.34 -40.32 L -0.63 -41.58 L -4.41 -23.31 L -1.89 -6.3 L 6.3 -6.3 L 10.71 -21.42 Z" fill=#23313A
+bind ninabackleg.x = ninaroot.x + 0 + ninapulse * -5.04
+bind ninabackleg.y = ninasole.y + 0 + max(0, ninapulse * 1.89)
+path ninafrontleg d="M 0 -41.58 L -13.23 -44.1 L -15.12 -22.68 L -15.75 -6.93 L -8.19 -6.3 L -4.41 -22.68 Z" fill=#344049
+bind ninafrontleg.x = ninaroot.x + 0 + ninapulse * 5.04
+bind ninafrontleg.y = ninasole.y + 0 + max(0, ninapulse * -1.89)
+path ninashin d="M -11.34 -23.94 L -15.12 -25.2 L -15.75 -8.19 L -11.97 -7.56 Z" fill=#4D5960
+bind ninashin.x = ninaroot.x + 0 + ninapulse * 5.04
+bind ninashin.y = ninasole.y + 0 + max(0, ninapulse * -1.89)
+path ninapack d="M 14.49 -81.27 C 25.2 -80.01 28.98 -69.93 28.35 -60.48 L 24.57 -35.91 L 13.86 -34.02 L 10.71 -45.36 L 5.67 -67.41 Z" fill=#232C28
+bind ninapack.x = ninaroot.x + 0 + 0
+bind ninapack.y = ninasole.y + 0 + 0
+path ninapackpanel d="M 18.9 -77.49 C 26.46 -74.34 26.46 -65.52 25.83 -59.22 L 23.31 -43.47 L 17.01 -44.1 L 12.6 -62.37 Z" fill=#556056
+bind ninapackpanel.x = ninaroot.x + 0 + 0
+bind ninapackpanel.y = ninasole.y + 0 + 0
+path ninapackseam d="M 23.94 -56.07 L 13.86 -56.7 L 14.49 -53.55 L 23.31 -52.29 Z" fill=#9A9476
+bind ninapackseam.x = ninaroot.x + 0 + 0
+bind ninapackseam.y = ninasole.y + 0 + 0
+path ninacoatback d="M 14.49 -78.12 L 5.67 -85.68 L -5.67 -86.94 L -14.49 -77.49 L -18.27 -51.03 L -15.75 -40.32 L -3.15 -37.17 L 5.04 -39.69 L 14.49 -37.17 L 17.64 -47.25 Z" fill=#29363F
+bind ninacoatback.x = ninaroot.x + 0 + 0
+bind ninacoatback.y = ninasole.y + 0 + 0
+path ninacoatfront d="M -2.52 -85.05 L -14.49 -77.49 L -15.12 -66.15 L -18.9 -47.88 L -15.12 -40.95 L -5.04 -37.8 L -0.63 -45.36 L -2.52 -61.74 Z" fill=#435058
+bind ninacoatfront.x = ninaroot.x + 0 + 0
+bind ninacoatfront.y = ninasole.y + 0 + 0
+path ninacoatlit d="M -10.08 -77.49 L -14.49 -76.23 L -15.75 -64.26 L -17.01 -57.96 L -13.86 -59.85 L -11.34 -70.56 Z" fill=#6D7772
+bind ninacoatlit.x = ninaroot.x + 0 + 0
+bind ninacoatlit.y = ninasole.y + 0 + 0
+path ninazip d="M -3.15 -76.86 L -4.41 -76.86 L -6.3 -42.84 L -3.78 -40.32 Z" fill=#899282
+bind ninazip.x = ninaroot.x + 0 + 0
+bind ninazip.y = ninasole.y + 0 + 0
+path ninastrap d="M 13.23 -80.64 L 9.45 -80.01 L 5.04 -64.89 L 6.3 -45.36 L 8.82 -45.36 L 8.19 -63.63 Z" fill=#202822
+bind ninastrap.x = ninaroot.x + 0 + 0
+bind ninastrap.y = ninasole.y + 0 + 0
+path ninasatchel d="M 5.67 -48.51 L -7.56 -49.77 L -9.45 -40.95 L -6.3 -37.8 L 4.41 -38.43 Z" fill=#62634D
+bind ninasatchel.x = ninaroot.x + 0 + 0
+bind ninasatchel.y = ninasole.y + 0 + 0
+path ninasatchelface d="M 5.04 -47.88 L -7.56 -49.14 L -8.19 -44.73 L 4.41 -43.47 Z" fill=#88866A
+bind ninasatchelface.x = ninaroot.x + 0 + 0
+bind ninasatchelface.y = ninasole.y + 0 + 0
+path ninaneck d="M 3.15 -90.72 L -8.19 -91.98 L -9.45 -82.53 L 3.15 -82.53 Z" fill=#90917A
+bind ninaneck.x = ninaroot.x + 0 + ninaturn * -3.15
+bind ninaneck.y = ninasole.y + 0 + ninaturn * 1.26
+path ninahood d="M 12.6 -93.87 C 18.9 -106.47 13.23 -116.55 3.78 -118.44 C -6.93 -121.59 -15.75 -115.29 -17.01 -107.73 L -13.86 -98.91 L -12.6 -91.35 L -4.41 -86.94 L 5.04 -88.2 Z" fill=#202C35
+bind ninahood.x = ninaroot.x + 0 + ninaturn * -3.15
+bind ninahood.y = ninasole.y + 0 + ninaturn * 1.26
+path ninahoodrim d="M 11.34 -103.32 C 11.97 -111.51 5.04 -116.55 -2.52 -115.92 C -10.71 -115.92 -16.38 -111.51 -17.01 -107.1 L -11.97 -106.47 C -8.82 -110.88 -6.3 -112.77 -1.26 -112.14 C 3.78 -111.51 7.56 -108.99 8.19 -103.32 Z" fill=#62706F
+bind ninahoodrim.x = ninaroot.x + 0 + ninaturn * -3.15
+bind ninahoodrim.y = ninasole.y + 0 + ninaturn * 1.26
+path ninaface d="M -7.56 -111.51 C -13.23 -110.25 -14.49 -108.36 -15.12 -104.58 L -18.9 -101.43 L -15.75 -100.17 L -15.12 -95.13 L -10.71 -91.98 L -4.41 -93.24 L -0.63 -97.65 L -1.26 -105.21 Z" fill=#C4AB83
+bind ninaface.x = ninaroot.x + 0 + ninaturn * -3.15
+bind ninaface.y = ninasole.y + 0 + ninaturn * 1.26
+path ninafacelight d="M -11.97 -110.25 L -14.49 -107.1 L -15.12 -104.58 L -18.27 -101.43 L -15.12 -101.43 L -13.86 -97.02 L -11.97 -96.39 L -11.34 -102.06 Z" fill=#E2C49A
+bind ninafacelight.x = ninaroot.x + 0 + ninaturn * -3.15
+bind ninafacelight.y = ninasole.y + 0 + ninaturn * 1.26
+path ninaeye d="M -10.08 -105.21 L -13.86 -106.47 L -14.49 -104.58 L -10.71 -103.95 Z" fill=#272621
+bind ninaeye.x = ninaroot.x + 0 + ninaturn * -3.15
+bind ninaeye.y = ninasole.y + 0 + ninaturn * 1.26
+path ninascarfdown d="M 5.04 -86.31 L -9.45 -87.57 L -12.6 -83.79 L -11.34 -80.01 L -1.26 -80.01 L -1.89 -71.82 L 1.26 -64.26 L 6.3 -64.89 L 5.67 -76.86 L 11.97 -80.01 Z" fill=#E46A24
+bind ninascarfdown.x = ninaroot.x + 0 + 0
+bind ninascarfdown.y = ninasole.y + 0 + 0
+path ninascarflight d="M 7.56 -85.68 L -9.45 -86.94 L -12.6 -83.79 L -8.19 -81.9 L 0.63 -82.53 L 9.45 -81.27 Z" fill=#FFA04D
+bind ninascarflight.x = ninaroot.x + 0 + 0
+bind ninascarflight.y = ninasole.y + 0 + 0
+path ninascarftail d="M 6.93 -82.53 L 13.23 -80.64 L 22.05 -78.75 L 28.98 -80.64 L 35.91 -78.12 L 28.35 -74.34 L 21.42 -74.97 L 13.86 -76.23 L 7.56 -78.75 Z" fill=#F38232
+bind ninascarftail.x = ninaroot.x + 0 + sin(beat.x * 6) * -1.575
+bind ninascarftail.y = ninasole.y + 0 + sin(beat.x * 5 + 2) * 2.52
+path ninaupperarm d="M -10.08 -76.86 L -15.12 -75.6 L -18.27 -68.67 L -16.38 -59.85 L -11.34 -59.22 L -9.45 -68.67 Z" fill=#586665
+bind ninaupperarm.x = ninaroot.x + -0.63 + ninareach * -10.08 + ninapulse * -0.945
+bind ninaupperarm.y = ninasole.y + 0 + ninareach * -2.52
+path ninalowerarm d="M -11.97 -64.26 L -18.27 -64.89 L -26.46 -64.26 L -30.24 -61.11 L -27.09 -56.07 L -18.9 -57.33 L -10.08 -59.22 Z" fill=#34454B
+bind ninalowerarm.x = ninaroot.x + 0 + ninareach * -10.08 + ninapulse * -0.945
+bind ninalowerarm.y = ninasole.y + 0 + ninareach * -2.52
+path ninaarmrim d="M -15.12 -64.26 L -26.46 -63.63 L -30.24 -61.11 L -28.35 -59.85 L -18.27 -61.11 Z" fill=#8B8D74
+bind ninaarmrim.x = ninaroot.x + 0 + ninareach * -10.08 + ninapulse * -0.945
+bind ninaarmrim.y = ninasole.y + 0 + ninareach * -2.52
+path ninahand d="M -26.46 -63 L -30.24 -63 L -33.39 -61.11 L -32.76 -57.33 L -28.98 -55.44 L -25.83 -57.96 Z" fill=#BAA080
+bind ninahand.x = ninaroot.x + 0 + ninareach * -10.08 + ninapulse * -0.945
+bind ninahand.y = ninasole.y + 0 + ninareach * -2.52
+let ninahide = 0
+circle ninatorchglow r=5.04 fill=#8D6950
+bind ninatorchglow.x = ninahand.x + -32.76
+bind ninatorchglow.y = ninahand.y + -59.85 - ninahide * 1000
+circle ninatorchbody r=3.15 fill=#311F1B
+bind ninatorchbody.x = ninahand.x + -31.5
+bind ninatorchbody.y = ninahand.y + -59.85 - ninahide * 1000
+circle ninatorchtip r=2.394 fill=#FFD791
+bind ninatorchtip.x = ninahand.x + -34.02
+bind ninatorchtip.y = ninahand.y + -59.85 - ninahide * 1000
+circle ninatorchbeamcore r=1.197 fill=#FFF0BB
+bind ninatorchbeamcore.x = ninahand.x + -34.965
+bind ninatorchbeamcore.y = ninahand.y + -59.85 - ninahide * 1000
+circle threat_turn y=-3000 r=1 fill=#000000
+track threat_turn.x = 0:0 -> 3.15:0 -> 3.53:0.1 -> 4.07:1 -> 6:1
+circle threat_step y=-3000 r=1 fill=#000000
+track threat_step.x = 0:0 -> 4.15:0 -> 4.64:0.6 -> 5.3:0.28 -> 6:0.32
+
+// Infected / articulated silhouettes
+circle lurker_farroot y=-3000 r=1 fill=#000000
+track lurker_farroot.x = 0:684 -> 4.08:684 -> 5.42:704 -> 6:711
+circle lurker_farsole x=-3000 r=1 fill=#000000
+track lurker_farsole.y = 0:425 -> 4.08:425 -> 6:429
+let lurker_farpace = sin(beat.x * 7.1 + 2) * (threat_step.x)
+let lurker_farlook = threat_turn.x - 1
+path lurker_farboots d="M -8.12 -4.06 L -4.06 -4.64 L -4.06 -2.32 L 2.32 -1.16 L 1.74 1.16 L -9.28 1.16 L -10.44 -0.58 Z" fill=#20323B
+bind lurker_farboots.x = lurker_farroot.x + lurker_farpace * 5.22
+bind lurker_farboots.y = lurker_farsole.y - (max(0,lurker_farpace)*2.32)
+path lurker_farfoot d="M 5.22 -4.06 L 9.86 -4.64 L 11.02 -2.32 L 17.98 -1.16 L 17.4 1.74 L 4.64 1.74 Z" fill=#20323B
+bind lurker_farfoot.x = lurker_farroot.x + lurker_farpace * -3.915
+bind lurker_farfoot.y = lurker_farsole.y - (max(0,-lurker_farpace)*1.74)
+path lurker_farthigh d="M -11.6 -45.82 L 2.32 -44.08 L 1.16 -22.04 L -4.06 -4.06 L -9.28 -4.64 L -8.12 -24.36 Z" fill=#2D454C
+bind lurker_farthigh.x = lurker_farroot.x + lurker_farpace * 5.22
+bind lurker_farthigh.y = lurker_farsole.y - (max(0,lurker_farpace)*2.32)
+path lurker_farleg d="M -1.74 -44.66 L 11.02 -43.5 L 12.18 -24.36 L 10.44 -4.06 L 5.8 -4.06 L 1.74 -22.04 Z" fill=#20323B
+bind lurker_farleg.x = lurker_farroot.x + lurker_farpace * -3.915
+bind lurker_farleg.y = lurker_farsole.y - (max(0,-lurker_farpace)*1.74)
+path lurker_farcoat d="M -13.92 -71.34 C -11.6 -80.62 -3.48 -82.36 1.74 -82.94 L 12.76 -77.14 L 16.82 -64.38 L 11.6 -45.82 L 13.34 -40.6 L 5.22 -42.92 L -2.9 -40.6 L -6.96 -45.24 L -15.08 -42.34 L -14.5 -58.58 Z" fill=#20323B
+bind lurker_farcoat.x = lurker_farroot.x + 0
+bind lurker_farcoat.y = lurker_farsole.y - (0)
+path lurker_farbacklight d="M -13.34 -70.76 C -10.44 -80.04 -5.22 -80.04 -1.16 -80.62 L 6.38 -78.3 L 2.32 -75.4 L -5.22 -74.24 L -9.28 -67.86 L -12.18 -49.88 L -13.92 -46.98 Z" fill=#2D454C
+bind lurker_farbacklight.x = lurker_farroot.x + 0
+bind lurker_farbacklight.y = lurker_farsole.y - (0)
+path lurker_farlapel d="M 7.54 -76.56 L 12.76 -74.24 L 14.5 -67.28 L 10.44 -58 L 8.7 -55.1 L 6.38 -64.96 Z" fill=#6A786D
+bind lurker_farlapel.x = lurker_farroot.x + 0
+bind lurker_farlapel.y = lurker_farsole.y - (0)
+path lurker_fararm d="M 8.12 -71.92 L 15.66 -67.86 L 20.88 -47.56 L 17.4 -41.18 L 12.76 -42.34 L 12.18 -50.46 L 7.54 -60.32 Z" fill=#2D454C
+bind lurker_fararm.x = lurker_farroot.x + lurker_farpace * 2.32
+bind lurker_fararm.y = lurker_farsole.y - (0)
+path lurker_farfingers d="M 14.5 -44.66 L 17.98 -45.24 L 19.72 -40.6 L 18.56 -37.12 L 15.66 -36.54 L 14.5 -39.44 L 12.76 -40.02 Z" fill=#6A786D
+bind lurker_farfingers.x = lurker_farroot.x + lurker_farpace * 2.32
+bind lurker_farfingers.y = lurker_farsole.y - (0)
+path lurker_farhead d="M -1.74 -80.62 L -0.58 -91.64 C -7.54 -98.6 -4.06 -106.14 1.16 -107.88 C 10.44 -110.78 15.08 -103.24 14.5 -96.28 L 18.56 -91.64 L 14.5 -89.9 L 13.34 -84.1 L 7.54 -81.2 Z" fill=#6A786D
+bind lurker_farhead.x = lurker_farroot.x + lurker_farlook * 11.6
+bind lurker_farhead.y = lurker_farsole.y - (lurker_farlook * 1.74 + sin(beat.x*7.1+2) * 0.87)
+path lurker_farheadrim d="M -1.74 -93.96 C -6.38 -99.76 -3.48 -106.14 1.16 -107.88 C 8.7 -110.2 13.92 -106.72 15.66 -101.5 L 12.76 -101.5 L 6.96 -104.4 L 1.16 -100.34 L -0.58 -92.8 Z" fill=#20323B
+bind lurker_farheadrim.x = lurker_farroot.x + lurker_farlook * 11.6
+bind lurker_farheadrim.y = lurker_farsole.y - (lurker_farlook * 1.74 + sin(beat.x*7.1+2) * 0.87)
+path lurker_farforehead d="M 8.12 -102.66 L 13.34 -100.92 L 15.08 -96.28 L 16.82 -92.8 L 12.76 -92.22 L 11.6 -95.12 L 8.12 -95.7 Z" fill=#435E60
+bind lurker_farforehead.x = lurker_farroot.x + lurker_farlook * 11.6
+bind lurker_farforehead.y = lurker_farsole.y - (lurker_farlook * 1.74 + sin(beat.x*7.1+2) * 0.87)
+path lurker_fareye d="M 9.86 -96.28 L 13.92 -96.28 L 13.92 -94.54 L 10.44 -94.54 Z" fill=#20323B
+bind lurker_fareye.x = lurker_farroot.x + lurker_farlook * 11.6
+bind lurker_fareye.y = lurker_farsole.y - (lurker_farlook * 1.74 + sin(beat.x*7.1+2) * 0.87)
+
+// Infected / articulated silhouettes
+circle lurker_nearroot y=-3000 r=1 fill=#000000
+track lurker_nearroot.x = 0:347 -> 4.08:347 -> 5.37:378 -> 6:396
+circle lurker_nearsole x=-3000 r=1 fill=#000000
+track lurker_nearsole.y = 0:515 -> 4.08:515 -> 6:521
+let lurker_nearpace = sin(beat.x * 7.1 + 0.7) * (threat_step.x)
+let lurker_nearlook = threat_turn.x - 1
+path lurker_nearboots d="M -14.56 -7.28 L -7.28 -8.32 L -7.28 -4.16 L 4.16 -2.08 L 3.12 2.08 L -16.64 2.08 L -18.72 -1.04 Z" fill=#112732
+bind lurker_nearboots.x = lurker_nearroot.x + lurker_nearpace * 13.52
+bind lurker_nearboots.y = lurker_nearsole.y - (max(0,lurker_nearpace)*4.16)
+path lurker_nearfoot d="M 9.36 -7.28 L 17.68 -8.32 L 19.76 -4.16 L 32.24 -2.08 L 31.2 3.12 L 8.32 3.12 Z" fill=#112732
+bind lurker_nearfoot.x = lurker_nearroot.x + lurker_nearpace * -10.14
+bind lurker_nearfoot.y = lurker_nearsole.y - (max(0,-lurker_nearpace)*3.12)
+path lurker_nearthigh d="M -20.8 -82.16 L 4.16 -79.04 L 2.08 -39.52 L -7.28 -7.28 L -16.64 -8.32 L -14.56 -43.68 Z" fill=#203840
+bind lurker_nearthigh.x = lurker_nearroot.x + lurker_nearpace * 13.52
+bind lurker_nearthigh.y = lurker_nearsole.y - (max(0,lurker_nearpace)*4.16)
+path lurker_nearleg d="M -3.12 -80.08 L 19.76 -78 L 21.84 -43.68 L 18.72 -7.28 L 10.4 -7.28 L 3.12 -39.52 Z" fill=#112732
+bind lurker_nearleg.x = lurker_nearroot.x + lurker_nearpace * -10.14
+bind lurker_nearleg.y = lurker_nearsole.y - (max(0,-lurker_nearpace)*3.12)
+path lurker_nearcoat d="M -24.96 -127.92 C -20.8 -144.56 -6.24 -147.68 3.12 -148.72 L 22.88 -138.32 L 30.16 -115.44 L 20.8 -82.16 L 23.92 -72.8 L 9.36 -76.96 L -5.2 -72.8 L -12.48 -81.12 L -27.04 -75.92 L -26 -105.04 Z" fill=#112732
+bind lurker_nearcoat.x = lurker_nearroot.x + 0
+bind lurker_nearcoat.y = lurker_nearsole.y - (0)
+path lurker_nearbacklight d="M -23.92 -126.88 C -18.72 -143.52 -9.36 -143.52 -2.08 -144.56 L 11.44 -140.4 L 4.16 -135.2 L -9.36 -133.12 L -16.64 -121.68 L -21.84 -89.44 L -24.96 -84.24 Z" fill=#203840
+bind lurker_nearbacklight.x = lurker_nearroot.x + 0
+bind lurker_nearbacklight.y = lurker_nearsole.y - (0)
+path lurker_nearlapel d="M 13.52 -137.28 L 22.88 -133.12 L 26 -120.64 L 18.72 -104 L 15.6 -98.8 L 11.44 -116.48 Z" fill=#5C6E65
+bind lurker_nearlapel.x = lurker_nearroot.x + 0
+bind lurker_nearlapel.y = lurker_nearsole.y - (0)
+path lurker_neararm d="M 14.56 -128.96 L 28.08 -121.68 L 37.44 -85.28 L 31.2 -73.84 L 22.88 -75.92 L 21.84 -90.48 L 13.52 -108.16 Z" fill=#203840
+bind lurker_neararm.x = lurker_nearroot.x + lurker_nearpace * 4.16
+bind lurker_neararm.y = lurker_nearsole.y - (0)
+path lurker_nearfingers d="M 26 -80.08 L 32.24 -81.12 L 35.36 -72.8 L 33.28 -66.56 L 28.08 -65.52 L 26 -70.72 L 22.88 -71.76 Z" fill=#5C6E65
+bind lurker_nearfingers.x = lurker_nearroot.x + lurker_nearpace * 4.16
+bind lurker_nearfingers.y = lurker_nearsole.y - (0)
+path lurker_nearhead d="M -3.12 -144.56 L -1.04 -164.32 C -13.52 -176.8 -7.28 -190.32 2.08 -193.44 C 18.72 -198.64 27.04 -185.12 26 -172.64 L 33.28 -164.32 L 26 -161.2 L 23.92 -150.8 L 13.52 -145.6 Z" fill=#5C6E65
+bind lurker_nearhead.x = lurker_nearroot.x + lurker_nearlook * 20.8
+bind lurker_nearhead.y = lurker_nearsole.y - (lurker_nearlook * 3.12 + sin(beat.x*7.1+0.7) * 1.56)
+path lurker_nearheadrim d="M -3.12 -168.48 C -11.44 -178.88 -6.24 -190.32 2.08 -193.44 C 15.6 -197.6 24.96 -191.36 28.08 -182 L 22.88 -182 L 12.48 -187.2 L 2.08 -179.92 L -1.04 -166.4 Z" fill=#112732
+bind lurker_nearheadrim.x = lurker_nearroot.x + lurker_nearlook * 20.8
+bind lurker_nearheadrim.y = lurker_nearsole.y - (lurker_nearlook * 3.12 + sin(beat.x*7.1+0.7) * 1.56)
+path lurker_nearforehead d="M 14.56 -184.08 L 23.92 -180.96 L 27.04 -172.64 L 30.16 -166.4 L 22.88 -165.36 L 20.8 -170.56 L 14.56 -171.6 Z" fill=#384F51
+bind lurker_nearforehead.x = lurker_nearroot.x + lurker_nearlook * 20.8
+bind lurker_nearforehead.y = lurker_nearsole.y - (lurker_nearlook * 3.12 + sin(beat.x*7.1+0.7) * 1.56)
+path lurker_neareye d="M 17.68 -172.64 L 24.96 -172.64 L 24.96 -169.52 L 18.72 -169.52 Z" fill=#112732
+bind lurker_neareye.x = lurker_nearroot.x + lurker_nearlook * 20.8
+bind lurker_neareye.y = lurker_nearsole.y - (lurker_nearlook * 3.12 + sin(beat.x*7.1+0.7) * 1.56)
+path close_structure d="M 0 0 L 50 15 L 92 57 L 89 432 L 108 540 L 0 540 Z" fill=#0E2430
+path close_structure_rim d="M 45 11 L 53 15 L 96 53 L 97 422 L 108 540 L 96 540 L 87 439 L 86 63 Z" fill=#2D444C
+rect dust030 x=687.9706 y=494.0291 w=0.9242 h=0.6846 fill=#274149
+rect dust031 x=647.6073 y=417.4493 w=1.7116 h=1.2678 fill=#233C45
+rect dust032 x=602.2653 y=60.0008 w=1.1214 h=0.8307 fill=#233C45
+rect dust033 x=658.3034 y=231.3414 w=1.0383 h=0.7691 fill=#3C5457
+rect dust034 x=250.9806 y=295.3699 w=1.4965 h=1.1085 fill=#3C5457
+rect dust035 x=865.1398 y=499.3054 w=1.7386 h=1.2879 fill=#233C45
+rect dust036 x=319.3284 y=236.5788 w=0.8817 h=0.6531 fill=#233C45
+rect dust037 x=948.3576 y=356.4295 w=0.2527 h=0.1872 fill=#274149
+rect dust038 x=499.2978 y=439.3461 w=0.5275 h=0.3907 fill=#274149
+rect dust039 x=75.9128 y=463.743 w=1.171 h=0.8674 fill=#274149
+rect dust0310 x=346.5303 y=145.5125 w=0.7452 h=0.552 fill=#233C45
+rect dust0311 x=670.3511 y=388.3439 w=1.7003 h=1.2595 fill=#3C5457
+rect dust0312 x=677.1947 y=388.9492 w=0.3648 h=0.2702 fill=#233C45
+rect dust0313 x=235.6832 y=347.5879 w=0.6784 h=0.5025 fill=#455B56
+rect dust0314 x=704.8622 y=440.5284 w=0.5585 h=0.4137 fill=#233C45
+rect dust0315 x=44.2595 y=492.3406 w=1.0879 h=0.8059 fill=#455B56
+rect dust0316 x=517.3813 y=192.1565 w=0.6105 h=0.4522 fill=#455B56
+rect dust0317 x=923.6454 y=354.292 w=1.4112 h=1.0453 fill=#3C5457
+rect dust0318 x=253.7528 y=79.8698 w=1.1585 h=0.8582 fill=#233C45
+rect dust0319 x=543.4959 y=32.3331 w=0.6672 h=0.4942 fill=#233C45
+rect dust0320 x=781.0049 y=120.9927 w=0.9345 h=0.6923 fill=#3C5457
+rect dust0321 x=842.4311 y=492.9958 w=1.6041 h=1.1882 fill=#233C45
+rect dust0322 x=111.0683 y=165.3588 w=0.976 h=0.723 fill=#233C45
+rect dust0323 x=634.9109 y=359.9544 w=1.1813 h=0.875 fill=#274149
+rect dust0324 x=917.6507 y=310.5933 w=0.7844 h=0.581 fill=#3C5457
+rect dust0325 x=278.1098 y=217.5906 w=0.9427 h=0.6983 fill=#274149
+rect dust0326 x=353.1124 y=431.4594 w=0.4021 h=0.2978 fill=#274149
+rect dust0327 x=158.7925 y=253.6198 w=1.5739 h=1.1658 fill=#455B56
+rect dust0328 x=565.341 y=398.2662 w=0.6459 h=0.4784 fill=#3C5457
+rect dust0329 x=680.1883 y=165.7812 w=0.2728 h=0.2021 fill=#3C5457
+rect dust0330 x=554.6263 y=459.3395 w=1.497 h=1.1089 fill=#233C45
+rect dust0331 x=868.8664 y=282.5893 w=0.2502 h=0.1854 fill=#274149
+rect dust0332 x=90.5358 y=212.5549 w=1.7523 h=1.298 fill=#455B56
+rect dust0333 x=401.6109 y=223.1486 w=1.3085 h=0.9692 fill=#233C45
+rect dust0334 x=328.7888 y=365.9338 w=1.4893 h=1.1032 fill=#455B56
+rect dust0335 x=252.2956 y=346.0302 w=0.9965 h=0.7381 fill=#274149
+rect dust0336 x=168.1325 y=462.3009 w=1.1357 h=0.8413 fill=#274149
+rect dust0337 x=38.7594 y=212.2119 w=1.6842 h=1.2476 fill=#233C45
+rect dust0338 x=827.2161 y=443.0059 w=0.247 h=0.1829 fill=#455B56
+rect dust0339 x=709.6808 y=362.0795 w=0.2682 h=0.1987 fill=#455B56
+rect dust0340 x=401.4662 y=275.7057 w=0.651 h=0.4823 fill=#455B56
+rect dust0341 x=91.4532 y=56.4915 w=0.8735 h=0.647 fill=#455B56
+rect dust0342 x=479.9618 y=271.2111 w=1.539 h=1.14 fill=#274149
+rect dust0343 x=495.0599 y=431.9063 w=0.872 h=0.6459 fill=#274149
+rect dust0344 x=822.3092 y=514.394 w=0.4749 h=0.3518 fill=#3C5457
+rect dust0345 x=542.9491 y=469.5711 w=1.4501 h=1.0742 fill=#3C5457
+rect dust0346 x=335.5172 y=459.1588 w=0.3242 h=0.2402 fill=#233C45
+rect dust0347 x=15.9086 y=478.7746 w=0.807 h=0.5978 fill=#274149
+rect dust0348 x=510.8717 y=262.4754 w=0.3668 h=0.2717 fill=#455B56
+rect dust0349 x=439.9414 y=494.1605 w=1.035 h=0.7667 fill=#455B56
+rect dust0350 x=760.811 y=182.475 w=1.0903 h=0.8077 fill=#3C5457
+rect dust0351 x=453.14 y=412.1055 w=0.736 h=0.5452 fill=#3C5457
+rect dust0352 x=55.8009 y=140.6079 w=0.931 h=0.6896 fill=#233C45
+rect dust0353 x=352.562 y=291.1579 w=1.3196 h=0.9775 fill=#274149
+rect dust0354 x=61.2094 y=497.8648 w=0.4851 h=0.3593 fill=#274149
+rect dust0355 x=461.1047 y=291.54 w=0.5896 h=0.4367 fill=#3C5457
+rect dust0356 x=174.1818 y=370.0595 w=1.7723 h=1.3128 fill=#3C5457
+rect dust0357 x=34.3802 y=253.7124 w=1.5651 h=1.1593 fill=#274149
+rect dust0358 x=780.516 y=307.1749 w=0.9978 h=0.7391 fill=#3C5457
+rect dust0359 x=547.5907 y=491.0011 w=0.8274 h=0.6129 fill=#455B56
+rect dust0360 x=331.537 y=411.7711 w=1.2056 h=0.8931 fill=#233C45
+rect dust0361 x=882.4029 y=121.2867 w=1.4163 h=1.0491 fill=#3C5457
+rect dust0362 x=640.9723 y=196.456 w=1.3535 h=1.0026 fill=#455B56
+rect dust0363 x=733.8236 y=287.7567 w=0.5947 h=0.4405 fill=#3C5457
+rect dust0364 x=241.8264 y=180.4189 w=0.6219 h=0.4606 fill=#455B56
+rect dust0365 x=717.0744 y=193.7195 w=0.6104 h=0.4522 fill=#274149
+rect dust0366 x=763.2567 y=500.0257 w=0.8789 h=0.651 fill=#3C5457
+rect dust0367 x=134.4666 y=126.4818 w=0.5362 h=0.3972 fill=#455B56
+rect dust0368 x=407.4475 y=208.4773 w=1.0921 h=0.809 fill=#274149
+rect dust0369 x=82.2765 y=445.2878 w=1.7912 h=1.3268 fill=#455B56
+rect dust0370 x=446.4856 y=414.5303 w=0.764 h=0.5659 fill=#274149
+rect dust0371 x=377.6202 y=208.3213 w=0.9522 h=0.7054 fill=#455B56
+rect dust0372 x=739.2351 y=235.2805 w=1.5239 h=1.1288 fill=#3C5457
+rect dust0373 x=865.3286 y=163.7698 w=0.9026 h=0.6686 fill=#274149
+rect dust0374 x=588.2126 y=263.008 w=0.6662 h=0.4935 fill=#274149
+rect dust0375 x=384.8224 y=129.9521 w=1.5082 h=1.1172 fill=#274149
+rect dust0376 x=136.4619 y=421.086 w=1.4752 h=1.0927 fill=#274149
+rect dust0377 x=116.9874 y=214.5071 w=0.8701 h=0.6445 fill=#455B56
+rect dust0378 x=384.429 y=83.951 w=1.5238 h=1.1287 fill=#455B56
+rect dust0379 x=751.049 y=97.646 w=0.943 h=0.6985 fill=#233C45
+rect dust0380 x=866.8376 y=461.1364 w=0.8634 h=0.6395 fill=#274149
+rect dust0381 x=191.4474 y=54.467 w=0.4427 h=0.3279 fill=#274149
+rect dust0382 x=749.5635 y=320.3681 w=0.6078 h=0.4502 fill=#455B56
+rect dust0383 x=444.7129 y=41.332 w=1.4355 h=1.0633 fill=#274149
+rect dust0384 x=466.5099 y=274.7224 w=1.2264 h=0.9084 fill=#233C45
+rect dust0385 x=646.3403 y=521.3058 w=1.6634 h=1.2322 fill=#455B56
+rect dust0386 x=56.4823 y=408.8471 w=0.5455 h=0.4041 fill=#455B56
+rect dust0387 x=227.6647 y=303.6587 w=0.5512 h=0.4083 fill=#274149
+rect dust0388 x=920.0636 y=169.2447 w=0.7744 h=0.5737 fill=#3C5457
+rect dust0389 x=702.7356 y=322.4304 w=0.2641 h=0.1957 fill=#3C5457
+rect dust0390 x=436.4891 y=518.6177 w=1.2672 h=0.9386 fill=#233C45
+rect dust0391 x=315.1926 y=229.0572 w=0.2658 h=0.1969 fill=#274149
+rect dust0392 x=560.5212 y=479.2772 w=0.3087 h=0.2287 fill=#233C45
+rect dust0393 x=745.14 y=399.0613 w=0.8988 h=0.6658 fill=#274149
+rect dust0394 x=639.325 y=140.6134 w=1.2672 h=0.9386 fill=#274149
+rect dust0395 x=916.0221 y=427.8029 w=0.4646 h=0.3441 fill=#3C5457
+rect dust0396 x=369.3427 y=155.6289 w=1.3778 h=1.0206 fill=#274149
+rect dust0397 x=941.4979 y=415.2948 w=1.3276 h=0.9834 fill=#274149
+rect dust0398 x=413.1689 y=351.5344 w=0.4181 h=0.3097 fill=#274149
+rect dust0399 x=852.3163 y=315.0789 w=1.7556 h=1.3005 fill=#274149
+rect dust03100 x=676.4256 y=79.4068 w=1.3293 h=0.9847 fill=#274149
+rect dust03101 x=823.1911 y=497.166 w=1.4411 h=1.0674 fill=#455B56
+rect dust03102 x=84.6369 y=302.91 w=1.2321 h=0.9126 fill=#3C5457
+rect dust03103 x=19.6758 y=375.0377 w=0.5219 h=0.3866 fill=#233C45
+rect dust03104 x=740.1047 y=76.0782 w=0.7808 h=0.5784 fill=#455B56
+rect dust03105 x=785.0389 y=346.7108 w=1.416 h=1.0489 fill=#455B56
+rect dust03106 x=138.7828 y=10.1612 w=0.8072 h=0.5979 fill=#3C5457
+rect dust03107 x=887.1387 y=224.8641 w=1.0497 h=0.7776 fill=#274149
+rect dust03108 x=247.1526 y=129.5332 w=1.7769 h=1.3162 fill=#233C45
+rect dust03109 x=705.2982 y=456.0284 w=1.4249 h=1.0555 fill=#233C45
+rect dust03110 x=799.0977 y=516.6629 w=1.4039 h=1.0399 fill=#274149
+rect dust03111 x=397.1805 y=353.8378 w=1.2653 h=0.9373 fill=#274149
+rect dust03112 x=812.7792 y=21.1473 w=1.2874 h=0.9536 fill=#274149
+rect dust03113 x=485.6634 y=171.3444 w=1.3444 h=0.9958 fill=#3C5457
+rect dust03114 x=647.5104 y=382.8068 w=0.8389 h=0.6214 fill=#274149
+rect dust03115 x=105.7144 y=187.3954 w=1.7589 h=1.3029 fill=#455B56
+rect dust03116 x=760.632 y=18.8439 w=1.7844 h=1.3218 fill=#274149
+rect dust03117 x=591.2661 y=482.0725 w=0.4646 h=0.3441 fill=#274149
+rect dust03118 x=44.3871 y=50.0636 w=1.5091 h=1.1179 fill=#233C45
+rect dust03119 x=2.0909 y=351.1935 w=0.8356 h=0.619 fill=#3C5457
+rect dust03120 x=462.7959 y=516.1568 w=1.6356 h=1.2116 fill=#3C5457
+rect dust03121 x=670.6759 y=509.8775 w=0.3026 h=0.2242 fill=#455B56
+rect dust03122 x=708.5314 y=430.0457 w=0.7856 h=0.5819 fill=#274149
+rect dust03123 x=9.0982 y=210.1709 w=0.4349 h=0.3222 fill=#233C45
+rect dust03124 x=959.7935 y=96.2924 w=1.0237 h=0.7583 fill=#3C5457
+rect dust03125 x=95.8995 y=297.7377 w=1.2067 h=0.8939 fill=#3C5457
+rect dust03126 x=497.1846 y=443.5693 w=1.5897 h=1.1776 fill=#274149
+rect dust03127 x=522.9617 y=132.6109 w=1.1818 h=0.8754 fill=#274149
+rect dust03128 x=660.5846 y=421.1926 w=1.655 h=1.2259 fill=#3C5457
+rect dust03129 x=422.3813 y=449.0074 w=0.5127 h=0.3798 fill=#455B56
+rect dust03130 x=666.0255 y=334.7177 w=1.2349 h=0.9148 fill=#3C5457
+rect dust03131 x=73.3447 y=79.2043 w=0.5432 h=0.4023 fill=#3C5457
+rect dust03132 x=682.5667 y=95.5973 w=0.2584 h=0.1914 fill=#455B56
+rect dust03133 x=169.0031 y=191.4793 w=1.5676 h=1.1612 fill=#455B56
+rect dust03134 x=649.1701 y=259.9028 w=0.4504 h=0.3336 fill=#233C45
+rect dust03135 x=663.3476 y=292.1116 w=0.2992 h=0.2216 fill=#455B56
+rect dust03136 x=591.5748 y=81.1066 w=0.7143 h=0.5291 fill=#3C5457
+rect dust03137 x=158.0842 y=166.4471 w=1.0189 h=0.7548 fill=#455B56
+rect dust03138 x=519.1723 y=451.9284 w=1.5375 h=1.1389 fill=#455B56
+rect dust03139 x=629.5086 y=409.0252 w=1.5948 h=1.1813 fill=#274149
+rect dust03140 x=861.8814 y=185.2433 w=1.3436 h=0.9953 fill=#3C5457
+rect dust03141 x=215.3815 y=492.7681 w=0.9433 h=0.6987 fill=#233C45
+rect dust03142 x=567.0232 y=334.0523 w=0.3162 h=0.2342 fill=#233C45
+rect dust03143 x=941.8033 y=152.2327 w=1.5437 h=1.1435 fill=#3C5457
+rect dust03144 x=536.1964 y=275.5159 w=0.8264 h=0.6121 fill=#455B56
+rect dust03145 x=670.0893 y=405.9253 w=0.7929 h=0.5873 fill=#233C45
+rect dust03146 x=882.1516 y=259.0491 w=1.3591 h=1.0067 fill=#3C5457
+rect dust03147 x=943.6446 y=17.6786 w=0.6995 h=0.5182 fill=#3C5457
+rect dust03148 x=645.6672 y=443.4804 w=1.0161 h=0.7527 fill=#274149
+rect dust03149 x=14.8394 y=522.0906 w=1.7619 h=1.3051 fill=#455B56
+rect dust03150 x=932.4237 y=98.2721 w=0.6226 h=0.4612 fill=#274149
+rect dust03151 x=811.8834 y=389.0272 w=1.2125 h=0.8981 fill=#233C45
+rect dust03152 x=909.8789 y=118.8035 w=0.4382 h=0.3246 fill=#274149
+rect dust03153 x=245.7012 y=377.1863 w=0.2857 h=0.2116 fill=#274149
+rect dust03154 x=104.1431 y=455.7166 w=0.6811 h=0.5045 fill=#274149
+rect dust03155 x=176.8075 y=126.725 w=0.3281 h=0.243 fill=#455B56
+rect dust03156 x=276.8538 y=333.3244 w=1.7617 h=1.305 fill=#233C45
+rect dust03157 x=682.1815 y=165.9488 w=1.7216 h=1.2752 fill=#455B56
+rect dust03158 x=162.0511 y=207.0817 w=1.1204 h=0.8299 fill=#3C5457
+rect dust03159 x=582.1426 y=407.0635 w=0.9636 h=0.7138 fill=#3C5457
+rect dust03160 x=343.052 y=210.118 w=0.6407 h=0.4746 fill=#233C45
+rect dust03161 x=427.2247 y=380.9899 w=1.4283 h=1.058 fill=#455B56
+rect dust03162 x=29.3264 y=338.8333 w=1.3524 h=1.0018 fill=#274149
+rect dust03163 x=265.0518 y=161.2409 w=0.5496 h=0.4071 fill=#274149
+rect dust03164 x=133.371 y=277.5567 w=0.948 h=0.7022 fill=#274149
