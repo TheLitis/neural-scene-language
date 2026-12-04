@@ -1,0 +1,29 @@
+{
+  "direction": {
+    "approachEnd": 2.8,
+    "touch": 3.65,
+    "handX": 510,
+    "handY": 309
+  },
+  "samples": 355,
+  "plantedSamples": 1086,
+  "maxSoleDrift": 8.038873388460929e-14,
+  "maxPadDrift": 0,
+  "maxIKError": 1.2710574864626038e-13,
+  "contactError": 8.038873388460929e-14,
+  "strokeError": 0.006240255624302956,
+  "fingertip": {
+    "x": 510,
+    "y": 309
+  },
+  "cheek": {
+    "x": 509.99999999999994,
+    "y": 308.99999999999994
+  },
+  "steps": {
+    "farFore": 5,
+    "farHind": 5,
+    "nearFore": 6,
+    "nearHind": 6
+  }
+}

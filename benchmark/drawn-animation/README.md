@@ -10,6 +10,8 @@ NSL can preserve the timing and geometry of an action while its drawings change.
 - [The Hearth Bell drawing, lighting and montage retake](hearth-bell/README.md)
 - [The Tide Lantern pigment, edge and motion study](tide-lantern/README.md)
 - [The Shop Awning person-and-cat authoring comparison](person-and-cat/README.md)
+- [Blue Hour character acting and timed retake](blue-hour/README.md)
+- [Matched footfall authoring with two models and three interfaces](footfall-study/README.md)
 - [Offline blind viewing and controlled evaluation](evaluation/README.md)
 
 ## The work of making a shot
