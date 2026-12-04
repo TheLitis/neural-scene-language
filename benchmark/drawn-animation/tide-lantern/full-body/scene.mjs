@@ -8,11 +8,12 @@ const eventAt = (event, offset) => ({ event, offset });
 const across = (first, last, fraction) => ({ between: [first, last], fraction });
 const key = (at, value, ease) => ({ at, value, ease });
 const beginLift = eventAt('lift', -.37);
+const takeWeight = eventAt('lift', -.58);
 const bodySpacing = [[0, 0], [.23, .10], [.55, .63], [.84, .96], [1, 1]];
 const liftSpacing = [[0, 0], [.14, .045], [.32, .24], [.52, .66], [.74, .94], [1, 1]];
 const reachSpacing = [[0, 0], [.17, .08], [.40, .38], [.70, .83], [.91, .98], [1, 1]];
 const upperScale = .82;
-const stance = { backToe: { x: 290, y: 476 }, frontAnkle: { x: 368, y: 466 } };
+const stance = { backToe: { x: 318, y: 476 }, frontAnkle: { x: 366, y: 464 } };
 
 function tracks(properties, poses) {
   return Object.fromEntries(properties.map((property, index) => [
@@ -31,9 +32,9 @@ function groundShadows() {
     contact: { type: 'radial', stops: [{ offset: 0, color: '#111820', opacity: .89 },
       { offset: .63, color: '#142532', opacity: .62 }, { offset: 1, color: '#172c37', opacity: 0 }] },
   }, layers: [{ id: 'shoreShadow', role: 'shadow', shapes: [
-    { type: 'ellipse', cx: 321, cy: 480, rx: 112, ry: 16, fill: '@broad' },
-    { type: 'ellipse', cx: 275, cy: 475.5, rx: 30, ry: 6, fill: '@contact' },
-    { type: 'ellipse', cx: 383, cy: 479.5, rx: 33, ry: 7.5, fill: '@contact' },
+    { type: 'ellipse', cx: 346, cy: 478, rx: 96, ry: 15, fill: '@broad' },
+    { type: 'ellipse', cx: stance.backToe.x - 12, cy: stance.backToe.y, rx: 29, ry: 6, fill: '@contact' },
+    { type: 'ellipse', cx: stance.frontAnkle.x + 14, cy: stance.frontAnkle.y + 14, rx: 32, ry: 7, fill: '@contact' },
     { type: 'ellipse', cx: 448, cy: 465.5, rx: 56, ry: 7, fill: '@broad' },
   ] }] };
 }
@@ -77,19 +78,20 @@ export function makeFullBodyProject({ pigment = true, edges = true } = {}) {
       layer.id === 'upper' ? { ...layer, transform: { ...layer.transform, scaleX: upperScale, scaleY: upperScale } } : layer)],
     anchors: { ...torso.anchors, ...limbs.anchors, ...farArm.anchors },
   };
-  const phaseRotation = [
-    [0, 'hold', 1], [.28, reachSpacing, 1], ['grip', 'smooth', 19.5],
-    [eventAt('lift', -.58), bodySpacing, 19.5], [beginLift, liftSpacing, 23.8],
-    ['lift', 'out', -2.5], [eventAt('lift', .12), 'smooth', -4],
-    [eventAt('lift', .42), 'smooth', 4.8], [eventAt('ignite', .78), 'smooth', 4.2],
-    [5.25, 'hold', 4.35],
-  ];
+  const bodyTracks = tracks(['x', 'y', 'parts.spine.rotation'], [
+    [0, 'hold', 330, 289, -3], [.26, reachSpacing, 330, 289, -3],
+    ['lookDown', 'smooth', 332, 291, 3], ['grip', 'smooth', 332, 305, 23],
+    [across('grip', 'lift', .36), 'hold', 330, 303, 21], [takeWeight, bodySpacing, 330, 303, 21],
+    [beginLift, liftSpacing, 333, 311, 28], ['lift', 'out', 337, 293, 5],
+    [eventAt('lift', .14), 'smooth', 336, 291, 2.5], [eventAt('lift', .43), 'smooth', 337, 292, 3.8],
+    [eventAt('ignite', .78), 'smooth', 337, 292, 3], [5.25, 'hold', 337, 292, 3.3],
+  ]);
   return {
     width: 960, height: 540, fps: 24, duration: 5.25, background: '#223640',
     events: { lookDown: .46, grip: 1.16, lift: 2.56, ignite: 2.96 },
     points: {
       ...stance,
-      ledge: { x: 448, y: 340 }, raised: { x: 436, y: 248 },
+      ledge: { x: 448, y: 340 }, raised: { x: 424, y: 251 },
     },
     assets: {
       coast: landscape({ pigment, edges }), shadows: groundShadows(), stand: stoneStand(), keeper: person,
@@ -102,9 +104,9 @@ export function makeFullBodyProject({ pigment = true, edges = true } = {}) {
       { id: 'backBoot', asset: 'bootFar', transform: { pivotX: toeX, pivotY: toeY },
         path: [{ at: 0, to: 'backToe', anchor: 'toe' }],
         tracks: { rotation: [
-          key(0, 0, 'hold'), key(.26, 0, reachSpacing), key('grip', 24, 'smooth'),
-          key(eventAt('lift', -.58), 24, bodySpacing), key(beginLift, 40, liftSpacing),
-          key('lift', 8, 'out'), key(eventAt('lift', .30), 0, 'hold'),
+          key(0, 0, 'hold'), key(.53, 0, reachSpacing), key('grip', 12, 'smooth'),
+          key(takeWeight, 13, bodySpacing), key(beginLift, 28, liftSpacing),
+          key('lift', 7, 'out'), key(eventAt('lift', .30), 0, 'hold'),
         ] },
       },
       { id: 'frontBoot', asset: 'bootNear', path: [{ at: 0, to: 'frontAnkle', anchor: 'ankle' }] },
@@ -133,34 +135,24 @@ export function makeFullBodyProject({ pigment = true, edges = true } = {}) {
         },
       },
       { id: 'keeper', asset: 'keeper', tracks: {
-        ...tracks(['x', 'y'], [
-          [0, 'hold', 319, 295], [.26, reachSpacing, 319, 295],
-          [eventAt('grip', -.2), 'out', 342, 322], ['grip', 'smooth', 350, 329],
-          [across('grip', 'lift', .36), 'hold', 348, 327],
-          [eventAt('lift', -.58), bodySpacing, 348, 327], [beginLift, liftSpacing, 357, 336],
-          ['lift', 'out', 329, 302], [eventAt('lift', .12), 'smooth', 326, 301.4],
-          [eventAt('lift', .43), 'smooth', 331, 304],
-          [eventAt('ignite', .72), 'smooth', 328, 299.8], [5.25, 'hold', 327, 299],
-        ]),
-        'parts.spine.rotation': phaseRotation.map(([at, ease, value]) => key(at, value, ease)),
+        ...bodyTracks,
         ...tracks(['parts.farUpper.rotation', 'parts.farLower.rotation', 'parts.farHand.rotation'], [
-          [0, 'hold', 104, -10, 5], [.26, reachSpacing, 104, -10, 5],
-          ['grip', 'smooth', 107, -12, 8], [eventAt('lift', -.58), bodySpacing, 107, -14, 6],
-          [beginLift, liftSpacing, 110, -16, 4], ['lift', 'out', 116, -20, 6],
-          [eventAt('lift', .12), 'smooth', 112, -27, 11], [eventAt('lift', .43), 'smooth', 102, -15, 4],
-          [eventAt('ignite', .78), 'smooth', 103, -14, 5], [5.25, 'hold', 103, -14, 5],
+          [0, 'hold', 109, -16, 4], [.41, reachSpacing, 109, -16, 4],
+          ['grip', 'smooth', 108, -28, 8], [takeWeight, bodySpacing, 108, -29, 9],
+          [beginLift, liftSpacing, 109, -30, 10], ['lift', 'out', 115, -31, 10],
+          [eventAt('lift', .17), 'smooth', 111, -24, 7], [eventAt('lift', .52), 'smooth', 106, -17, 5],
+          [eventAt('ignite', .83), 'smooth', 105, -15, 5], [5.25, 'hold', 105, -15, 5],
         ]),
         'parts.head.rotation': [
-          key(0, 1.8, 'hold'), key(.26, 1.8, 'out'), key('lookDown', 8, 'smooth'), key('grip', -4, 'smooth'),
-          key(eventAt('lift', -.58), -2.5, 'smooth'), key(beginLift, -7, 'hold'),
-          key(eventAt('lift', -.155), -7, 'out'), key(eventAt('lift', .11), 4, 'smooth'),
-          key(eventAt('lift', .38), .8, 'smooth'), key(eventAt('ignite', .49), 5, 'smooth'), key(5.25, 4.6),
+          key(0, 5, 'hold'), key(.22, 5, 'out'), key('lookDown', 10, 'smooth'), key('grip', -9, 'smooth'),
+          key(takeWeight, -8, 'smooth'), key(beginLift, -13, 'out'), key('lift', 7, 'out'),
+          key(eventAt('lift', .21), 3.8, 'smooth'), key(eventAt('ignite', .36), 5, 'smooth'), key(5.25, 4.3),
         ],
       }, performance: {
         poses: {
-          rest: { 'parts.upper.rotation': 81, 'parts.lower.rotation': -14, 'parts.hand.rotation': -9 },
-          anticipate: { 'parts.upper.rotation': 97, 'parts.lower.rotation': -28, 'parts.hand.rotation': -17 },
-          approach: { 'parts.upper.rotation': 72, 'parts.lower.rotation': -45, 'parts.hand.rotation': -12 },
+          rest: { 'parts.upper.rotation': 94, 'parts.lower.rotation': -16, 'parts.hand.rotation': -5 },
+          anticipate: { 'parts.upper.rotation': 96, 'parts.lower.rotation': -21, 'parts.hand.rotation': -12 },
+          approach: { 'parts.upper.rotation': 74, 'parts.lower.rotation': -43, 'parts.hand.rotation': -9 },
           grasp: { 'parts.upper.rotation': 56, 'parts.lower.rotation': -30, 'parts.hand.rotation': -12 },
           raise: { 'parts.upper.rotation': 59, 'parts.lower.rotation': -45, 'parts.hand.rotation': -6 },
         },
@@ -171,7 +163,10 @@ export function makeFullBodyProject({ pigment = true, edges = true } = {}) {
           { at: beginLift, pose: 'grasp', ease: 'hold' }, { at: 'lift', pose: 'raise', ease: liftSpacing },
         ],
       }, exposures: {
-        hand: [{ at: eventAt('grip', -.11), drawing: 'hook' }, { at: 'grip', drawing: 'clasp' }],
+        hand: [
+          { at: eventAt('grip', -.44), drawing: 'open' }, { at: eventAt('grip', -.11), drawing: 'hook' },
+          { at: 'grip', drawing: 'clasp' },
+        ],
         expression: [
           { at: 'lookDown', drawing: 'default' }, { at: eventAt('grip', -.29), drawing: 'notice', interpolation: 'morph', ease: 'out' },
           { at: eventAt('ignite', .15), drawing: 'notice' },

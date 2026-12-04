@@ -2,6 +2,7 @@ import { ink, layer, path } from '../../production/art.mjs';
 
 const upperLength = 62.32;
 const forearmLength = 66.42;
+const chest = (x, y) => ['spine', x, y];
 const upper = (x, y) => ['farUpper', x, y];
 const lower = (x, y) => ['farLower', x, y];
 const hand = (x, y) => ['farHand', x, y];
@@ -11,10 +12,11 @@ const cloth = (commands, fill, opacity) => ({ type: 'rigPath', commands, fill, o
 const seam = (commands, stroke, strokeWidth, opacity) => ({
   ...cloth(commands, 'none', opacity), stroke, strokeWidth, strokeLinecap: 'round', strokeLinejoin: 'round',
 });
+const shoulderEdge = { a: chest(-34, -107), b: upper(6, 12.5), mix: .54 };
 
 const sleeveOutline = [
-  ['M', upper(-12, -6)],
-  ['C', upper(-8, -14), upper(3, -17), upper(16, -14)],
+  ['M', chest(-23, -113)],
+  ['C', chest(-20, -110), upper(5, -12), upper(16, -14)],
   ['C', upper(33, -10), upper(44, -10), elbow(-12, -10, .22)],
   ['C', elbow(-5, -11, .38), elbow(5, -11, .65), lower(15, -9.5)],
   ['C', lower(30, -8), lower(42, -7.5), wrist(-12, -7, .3)],
@@ -22,9 +24,9 @@ const sleeveOutline = [
   ['Q', hand(0, -.5), hand(-1.5, 6.4)],
   ['C', wrist(-11, 8, .57), lower(38, 8), lower(21, 10.1)],
   ['C', lower(10, 11), elbow(3, 10, .65), elbow(-4, 10, .43)],
-  ['C', elbow(-11, 10, .24), upper(37, 13), upper(21, 14)],
-  ['C', upper(5, 15), upper(-10, 14), upper(-12, 6)],
-  ['Q', upper(-14, 0), upper(-12, -6)], ['Z'],
+  ['C', elbow(-11, 10, .24), upper(38, 12), upper(24, 13)],
+  ['C', upper(13, 14), shoulderEdge, chest(-31, -109)],
+  ['Q', chest(-27.5, -111.6), chest(-23, -113)], ['Z'],
 ];
 
 const relaxedHand = `
@@ -42,8 +44,8 @@ function sleeve() {
     cloth(sleeveOutline, '@farArmWool'),
     cloth(sleeveOutline, '@farArmShade', .62),
     cloth([
-      ['M', upper(-8, -7)],
-      ['Q', upper(1, -15), upper(16, -12.5)],
+      ['M', chest(-27, -105)],
+      ['Q', upper(3, -11), upper(16, -12.5)],
       ['C', upper(33, -8), upper(42, -9), elbow(-13, -8.7, .18)],
       ['Q', elbow(-4, -10.3, .42), elbow(7, -8.9, .7)],
       ['C', lower(21, -8), lower(40, -7), wrist(-12, -5.3, .3)],
@@ -51,19 +53,20 @@ function sleeve() {
       ['C', lower(13, -2.5), elbow(8, -3.4, .71), elbow(1, -5, .55)],
       ['Q', elbow(-8, -5, .4), elbow(-15, -3.2, .19)],
       ['C', upper(37, -2.2), upper(20, -8), upper(4, -7.8)],
-      ['Q', upper(-4, -8), upper(-8, -7)], ['Z'],
+      ['Q', upper(-1, -5), chest(-27, -105)], ['Z'],
     ], '#647e7e', .54),
     cloth([
-      ['M', upper(-10, 6.5)],
-      ['C', upper(4, 11), upper(28, 8), elbow(-13, 6.1, .2)],
+      ['M', chest(-30, -104)],
+      ['C', upper(11, 8), upper(28, 8), elbow(-13, 6.1, .2)],
       ['Q', elbow(-2, 4.6, .48), elbow(8, 6.4, .72)],
       ['C', lower(23, 8), lower(40, 4.8), wrist(-11, 4.7, .38)],
       ['L', wrist(-11, 7.3, .57)],
       ['C', lower(37, 7.5), lower(23, 9.5), lower(16, 9.7)],
       ['C', elbow(6, 9.9, .7), elbow(-1, 9.2, .48), elbow(-10, 9.9, .24)],
-      ['C', upper(39, 12.2), upper(14, 14), upper(2, 12.9)],
-      ['Q', upper(-8, 12.4), upper(-10, 6.5)], ['Z'],
-    ], '#263d46', .72),
+      ['C', upper(39, 12), upper(28, 12), upper(22, 12.5)],
+      ['Q', upper(12, 12), upper(7, 9.7)],
+      ['Q', upper(2, 8.8), chest(-30, -104)], ['Z'],
+    ], '#2c454b', .57),
     seam([
       ['M', upper(12, -9.5)], ['Q', upper(18, -9.4), upper(25, -7.3)],
       ['M', elbow(-13, -5.1, .23)], ['Q', elbow(-5, -4.2, .38), elbow(4, -6.3, .64)],

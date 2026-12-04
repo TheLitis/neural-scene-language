@@ -99,6 +99,10 @@ function trouser(near) {
 }
 
 const handSilhouettes = {
+  rest: `M-23-4 C-16-3-12-5-9-8 Q-5-11-2-9 Q1-7-3-4
+    L-5-1 Q0-3 5-5 Q10-7 12-4 Q14-2 10 0 Q16 0 16 3
+    Q16 5 12 5 Q15 6 12 8 Q11 9 8 8 Q10 10 5 11
+    Q-3 12-9 9 Q-16 7-23 6Z`,
   open: `M-23-4 C-17-4-16-5-13-7 C-9-9-7-13-4-15 Q0-17 1-14 Q1-12-2-9
     L-5-5 Q-1-5 3-9 L13-15 Q17-17 18-14 Q18-12 15-10 L9-5 L20-9 Q24-10 24-7
     Q24-5 20-3 L11 0 L21-2 Q25-2 24 1 Q23 3 19 4 L11 6 L17 6 Q21 6 20 9
@@ -112,12 +116,14 @@ const handSilhouettes = {
 };
 
 const fingerCreases = {
+  rest: 'M3-2 Q7-1 10 0 M3 2 Q8 2 12 5 M2 6 Q5 6 8 8',
   open: 'M1-7 Q5-7 9-5 M4-3 Q8-1 11 0 M4 3 Q7 5 11 6 M2 8 Q4 10 7 12',
   hook: 'M1-7 Q9-10 13-8 M5-3 Q10-2 15-5 M5 3 Q10 5 16 2 M3 9 Q7 11 12 10',
   clasp: 'M6-9 Q10-10 13-8 M4-4 Q10-7 16-3 M3 2 Q10 0 17 4 M2 8 Q9 6 15 10',
 };
 
 const knuckleLight = {
+  rest: 'M5-4 Q8-5 10-4 M9 1 Q12 1 14 2 M8 5 Q10 5 12 6',
   open: 'M8-9 L15-13 M11-3 L21-7 M12 2 L21 0 M10 8 L17 8',
   hook: 'M7-9 Q11-11 14-9 M12-3 Q17-5 19-3 M13 6 Q18 4 19 6 M8 13 L12 12',
   clasp: 'M7-11 Q10-11 12-9 M10-6 Q14-7 15-5 M10-1 Q15-1 16 1 M9 5 Q13 5 15 7',
@@ -125,9 +131,14 @@ const knuckleLight = {
 
 function handCel(pose) {
   const silhouette = handSilhouettes[pose];
-  const thumb = pose === 'clasp'
-    ? 'M-17-2 Q-13-5-9-9 C-5-13 1-13 4-10 Q8-7 5-4 Q3-3-1-6 Q-5 1-11 2Z'
-    : 'M-15-2 Q-12-6-9-8 C-6-10-6-14-2-15 Q1-16 1-13 Q0-11-3-8 Q-4-2-9 1Z';
+  const thumb = {
+    rest: 'M-16-1 Q-11-4-9-8 Q-5-11-2-9 Q0-7-4-4 Q-7 1-11 2Z',
+    clasp: 'M-17-2 Q-13-5-9-9 C-5-13 1-13 4-10 Q8-7 5-4 Q3-3-1-6 Q-5 1-11 2Z',
+  }[pose] ?? 'M-15-2 Q-12-6-9-8 C-6-10-6-14-2-15 Q1-16 1-13 Q0-11-3-8 Q-4-2-9 1Z';
+  const thumbLight = {
+    rest: 'M-10-5 Q-7-9-4-8',
+    clasp: 'M-8-9 Q-3-12 1-10 M1-7 Q4-6 5-5',
+  }[pose] ?? 'M-9-8 Q-5-12-3-14';
   return {
     clip: { type: 'path', d: silhouette },
     shapes: [
@@ -136,7 +147,7 @@ function handCel(pose) {
       ink(knuckleLight[pose], '#edba95', 1.4, .84),
       ink(fingerCreases[pose], '#805b5c', 1.02, .89),
       path(thumb, '#d7a085'),
-      ink(pose === 'clasp' ? 'M-8-9 Q-3-12 1-10 M1-7 Q4-6 5-5' : 'M-9-8 Q-5-12-3-14', '#edba95', 1.02, .87),
+      ink(thumbLight, '#edba95', 1.02, .87),
       ink('M-15 4 Q-10 4-8 7 M-6 2 Q-3 3-2 6', '#805b5c', .86, .73),
     ],
   };
@@ -149,68 +160,63 @@ function reachingArm() {
   const h = pointOn('hand');
   const e = betweenBones(u, f, 76);
   const wrist = (x, y, mix) => ({ a: f(x + 100, y), b: h(x, y), mix });
-  const shoulderTop = { a: chest(39, -108), b: u(4, -17), mix: .55 };
-  const underarm = { a: chest(16, -93), b: u(9, 15), mix: .44 };
+  const shoulderTop = { a: chest(33, -109), b: u(4, -16), mix: .55 };
+  const underarm = { a: chest(12, -84), b: u(20, 15), mix: .48 };
   const silhouette = [
-    ['M', chest(16, -108)],
-    ['C', chest(26, -113), shoulderTop, u(20, -14)],
-    ['C', u(34, -11), u(58, -13), e(-7, -11, .33)],
+    ['M', chest(20, -112)],
+    ['C', chest(27, -113), shoulderTop, u(18, -15)],
+    ['C', u(31, -13.5), u(57, -13), e(-7, -11, .33)],
     ['C', e(2, -11, .6), f(15, -12), f(29, -11)],
     ['C', f(43, -10), wrist(-29, -9, .4), h(-18, -7)],
     ['Q', h(-15, -1), h(-18, 7)],
     ['C', wrist(-28, 8, .55), f(44, 9), f(29, 11)],
     ['C', f(14, 14), e(6, 14, .7), e(-3, 13, .48)],
-    ['C', e(-15, 13, .22), u(44, 15), u(26, 16)],
-    ['C', u(15, 17), underarm, chest(15, -90)],
-    ['Q', chest(13, -99), chest(16, -108)], ['Z'],
+    ['C', e(-15, 13, .22), u(45, 14), u(29, 15)],
+    ['C', u(18, 15), underarm, chest(13, -84)],
+    ['C', chest(13, -93), chest(13, -104), chest(20, -112)], ['Z'],
   ];
-  const open = handCel('open');
+  const rest = handCel('rest');
   return [
     layer('upper', 'rig', [], { parent: 'spine', transform: { x: 22, y: -105 } }),
     layer('lower', 'rig', [], { parent: 'upper', transform: { x: 76 } }),
-    layer('hand', 'skin', open.shapes, {
-      ...open,
+    layer('hand', 'skin', rest.shapes, {
+      ...rest,
       parent: 'lower', transform: { x: 100, pivotX: -19 },
-      drawings: { open, hook: handCel('hook'), clasp: handCel('clasp') },
+      drawings: { open: handCel('open'), hook: handCel('hook'), clasp: handCel('clasp') },
     }),
     layer('reachingSleeve', 'cloth', [
       rig(silhouette, '@reachingWool'),
-      rig(silhouette, '@sleeveShade', .62),
+      rig(silhouette, '@sleeveShade', .46),
       rig([
-        ['M', chest(16, -108)],
-        ['C', chest(26, -113), shoulderTop, u(20, -14)],
-        ['Q', u(34, -9), u(38, -7)],
-        ['Q', u(28, 8), u(23, 15)],
-        ['C', u(14, 16), underarm, chest(15, -90)],
-        ['Q', chest(13, -99), chest(16, -108)], ['Z'],
-      ], '@sleeveJoin'),
-      rig([
-        ['M', chest(16, -94)], ['Q', underarm, u(23, 10)],
-        ['Q', u(28, 11), u(36, 10)],
-        ['Q', u(26, 13), u(21, 14)],
-        ['C', u(12, 14), underarm, chest(15, -90)], ['Z'],
-      ], '#263c43', .61),
-      rig([
-        ['M', u(16, 12)], ['Q', u(21, 13), u(28, 11)],
+        ['M', chest(15, -94)],
+        ['C', chest(16, -89), u(20, 10), u(28, 11)],
         ['C', u(42, 10), e(-16, 9, .18), e(-3, 9, .47)],
         ['C', e(6, 10, .67), f(22, 7), f(36, 6)],
         ['Q', wrist(-31, 5, .37), h(-20, 4)], ['L', h(-19, 7)],
         ['C', wrist(-31, 8, .43), f(39, 8), f(29, 10)],
         ['C', f(14, 13), e(6, 13, .7), e(-3, 12, .48)],
-        ['C', e(-16, 12, .23), u(45, 14), u(24, 15)],
-        ['Q', u(21, 16), u(16, 12)], ['Z'],
-      ], '#263c43', .79),
+        ['C', e(-16, 12, .23), u(45, 14), u(29, 15)],
+        ['C', u(18, 15), underarm, chest(13, -84)],
+        ['Q', chest(13, -90), chest(15, -94)], ['Z'],
+      ], '#293e44', .69),
       rig([
-        ['M', u(16, -10)], ['Q', u(21, -13), u(29, -10)],
-        ['Q', u(43, -7), u(63, -9)],
-        ['C', u(50, -3), u(38, -3), u(25, -5)],
-        ['Q', u(19, -7), u(16, -10)], ['Z'],
+        ['M', chest(22, -108)],
+        ['C', chest(27, -109), chest(30, -106), u(14, -11.5)],
+        ['C', u(26, -12), u(39, -8), u(52, -9)],
+        ['C', u(40, -6), u(32, -6), u(24, -6.5)],
+        ['C', u(13, -7), chest(27, -103), chest(22, -108)], ['Z'],
         ['M', e(-9, -8, .33)],
         ['C', e(-1, -8, .52), f(15, -11), f(29, -9)],
         ['C', f(40, -8), wrist(-32, -8, .46), h(-23, -5)],
         ['Q', wrist(-37, -4, .3), f(32, -5)],
         ['Q', e(4, -3, .71), e(-7, -5, .41)], ['Z'],
-      ], '#66807e', .54),
+      ], '#66807e', .53),
+      rig([
+        ['M', chest(19, -108)],
+        ['C', chest(16, -101), chest(16.5, -97), u(13, 9.5)],
+        ['Q', u(17, 10.5), u(21, 10.5)],
+        ['C', u(13, 13), chest(15.5, -96), chest(19, -108)], ['Z'],
+      ], '#263d43', .52),
       rig([
         ['M', e(-12, -6, .26)], ['Q', e(-3, -3, .44), e(7, -6, .7)],
         ['Q', e(3, -1, .63), e(-7, 0, .35)], ['Z'],
@@ -218,14 +224,15 @@ function reachingArm() {
         ['Q', e(5, 7, .61), e(-3, 7, .43)], ['Z'],
       ], '#657d7b', .66),
       crease([
-        ['M', u(22, 10)], ['Q', u(38, 12), u(51, 8)],
+        ['M', chest(16, -88)], ['C', u(17, 12), u(23, 10), u(31, 10)],
+        ['M', u(35, 10)], ['Q', u(45, 10), u(51, 8)],
         ['M', e(-17, -5, .21)], ['Q', e(-5, 1, .41), e(6, -2, .67)],
         ['M', e(-9, 4, .32)], ['Q', e(6, 7, .68), f(19, 2)],
         ['M', f(27, 8)], ['Q', f(42, 5), wrist(-29, 5, .36)],
       ], '#233943', 1.3, .83),
       crease([
-        ['M', u(20, -11)], ['Q', u(23, -12), u(27, -10)],
-        ['M', u(31, -8)], ['L', u(41, -6)],
+        ['M', u(17, -10.5)], ['Q', u(20, -11), u(25, -10)],
+        ['M', u(31, -9)], ['Q', u(35, -8), u(39, -7.5)],
         ['M', f(26, -8)], ['Q', f(42, -7), wrist(-29, -6, .42)],
       ], '#82958a', 1.02, .62),
       rig([
@@ -305,15 +312,7 @@ export function createLimbs({ pigment = true, edges = true } = {}) {
       rearTrouser: pigment
         ? pigmentPaint(861, rearColors, [-225, -38, 415, 240], 102)
         : wash([[0, rearColors[3]], [.39, rearColors[2]], [.75, rearColors[1]], [1, rearColors[0]]]),
-      sleeveShade: wash([[0, '#9caf9e', .49], [.37, '#8a9b91', .15], [.65, '#344c54', .1], [1, '#20353e', .64]]),
-      sleeveJoin: {
-        type: 'linear', units: 'userSpaceOnUse', x1: 21, y1: -113, x2: 36, y2: -83,
-        stops: [
-          { offset: 0, color: '#607979', opacity: .94 },
-          { offset: .49, color: '#4b6668', opacity: .66 },
-          { offset: 1, color: '#385257', opacity: 0 },
-        ],
-      },
+      sleeveShade: wash([[0, '#9caf9e', .2], [.37, '#8a9b91', .11], [.65, '#344c54', .1], [1, '#20353e', .5]]),
       trouserShade: wash([[0, '#87958d', .28], [.34, '#687674', .13], [.62, '#28343c', .12], [1, '#1e2931', .58]], [0, .1], [1, .8]),
       reachingSkin: wash([[0, '#ddad8d'], [.45, '#c99279'], [.78, '#af796f'], [1, '#805b5c']], [.18, 0], [.59, 1]),
     },
