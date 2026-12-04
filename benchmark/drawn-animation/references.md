@@ -42,4 +42,6 @@ Disney describes recording the geometry and pressure of a stroke and rendering i
 
 ## What to compare in an original frame
 
+For timing, weight and acting, use the [motion reference library](motion-references.md). It identifies the source cut and precise viewing window for each passage.
+
 View the whole image at native size, as a small thumbnail and with color disabled. Inspect a detail crop of the face or hands and a second crop where a character touches the environment. Compare gesture and silhouette, grouping of light and dark, edge emphasis, direction and density of marks, and whether shadows and highlights describe the form. Ask which of those decisions the author can edit by name. Judge cadence and continuity separately during full-speed playback.
