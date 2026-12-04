@@ -2,11 +2,11 @@
 
 Four independent writers implement [the same six-second story](brief.md) with original programmatic art. GPT‑6 Luna and GPT‑6.2 Sol each produce an NSL project and a conventional SVG + JavaScript implementation. This design pairs the two authoring formats within each model and the two models within each format.
 
-Each writer receives one turn at medium reasoning with the same eight-minute deadline, an empty submission directory, and the same contact-sheet utility. The authoring surface is the sole prompt difference within a model. Each NSL writer gets a copy of the NSL project runtime and reference, while each SVG writer can use ordinary JavaScript helpers and raw SVG. All four outputs use the same size, frame rate, duration, and rasterizer.
+Each writer receives one turn at medium reasoning, an empty submission directory, and the same contact-sheet utility. The authoring surface is the sole prompt difference within a model. Each NSL writer gets a copy of the NSL project runtime and reference, while each SVG writer can use ordinary JavaScript helpers and raw SVG. All four outputs use the same size, frame rate, duration, and rasterizer.
 
 Token counts come from the Codex CLI turn receipts. Output includes reasoning where reported. Input includes cached input, which the receipts record separately. Timeouts without a completed usage record have unknown token costs.
 
-## Authoring record
+## Initial run with an eight-minute deadline
 
 | Model | Format | Wall time | Input | Cached input | Output | Reasoning |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -46,6 +46,6 @@ node benchmark/episode/paper-whale/study.mjs --output paper-whale-runs
 node benchmark/episode/paper-whale/media.mjs paper-whale-runs paper-whale-media
 ```
 
-The media runner writes the anonymous A–D clips and synchronized comparison under `blind/`. Method and model identities are kept in the separate key.
+The study waits for the four authoring turns to finish. The media runner writes the anonymous A–D clips and synchronized comparison under `blind/`. Method and model identities are kept in the separate key.
 
 Use `benchmark/episode/paper-whale/recorded` as the runs directory to reproduce the frozen comparison without making new model calls.

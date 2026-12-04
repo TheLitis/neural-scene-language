@@ -1,4 +1,4 @@
-import { execFile, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createWriteStream, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -11,7 +11,6 @@ const directory = fileURLToPath(new URL('.', import.meta.url));
 const repository = fileURLToPath(new URL('../../../', import.meta.url));
 const models = ['gpt-6-luna', 'gpt-6.2-sol'];
 const effort = 'medium';
-const deadlineMs = 480_000;
 const brief = readFileSync(join(directory, 'brief.md'), 'utf8');
 const contracts = {
   nsl: 'Use NSL for the scene, timeline, animation, drawing, camera, contact and rendering. JavaScript may construct the serializable project object and vector assets. Read NSL-project.md in this directory. The runtime snapshot lives in src. Export named function makeProject() from submission/film.mjs. The editor will compile this project with compileProject(makeProject()) and render through its svg(t) method.',
@@ -21,7 +20,7 @@ const contracts = {
 const hash = data => createHash('sha256').update(data).digest('hex');
 
 function prompt(arm) {
-  return `${brief}\n\n${contracts[arm]}\n\nWrite all deliverable files under submission/. Use only local files supplied in this working directory. Work offline. Do not inspect other directories, sessions or prior examples. Write original art from scratch and devote time to visual refinement. You may run node draft.mjs locally to generate a contact sheet in preview.png and inspect it. Keep the source readable and use seeded procedural detail only where it supports the illustration. This is one authoring turn with a ${deadlineMs / 1000}-second wall limit. Save the working film early, then test and refine it. End with a short report of what you validated.`;
+  return `${brief}\n\n${contracts[arm]}\n\nWrite all deliverable files under submission/. Use only local files supplied in this working directory. Work offline. Do not inspect other directories, sessions or prior examples. Write original art from scratch and devote time to visual refinement. You may run node draft.mjs locally to generate a contact sheet in preview.png and inspect it. Keep the source readable and use seeded procedural detail only where it supports the illustration. This is one authoring turn with no authoring time limit. Save the working film early, then test and refine it. End with a short report of what you validated.`;
 }
 
 function preview(arm) {
@@ -67,7 +66,7 @@ function runTurn(cwd, model, input, id) {
     const child = spawn('codex', flags, { cwd, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
     child.stdout.pipe(createWriteStream(join(cwd, 'events.jsonl')));
     child.stderr.pipe(createWriteStream(join(cwd, 'stderr.log')));
-    let launchError, timedOut = false, unavailable = false, turnFailed = false;
+    let launchError, unavailable = false, turnFailed = false;
     let malformedLines = 0, usage = null;
     const toolCalls = {};
     function checkModelError(message) {
@@ -94,19 +93,10 @@ function runTurn(cwd, model, input, id) {
     child.stdin.end(input);
     child.on('spawn', () => console.log(id, 'started in', cwd));
     child.on('error', error => launchError = error.code);
-    const timer = setTimeout(() => {
-      timedOut = true;
-      if (process.platform === 'win32' && child.pid) {
-        execFile('taskkill.exe', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true }, error => {
-          if (error) child.kill();
-        });
-      } else child.kill('SIGKILL');
-    }, deadlineMs);
     child.on('close', (exitCode, signal) => {
-      clearTimeout(timer);
       const end = Date.now();
       resolve({ startedAt: new Date(start).toISOString(), endedAt: new Date(end).toISOString(), elapsedMs: end - start,
-        exitCode, signal, timedOut, launchError, unavailable, turnFailed, malformedLines, usage, toolCalls });
+        exitCode, signal, launchError, unavailable, turnFailed, malformedLines, usage, toolCalls });
     });
   });
 }
@@ -126,7 +116,7 @@ async function study({ model, arm, cwd, output }) {
   const id = `${model}/${arm}`;
   const input = readFileSync(join(cwd, 'prompt.txt'), 'utf8');
   const result = await runTurn(cwd, model, input, id);
-  const receipt = { model, arm, effort, deadlineMs, briefSha256: hash(brief), promptSha256: hash(input), ...result };
+  const receipt = { model, arm, effort, deadlineMs: null, briefSha256: hash(brief), promptSha256: hash(input), ...result };
   const source = join(cwd, 'submission');
   try {
     const files = sourceFiles(source);
@@ -140,7 +130,7 @@ async function study({ model, arm, cwd, output }) {
   }
   writeFileSync(join(output, 'study.json'), JSON.stringify(receipt, null, 2) + '\n', { flag: 'wx' });
   console.log(id, `${result.elapsedMs}ms`, result.usage?.output_tokens ?? 'no recorded usage', result.exitCode,
-    result.timedOut ? 'timed out' : '', receipt.files?.['film.mjs'] ? 'film saved' : 'film missing');
+    receipt.files?.['film.mjs'] ? 'film saved' : 'film missing');
   if (!receipt.files?.['film.mjs'] || receipt.artifactError || result.exitCode !== 0 || !result.usage) process.exitCode = 1;
 }
 
