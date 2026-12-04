@@ -3,7 +3,7 @@ import { compileContactChain, solveContactChain } from './project-contact.mjs';
 import { compileDrawingOverrides, sampleDrawingOverride } from './project-drawing-retake.mjs';
 import { compileExposures, describeDrawing, sampleExposure } from './project-exposures.mjs';
 import { compileLighting } from './project-lighting.mjs';
-import { baseEasings as easings, compilePerformance } from './project-performance.mjs';
+import { baseEasings as easings, compileEasing, compilePerformance } from './project-performance.mjs';
 import { checkVisibility, compileVisibility } from './project-visibility.mjs';
 import { rational as q } from './rational.mjs';
 
@@ -62,16 +62,12 @@ function transform(fields, label) {
   }));
 }
 
-function ease(value, label) {
-  assert(value === undefined || Object.hasOwn(easings, value), `${label} has unknown easing ${value}`);
-  return value ?? 'linear';
-}
-
 function keys(items, stamp, label, compileKey) {
   const timeline = list(items, label).map(item => {
     const key = object(item, label);
     const exact = stamp(key.at, label);
-    return { ...compileKey(key), exact, time: q.toNumber(exact), ease: ease(key.ease, label) };
+    return { ...compileKey(key), exact, time: q.toNumber(exact),
+      ease: compileEasing(key.ease === undefined ? 'linear' : key.ease, label) };
   });
   assert(timeline.length > 0, `${label} needs at least one key`);
   for (let i = 1; i < timeline.length; i++) {
@@ -86,7 +82,7 @@ function interval(timeline, time) {
   if (i === -1) return [timeline.at(-1), timeline.at(-1), 0];
   const from = timeline[i - 1];
   const to = timeline[i];
-  return [from, to, easings[from.ease]((time - from.time) / (to.time - from.time))];
+  return [from, to, from.ease((time - from.time) / (to.time - from.time))];
 }
 
 function mix(a, b, weight) {
@@ -351,7 +347,7 @@ export function compileProject(source) {
       const index = body.path?.findIndex(key => q.cmp(key.exact, time) === 0) ?? -1;
       const key = body.path?.[index];
       assert(key?.target?.actor === target.actor && key.target.anchor === target.anchor && key.anchor === anchor &&
-        body.path[index - 1]?.ease !== 'hold',
+        body.path[index - 1]?.ease !== easings.hold,
       `Attachment ${actor} requires a matching path anchor key at ${q.format(time)}s with continuous approach`);
     }
     body.attachments.push({ anchor, target, from: q.toNumber(from), until: q.toNumber(until) });

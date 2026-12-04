@@ -1,5 +1,5 @@
 import { compileLightingMask } from './drawn-art.mjs';
-import { baseEasings } from './project-performance.mjs';
+import { compileEasing } from './project-performance.mjs';
 import { rational as q } from './rational.mjs';
 
 const identifier = /^[A-Za-z_][\w-]*$/;
@@ -92,8 +92,7 @@ function compileKeys(items, stamp, label) {
     assert(!previous || (q.cmp(exact, previous.exact) > 0 && time > previous.time),
       `${label} must increase after resolving events`);
     previous = { exact, time };
-    assert(typeof ease === 'string' && Object.hasOwn(baseEasings, ease), `${here} has unknown easing ${ease}`);
-    return { time, value: unit(value, `${here}.value`), ease: baseEasings[ease] };
+    return { time, value: unit(value, `${here}.value`), ease: compileEasing(ease, here) };
   });
 }
 

@@ -18,6 +18,37 @@ function assert(ok, message) {
   if (!ok) throw new RangeError(message);
 }
 
+export function compileEasing(value, label, named = baseEasings) {
+  if (!Array.isArray(value)) {
+    assert(typeof value === 'string' && Object.hasOwn(named, value), `${label} has unknown easing ${value}`);
+    return named[value];
+  }
+  assert(value.length >= 2, `${label} needs at least two spacing points`);
+  let previous;
+  const points = Array.from(value, (point, index) => {
+    const here = `${label} spacing point ${index}`;
+    assert(Array.isArray(point) && point.length === 2, `${here} must be [time, progress]`);
+    const [time, progress] = point;
+    assert([time, progress].every(value => Number.isFinite(value) && value >= 0 && value <= 1),
+      `${here} must use finite values between zero and one`);
+    assert(!previous || (time > previous[0] && progress >= previous[1]),
+      `${here} needs increasing time and nondecreasing progress`);
+    previous = [time, progress];
+    return previous;
+  });
+  assert(points[0][0] === 0 && points[0][1] === 0 && points.at(-1)[0] === 1 && points.at(-1)[1] === 1,
+    `${label} must start at [0, 0] and end at [1, 1]`);
+  return x => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    const next = points.findIndex(([time]) => time > x);
+    const [start, before] = points[next - 1];
+    const [end, after] = points[next];
+    const weight = (x - start) / (end - start);
+    return before + (after - before) * weight;
+  };
+}
+
 function object(value, label) {
   assert(value && typeof value === 'object' && !Array.isArray(value), `${label} must be an object`);
   return value;
@@ -94,7 +125,7 @@ export function compilePerformance(spec, { stamp, property, duration, drawingCha
     const exact = stamp(at, `${location}.at`);
     assert(!previous || q.cmp(exact, previous) > 0, `${label} beats must increase after resolving events`);
     assert(library.has(pose), `${location} has unknown pose ${pose}`);
-    assert(Object.hasOwn(easings, ease), `${location} has unknown easing ${ease}`);
+    const spacing = compileEasing(ease, location, easings);
     previous = exact;
     for (const [channel, value] of library.get(pose)) {
       const delayed = q.add(exact, channelDelays.get(channel) ?? q.zero);
@@ -110,7 +141,7 @@ export function compilePerformance(spec, { stamp, property, duration, drawingCha
       if (layer?.drawingInterpolation === 'morph' && lastKey && lastKey.value !== value && ease !== 'hold') {
         layer.prepareDrawingMorph(lastKey.value, value, `${location} (${lastKey.value} to ${value})`);
       }
-      timeline.push({ time, value, ease: easings[ease] });
+      timeline.push({ time, value, ease: spacing });
       channels.set(channel, timeline);
     }
   }
