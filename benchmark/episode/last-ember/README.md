@@ -6,6 +6,8 @@ Each arm had a build turn and a retake turn, both at high reasoning, with a five
 
 The NSL performance profile ties [named drawings](../../../NSL-project.md#drawn-poses) to the same event model as transforms, attachments, and contact. At a beat the selected contour changes in local coordinates; anchors and parent transforms still define the reference frame for the hand and its prop.
 
+The [performance retake](performance/README.md) revises the moth's weight shift and reaction to the gust. A separate comparison keeps the retake's artwork, keys, and timing fixed while switching from stepped drawings to continuous contour interpolation.
+
 ## Authoring record
 
 All four turns reached the time limit. NSL saved a working character and scene before its first interruption and completed the illustration during the retake. The SVG build saved no source. Its second turn recovered a complete standalone film. Codex CLI emitted no final token usage for any of the four turns, so the token ceiling and relative token costs remain unverified. [NSL receipt](nsl/study.json) · [SVG + JavaScript receipt](svg-js/study.json)
