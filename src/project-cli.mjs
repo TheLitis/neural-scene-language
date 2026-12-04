@@ -13,7 +13,7 @@ node src/cli.mjs project inspect PROJECT.json
 node src/cli.mjs project apply PROJECT.json PATCH.json
 node src/cli.mjs project preview PROJECT.json OUTPUT [--time SEC | --times SEC,SEC,... | --range FROM,TO]
 node src/cli.mjs project review PROJECT.json NEW_DIRECTORY [--time SEC] [--crop X,Y,WIDTH,HEIGHT] [--layer ACTOR.LAYER] [--role ROLE] [--neighbors BEFORE,AFTER]
-node src/cli.mjs project review PROJECT.json NEW_DIRECTORY --range FROM,TO [--samples COUNT] [--crop X,Y,WIDTH,HEIGHT] [--layer ACTOR.LAYER]
+node src/cli.mjs project review PROJECT.json NEW_DIRECTORY --range FROM,TO [--samples COUNT] [--crop X,Y,WIDTH,HEIGHT] [--layer ACTOR.LAYER] [--anchor ACTOR.ANCHOR]
 node src/cli.mjs project exposures PROJECT.json [--time SEC]
 node src/cli.mjs project pencil PROJECT.json OUTPUT [--time SEC | --range FROM,TO] [--role ROLE]`;
 
@@ -170,13 +170,13 @@ export function runProjectCli(args) {
     args, allowPositionals: true,
     options: { help: { type: 'boolean', short: 'h' }, time: { type: 'string' },
       times: { type: 'string' }, range: { type: 'string' }, crop: { type: 'string' }, layer: { type: 'string' },
-      role: { type: 'string' }, neighbors: { type: 'string' }, samples: { type: 'string' } },
+      role: { type: 'string' }, neighbors: { type: 'string' }, samples: { type: 'string' }, anchor: { type: 'string' } },
   });
   if (values.help) return console.log(projectUsage);
   const [action, input, output] = positionals;
   const options = Object.keys(values);
   const allowed = { init: [], inspect: [], apply: [], preview: ['time', 'times', 'range'],
-    review: values.range === undefined ? ['time', 'crop', 'layer', 'role', 'neighbors'] : ['range', 'crop', 'layer', 'samples'],
+    review: values.range === undefined ? ['time', 'crop', 'layer', 'role', 'neighbors'] : ['range', 'crop', 'layer', 'samples', 'anchor'],
     exposures: ['time'], pencil: ['time', 'range', 'role'] };
   const timingModes = ['time', 'times', 'range'].filter(key => values[key] !== undefined);
   if (!Object.hasOwn(allowed, action) || positionals.length !== (['inspect', 'exposures'].includes(action) ? 2 : 3) ||
@@ -209,7 +209,7 @@ export function runProjectCli(args) {
       if (range.length !== 2) throw new Error('--range requires a rising FROM,TO pair');
       const [from, to] = range;
       const samples = values.samples === undefined ? undefined : Number(values.samples);
-      return writeReview(output, record.revision, renderProjectMotionReview(scene, { ...scope, from, to, samples }));
+      return writeReview(output, record.revision, renderProjectMotionReview(scene, { ...scope, from, to, samples, anchor: values.anchor }));
     }
     return writeReview(output, record.revision, renderProjectReview(scene, {
       ...scope, time: time ?? 0, role: values.role, neighbors: parseNeighbors(values.neighbors, scene.duration),

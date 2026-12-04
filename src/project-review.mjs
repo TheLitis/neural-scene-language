@@ -102,7 +102,39 @@ function motionSheet(samples, dimensions, imageKey) {
     '<rect width="100%" height="100%" fill="#141921"/>' + markup));
 }
 
-export function renderProjectMotionReview(scene, { from, to, crop, layer, samples = 6 } = {}) {
+function measureAnchorSteps(scene, anchor, count, timeFor) {
+  const match = typeof anchor === 'string' && layerReference.exec(anchor);
+  if (!match) throw new RangeError('Motion review anchor must reference actor.anchor');
+  const [, actor, point] = match;
+  const result = { anchor, samples: count, cutsSkipped: 0, maxWorldStep: null, maxScreenStep: null };
+  let previous;
+  for (let index = 0; index < count; index++) {
+    const time = q.toNumber(timeFor(index));
+    const { drawn, viewport, shot } = scene.frame(time);
+    const pose = drawn.find(([name]) => name === actor)?.[1];
+    if (!pose || !Object.hasOwn(pose.anchors, point)) throw new RangeError(`Unknown motion review anchor ${anchor}`);
+    const world = pose.anchors[point];
+    const scale = scene.width / viewport.width;
+    const screen = { x: (world.x - viewport.x) * scale, y: (world.y - viewport.y) * scale };
+    if (previous && shot !== previous.shot) {
+      result.cutsSkipped++;
+    } else if (previous) {
+      for (const [field, before, after] of [
+        ['maxWorldStep', previous.world, world],
+        ['maxScreenStep', previous.screen, screen],
+      ]) {
+        const distance = Math.hypot(after.x - before.x, after.y - before.y);
+        if (!result[field] || distance > result[field].distance) {
+          result[field] = { distance, from: { index: index - 1, time: previous.time }, to: { index, time }, shot };
+        }
+      }
+    }
+    previous = { time, shot, world, screen };
+  }
+  return result;
+}
+
+export function renderProjectMotionReview(scene, { from, to, crop, layer, anchor, samples = 6 } = {}) {
   const { width, height, fps } = scene;
   if (!Number.isFinite(from) || !Number.isFinite(to) || from < 0 || to > scene.duration || from >= to) {
     throw new RangeError('Motion review range must increase within the episode');
@@ -118,6 +150,7 @@ export function renderProjectMotionReview(scene, { from, to, crop, layer, sample
   if (count > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError('Motion review frame count exceeds supported range');
   const size = Math.min(samples, Number(count));
   const timeFor = index => q.add(start, q.from(`${index}/${fps}`));
+  const motion = anchor === undefined ? undefined : measureAnchorSteps(scene, anchor, Number(count), timeFor);
   const cropPng = png => {
     if (!region) return png;
     return renderPng(rasterSvg(region.width, region.height,
@@ -150,6 +183,7 @@ export function renderProjectMotionReview(scene, { from, to, crop, layer, sample
   const view = {
     dimensions, videoDimensions: { width: width + width % 2, height: height + height % 2 },
     fps, range: { from, to }, crop: region, layer: layer ?? null, frameCount: Number(count),
+    ...(motion ? { motion } : {}),
     frames: selectedFrames.map(({ index, frame, selection }) =>
       ({ index, time: frame.time, shot: frame.shot, ...(selection ? { layer: selection } : {}) })),
   };

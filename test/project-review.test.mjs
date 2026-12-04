@@ -74,6 +74,25 @@ test('motion review boards sample the playable frame grid and keep the selected 
   assert.throws(() => renderProjectMotionReview(scene, { from: 1, to: 2, samples: 13 }), /samples/);
 });
 
+test('motion review measures each adjacent anchor position and excludes camera cuts', () => {
+  const project = fixture();
+  project.assets.cel.anchors = { eye: { layer: 'head', x: 4, y: 1 } };
+  project.actors[0].tracks = { x: [{ at: 0, value: 0, ease: 'hold' }, { at: .85, value: 17 }] };
+  const scene = compileProject(project);
+  const range = { from: .75, to: 1.26, samples: 2 };
+  const { view } = renderProjectMotionReview(scene, { ...range, anchor: 'hero.eye' });
+  assert.equal(view.motion.anchor, 'hero.eye');
+  assert.equal(view.motion.samples, 7);
+  assert.equal(view.motion.cutsSkipped, 1);
+  for (const step of [view.motion.maxWorldStep, view.motion.maxScreenStep]) {
+    assert.equal(step.distance, 17);
+    assert.equal(step.from.index, 1);
+    assert.equal(step.to.index, 2);
+    assert.equal(step.shot, 'wide');
+  }
+  assert.throws(() => renderProjectMotionReview(scene, { ...range, anchor: 'hero.missing' }), /Unknown motion review anchor/);
+});
+
 test('project review keeps the composite, crop coordinates, framing and evaluated drawing identity aligned', () => {
   const scene = compileProject(fixture());
   const region = { x: 32, y: 14, width: 38, height: 32 };
