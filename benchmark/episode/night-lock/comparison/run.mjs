@@ -13,8 +13,11 @@ import * as nightLockAdapters from './adapters.mjs';
 import * as nightLockOracle from './oracle.mjs';
 
 const methods = ['nsl', 'svg-js', 'js-api'];
-const timeoutMs = 240_000;
-const outputLimits = { draft: 12_000, revision: 12_000, edit: 4_000 };
+export const authoringBudget = Object.freeze({
+  timeoutMs: null,
+  outputLimits: Object.freeze({ draft: 12_000, revision: 12_000, edit: 4_000 }),
+});
+const { timeoutMs, outputLimits } = authoringBudget;
 const sha = value => createHash('sha256').update(value).digest('hex');
 const json = (file, value) => writeFileSync(file, JSON.stringify(value, null, 2) + '\n');
 const receipt = path => JSON.parse(readFileSync(path, 'utf8'));
@@ -27,14 +30,12 @@ function ask(prompt, cwd, image) {
     args.push('-');
     const start = Date.now();
     const child = spawn('codex', args, { cwd, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
-    const timer = setTimeout(() => child.kill(), timeoutMs);
     let stdout = '';
     let stderr = '';
     child.stdout.setEncoding('utf8').on('data', chunk => { stdout += chunk; });
     child.stderr.setEncoding('utf8').on('data', chunk => { stderr += chunk; });
-    child.once('error', error => { clearTimeout(timer); reject(error); });
+    child.once('error', reject);
     child.once('close', code => {
-      clearTimeout(timer);
       try {
         const events = stdout.split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line));
         const done = events.find(event => event.type === 'turn.completed');

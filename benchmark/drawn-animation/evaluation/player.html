@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animated short review</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101518; color: #f0f3f0; line-height: 1.5; }
+  body { margin: 0; }
+  main { max-width: 57rem; margin: auto; padding: 2rem clamp(1rem, 3vw, 2rem) 4rem; }
+  header p { max-width: 68ch; color: #d3ddda; }
+  h1, h2, h3 { line-height: 1.15; }
+  .scene { border-top: 1px solid #53635c; margin-top: 2.4rem; padding-top: 1rem; }
+  .clip { background: #1c2623; border: 1px solid #53635c; border-radius: .7rem; margin-block: 1.2rem; padding: clamp(.85rem, 2vw, 1.5rem); }
+  .clip h3 { margin-top: 0; }
+  video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #070a09; }
+  [hidden] { display: none !important; }
+  legend { font-weight: 650; }
+  fieldset { border: 1px solid #7d8f85; border-radius: .4rem; min-width: 0; }
+  label.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55rem; margin-block: .6rem; }
+  option, select, button, textarea { font: inherit; }
+  select, button, textarea { box-sizing: border-box; border: 1px solid #9cad9f; border-radius: .35rem; padding: .35rem .65rem; }
+  input { margin-inline: 0 .45rem; }
+  textarea { display: block; width: 100%; margin-top: .35rem; padding: .65rem; }
+  button { background: #bbedcf; color: #0e2016; font-weight: 650; }
+  button:disabled { background: #263b31; color: #c4d2c8; }
+  a { color: #bbedcf; }
+  :focus-visible { outline: 3px solid #ffd397; outline-offset: 3px; }
+  details { margin-bottom: 1rem; }
+  summary { cursor: pointer; }
+  .state { color: #bbedcf; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Animated short review</h1>
+    <p>Watch every silent clip in the assigned order at normal speed. Then rate the clips and select your overall preference within each scene. Replay clips as needed.</p>
+    <p>Review independently. If you have seen any of these clips with their sources identified, stop and tell the organizer. The page works offline. Keep it open until you save your ballot.</p>
+  </header>
+  <form id="ballot">
+    <div id="scenes"></div>
+    <p id="progress" role="status"></p>
+    <button id="save" disabled>Save anonymous ballot</button>
+    <p>Return the downloaded ballot to the organizer. Please omit contact details from comments.</p>
+  </form>
+</main>
+<script id="study-data" type="application/json"><!--DATA--></script>
+<script>
+  const study = JSON.parse(document.querySelector('#study-data').textContent);
+  const form = document.querySelector('#ballot');
+  const save = document.querySelector('#save');
+  const progress = document.querySelector('#progress');
+  const panels = [];
+  const clips = [];
+
+  function element(tag, parent, text) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    parent.append(node);
+    return node;
+  }
+
+  function select(parent, legend, options) {
+    const row = element('label', parent);
+    row.className = 'row';
+    element('span', row, legend);
+    const field = element('select', row);
+    field.required = true;
+    const first = element('option', field, 'Choose');
+    first.value = '';
+    for (const [value, name] of options) element('option', field, name).value = value;
+    return field;
+  }
+
+  function update() {
+    let access = true;
+    let ready = 0;
+    for (const clip of clips) {
+      clip.player.hidden = !access;
+      clip.fallback.hidden = !access;
+      const observed = clip.ended && clip.coverage >= study.minimumCoverage;
+      clip.state.textContent = observed ? 'Full-speed playback recorded.' :
+        clip.attested.checked ? 'Full-speed viewing confirmed by you.' :
+        access ? 'Play this clip through to the end.' : 'Watch the preceding clip first.';
+      clip.scores.disabled = !(observed || clip.attested.checked);
+      access = access && (observed || clip.attested.checked);
+      if (access) ready++;
+    }
+    for (const panel of panels) panel.ratings.disabled = panel.clips.some(clip => clip.scores.disabled);
+    save.disabled = ready !== clips.length;
+    progress.textContent = ready === clips.length ? 'All clips viewed. Finish your ratings to save.' :
+      `${ready} of ${clips.length} clips viewed.`;
+  }
+
+  function watch(clip) {
+    const { player } = clip;
+    let previous;
+    const intervals = [];
+
+    function sample(final = false) {
+      const time = player.currentTime;
+      const wall = performance.now() / 1000;
+      if (document.hidden || player.hidden || player.seeking || player.playbackRate !== 1) {
+        previous = undefined;
+        return;
+      }
+      if (previous && time > previous.time && time - previous.time <= (wall - previous.wall) * 1.15 + 0.06) {
+        intervals.push([previous.time, Math.min(time, clip.duration)]);
+        intervals.sort((a, b) => a[0] - b[0]);
+        const merged = [];
+        for (const interval of intervals) {
+          const last = merged.at(-1);
+          if (last && last[1] >= interval[0]) last[1] = Math.max(last[1], interval[1]);
+          else merged.push(interval);
+        }
+        intervals.splice(0, intervals.length, ...merged);
+        clip.coverage = Math.max(0, intervals.reduce((total, [start, end]) => total + end - start, 0) / clip.duration);
+      }
+      previous = final || player.paused ? undefined : { time, wall };
+    }
+
+    player.addEventListener('playing', () => {
+      for (const other of clips) if (other !== clip) other.player.pause();
+      previous = undefined;
+      sample();
+    });
+    player.addEventListener('timeupdate', () => { if (!player.paused) sample(); });
+    player.addEventListener('pause', () => sample(true));
+    player.addEventListener('ended', () => {
+      sample(true);
+      clip.ended = true;
+      update();
+    });
+    player.addEventListener('seeking', () => { previous = undefined; });
+    player.addEventListener('waiting', () => { previous = undefined; });
+    player.addEventListener('ratechange', () => {
+      previous = undefined;
+      if (player.playbackRate !== 1) player.playbackRate = 1;
+    });
+    player.addEventListener('error', () => {
+      clip.fallback.open = true;
+    });
+    document.addEventListener('visibilitychange', () => {
+      previous = undefined;
+      if (document.hidden) player.pause();
+    });
+  }
+
+  const scales = ['1 — Very weak', '2 — Weak', '3 — Adequate', '4 — Strong', '5 — Excellent'];
+  for (const scene of study.scenes) {
+    const section = element('section', document.querySelector('#scenes'));
+    section.className = 'scene';
+    element('h2', section, `Scene ${Number(scene.number)}`);
+    element('p', section, scene.prompt);
+    const panel = { number: scene.number, clips: [] };
+    for (const movie of scene.clips) {
+      const article = element('article', section);
+      article.className = 'clip';
+      element('h3', article, `Clip ${movie.label}`);
+      const player = element('video', article);
+      player.preload = 'none';
+      player.controls = true;
+      player.playsInline = true;
+      player.src = movie.file;
+      player.setAttribute('aria-label', `Scene ${Number(scene.number)}, clip ${movie.label}`);
+      const state = element('p', article);
+      state.className = 'state';
+      state.setAttribute('aria-live', 'polite');
+      const fallback = element('details', article);
+      element('summary', fallback, 'Playback controls or tracking unavailable');
+      const link = element('a', element('p', fallback), 'Open the same clip in a new tab');
+      link.href = movie.file;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      const confirm = element('label', element('p', fallback));
+      const attested = element('input', confirm);
+      attested.type = 'checkbox';
+      confirm.append('I watched this complete clip at normal speed.');
+      attested.addEventListener('change', update);
+      const scores = element('fieldset', article);
+      element('legend', scores, `Rate clip ${movie.label}`);
+      const ratings = Object.fromEntries(Object.entries(study.criteria).map(([id, title]) =>
+        [id, select(scores, title, scales.map((name, index) => [index + 1, name]))]));
+      const clip = { ...movie, player, state, fallback, attested, scores, ratings, coverage: 0, ended: false };
+      panel.clips.push(clip);
+      clips.push(clip);
+      watch(clip);
+    }
+    panel.ratings = element('fieldset', section);
+    element('legend', panel.ratings, 'Compare this scene');
+    panel.preference = select(panel.ratings, 'Overall preference', [
+      ...scene.clips.map(({ label }) => [label, `Clip ${label}`]),
+      ['tie', 'Tie'], ['unsure', 'Cannot judge overall'],
+    ]);
+    const note = element('label', panel.ratings, 'Which moments or details shaped your preference? (Optional)');
+    panel.note = element('textarea', note);
+    panel.note.maxLength = 1500;
+    panel.note.rows = 3;
+    panels.push(panel);
+  }
+  update();
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (save.disabled) return;
+    const result = {
+      version: study.version,
+      batch: study.batch,
+      ballot: study.ballot,
+      scenes: panels.map(panel => ({
+        number: panel.number,
+        preference: panel.preference.value,
+        note: panel.note.value.trim(),
+        clips: panel.clips.map(clip => ({
+          label: clip.label,
+          playback: clip.ended && clip.coverage >= study.minimumCoverage ?
+            { mode: 'observed', ended: true, coverage: Math.min(1, Number(clip.coverage.toFixed(5))) } :
+            { mode: 'attested', watchedEntireClipAtNormalSpeed: true },
+          scores: Object.fromEntries(Object.entries(clip.ratings).map(([id, field]) => [id, Number(field.value)])),
+        })),
+      })),
+    };
+    const data = new Blob([JSON.stringify(result, null, 2) + '\n'], { type: 'application/json' });
+    const url = URL.createObjectURL(data);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `ballot-${study.ballot}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    progress.textContent = 'Ballot downloaded. Return the file to the organizer.';
+  });
+</script>
+</body>
+</html>

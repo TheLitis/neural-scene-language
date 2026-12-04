@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "scenes": [
+    {
+      "id": "glasshouse", "title": "The Glasshouse Light", "cohort": "original-art", "model": "gpt-6.2-sol",
+      "control": "High reasoning, independent drawings, two turns with rendered feedback, no enforced common token budget.",
+      "prompt": "A keeper notices a wilting flower in a cold greenhouse, opens a shutter, and brings sunlight to the flower.",
+      "format": { "width": 768, "height": 432, "fps": 24, "duration": 6 },
+      "legacy": { "key": "glasshouse-study/blind-key.json", "clips": "glasshouse-study/blind/{label}.mp4", "fields": "arm", "aliases": {} },
+      "arms": ["nsl", "svg-js"]
+    },
+    {
+      "id": "paper-whale", "title": "The Paper Whale", "cohort": "original-art", "model": "gpt-6.2-sol",
+      "control": "Medium reasoning, independent drawings, one completed turn from the no-deadline rerun, no enforced common token budget.",
+      "prompt": "A gust takes a folded blue whale off the worktable. The apprentice lunges for its red ribbon before it escapes.",
+      "format": { "width": 960, "height": 540, "fps": 24, "duration": 6 },
+      "legacy": { "key": "paper-whale-no-deadline/blind-key.json", "clips": "paper-whale-no-deadline/blind/{label}.mp4", "fields": "method", "aliases": {} },
+      "arms": ["nsl", "svg-js"]
+    },
+    {
+      "id": "paper-passage", "title": "Paper Passage", "cohort": "original-art", "model": "gpt-6.2-sol",
+      "control": "Ultra reasoning, independent drawings, one visual revision, runtime development during one session and no enforced common token budget.",
+      "prompt": "A courier catches a red paper boat before it reaches a spillway, carries it to shelter, and releases it into still water.",
+      "format": { "width": 960, "height": 540, "fps": 24, "duration": 24 },
+      "legacy": { "key": "paper-passage/blind-key.json", "clips": "paper-passage/blind/{label}.mp4", "fields": null, "aliases": { "svg": "svg-js" } },
+      "arms": ["nsl", "svg-js"]
+    },
+    {
+      "id": "last-ember", "title": "The Last Ember", "cohort": "original-art", "model": "gpt-6.2-sol",
+      "control": "High reasoning, independent drawings, all four turns timed out, output token use unknown.",
+      "prompt": "On a windy rooftop, a moth steadies itself, shelters a glowing ember, and drops it into a lantern.",
+      "format": { "width": 1280, "height": 720, "fps": 24, "duration": 6 },
+      "legacy": { "key": "last-ember-study/blind-key.json", "clips": "last-ember-study/blind/original-{label}.mp4", "fields": null, "aliases": { "svg": "svg-js" } },
+      "arms": ["nsl", "svg-js"]
+    },
+    {
+      "id": "night-lock", "title": "Night Lock", "cohort": "shared-art", "model": "gpt-6.2-astra",
+      "control": "Historical run with high reasoning, common art kit, and matched turn deadlines and post-turn output ceilings. Declarative NSL and imperative JS API share a project runtime.",
+      "prompt": "Two workers transfer a lantern as an inspection platform arrives at a harbor pier in the rain.",
+      "format": { "width": 960, "height": 540, "fps": 24, "duration": 12 },
+      "legacy": { "key": "night-lock-study/blind-key.json", "clips": "night-lock-study/blind/{label}.mp4", "fields": null, "aliases": {} },
+      "arms": ["nsl", "svg-js", "js-api"]
+    },
+    {
+      "id": "moonseed", "title": "Moonseed", "cohort": "shared-art", "model": "gpt-6.2-astra",
+      "control": "Historical run with high reasoning, common art kit, and matched turn deadlines and post-turn output ceilings. Declarative NSL and imperative JS API share a project runtime.",
+      "prompt": "A mechanical gardener saves a small seed from a gust, plants it in a cracked pot, and watches it bloom.",
+      "format": { "width": 1280, "height": 720, "fps": 24, "duration": 16 },
+      "legacy": { "key": "moonseed-study/blind-key.json", "clips": "moonseed-study/blind/{label}.mp4", "fields": null, "aliases": {} },
+      "arms": ["nsl", "svg-js", "js-api"]
+    }
+  ]
+}
