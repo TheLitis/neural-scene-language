@@ -8,6 +8,8 @@ The NSL performance profile ties [named drawings](../../../NSL-project.md#drawn-
 
 The [performance retake](performance/README.md) revises the moth's weight shift and reaction to the gust. A separate comparison keeps the retake's artwork, keys, and timing fixed while switching from stepped drawings to continuous contour interpolation.
 
+The [staging and lighting study](staging/README.md) uses that retake to test camera and lighting changes independently and together.
+
 ## Authoring record
 
 All four turns reached the time limit. NSL saved a working character and scene before its first interruption and completed the illustration during the retake. The SVG build saved no source. Its second turn recovered a complete standalone film. Codex CLI emitted no final token usage for any of the four turns, so the token ceiling and relative token costs remain unverified. [NSL receipt](nsl/study.json) · [SVG + JavaScript receipt](svg-js/study.json)
