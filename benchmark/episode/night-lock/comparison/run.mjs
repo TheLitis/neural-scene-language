@@ -7,13 +7,12 @@ import { fileURLToPath } from 'node:url';
 import { compileProject } from '../../../../src/project.mjs';
 import { projectSheet } from '../../../../src/project-cli.mjs';
 import { renderPng } from '../../../../src/render.mjs';
+import { effort, model } from '../../../model-defaults.mjs';
 import { nightLock } from '../film.mjs';
 import * as nightLockAdapters from './adapters.mjs';
 import * as nightLockOracle from './oracle.mjs';
 
 const methods = ['nsl', 'svg-js', 'js-api'];
-const model = 'gpt-6.2-astra';
-const effort = 'high';
 const timeoutMs = 240_000;
 const outputLimits = { draft: 12_000, revision: 12_000, edit: 4_000 };
 const sha = value => createHash('sha256').update(value).digest('hex');
@@ -263,7 +262,19 @@ export async function runStudy({
     }));
   }
 
-  json(join(output, 'protocol.json'), { model, effort, timeoutMs, outputLimits, methods, commonBriefSha256: sha(brief) });
+  const protocolFile = join(output, 'protocol.json');
+  const protocol = { model, effort, timeoutMs, outputLimits, methods, commonBriefSha256: sha(brief) };
+  let recorded;
+  try {
+    recorded = receipt(protocolFile);
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+  if (recorded && JSON.stringify(recorded) !== JSON.stringify(protocol)) {
+    throw new Error('This directory contains a different experiment protocol. Use a fresh output directory.');
+  }
+  if (!recorded && opts.has('--edits-only')) throw new Error('Run the authoring stage in this directory first.');
+  if (!recorded) json(protocolFile, protocol);
   const context = mkdtempSync(join(tmpdir(), 'nsl-study-model-'));
   try {
     if (!opts.has('--edits-only')) await authors(context);

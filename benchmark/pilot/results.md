@@ -123,4 +123,4 @@ node benchmark/pilot/compare-pixels.mjs
 node benchmark/pilot/summarize.mjs
 ```
 
-For an independent sample, run `node benchmark/pilot/generate.mjs` in a separate checkout with an empty `runs` directory and Codex CLI access to the specified model. The generator skips conditions with an existing receipt. The `*.usage.json` files contain token counts and request hashes, and the `*.reply.txt` files preserve edit responses. Successful sources are available in `base.txt` and `edited.txt`.
+For an independent sample, run `node benchmark/pilot/generate.mjs` in a separate checkout with an empty `runs` directory and Codex CLI access. New requests use GPT‑6.2 Sol. The generator skips conditions with a matching receipt. The `*.usage.json` files contain token counts and request hashes, and the `*.reply.txt` files preserve edit responses. Successful sources are available in `base.txt` and `edited.txt`.

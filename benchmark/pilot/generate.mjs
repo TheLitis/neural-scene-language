@@ -4,11 +4,10 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { effort, model } from '../model-defaults.mjs';
 import { cases } from './cases.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
-const model = 'gpt-6.2-astra';
-const effort = 'high';
 const docs = {
   nsl: `Write a complete NSL 0.1 scene, one statement per line. Start with:
 nsl 0.1
@@ -81,6 +80,10 @@ async function generate(task, method, cwd) {
   for (const stage of ['base', 'edited']) {
     const artifact = join(dir, stage + '.txt'), receipt = join(dir, stage + '.usage.json');
     if (existsSync(receipt)) {
+      const previous = JSON.parse(readFileSync(receipt, 'utf8'));
+      if (previous.model !== model || previous.effort !== effort) {
+        throw new Error(`The receipt at ${receipt} uses a different model or reasoning setting. Use a separate checkout with an empty runs directory.`);
+      }
       if (!existsSync(artifact)) return;
       if (stage === 'base') base = readFileSync(artifact, 'utf8');
       continue;

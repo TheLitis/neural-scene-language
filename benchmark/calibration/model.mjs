@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
+import { effort, model } from '../model-defaults.mjs';
 
-export const model = 'gpt-6.2-astra';
-export const effort = 'high';
+export { effort, model };
 
 export function askModel(prompt, cwd) {
   return new Promise((resolve, reject) => {

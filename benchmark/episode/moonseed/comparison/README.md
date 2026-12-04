@@ -8,7 +8,7 @@ The study tests direction and edits on an illustrated short. All three arms rece
 | SVG + JavaScript | JavaScript computes poses and renders the shared SVG artwork | Author-written kinematics, timing, easing and camera |
 | JavaScript with NSL operations | Imperative director API | Shared project runtime, including performance poses, secondary channels and camera focus |
 
-Each arm uses GPT‑6.2 Astra with high reasoning. The common budget allows a draft, one revision after rendered feedback, and one turn on each of three sealed edit requests. Each turn has a 240-second deadline. Completed authoring responses must fit in 12,000 output tokens per turn and edits in 4,000. The receipt includes reasoning in output and includes cached tokens in input. The output ceilings are measured after the response. Authors can use the attached reference or feedback sheet in the prompt.
+The recorded arms used GPT‑6.2 Astra with high reasoning. The common budget allows a draft, one revision after rendered feedback, and one turn on each of three sealed edit requests. Each turn has a 240-second deadline. Completed authoring responses must fit in 12,000 output tokens per turn and edits in 4,000. The receipt includes reasoning in output and includes cached tokens in input. The output ceilings are measured after the response. Authors can use the attached reference or feedback sheet in the prompt. New model runs use GPT‑6.2 Sol and a separate output directory.
 
 The oracle samples final poses and frame composition on the same timeline for every method. It checks the shift in the actual seed trajectory, held grasp, timing of color and flower growth, and how the bloom is framed. Its conflict asks for the bloom at 15.40 s while holding the final 1.65 s inside the 16-second film. After a rejection the last accepted source feeds the following edit.
 
@@ -30,7 +30,7 @@ All methods delayed the bloom and rejected the incompatible 15.40-second bloom w
 
 ## Blind visual pilot
 
-Each method ranked first for one of three reviewers. All leads were slight. NSL received the highest composition scores and kept the planted seed position and full flower readable. The ordinary SVG + JavaScript film had the most expressive eye poses in the reviewer scores. One reviewer preferred the shared-operation JavaScript film for its staging of the gust. All three reviews inferred the seed's release from adjacent frames. [Recorded observations](recorded/quality.json)
+Each method ranked first for one of three reviewers. All leads were slight. NSL received the highest composition scores and kept the planted seed position and full flower readable. The ordinary SVG + JavaScript film had the most expressive eye poses in the reviewer scores. One reviewer preferred the shared-operation JavaScript film for its staging of the gust. All three reviews inferred the seed's release from adjacent frames. This experiment measures direction on a shared illustration kit. A comparison of graphics authoring requires independent artwork and a review of the complete motion. [Recorded observations](recorded/quality.json)
 
 ## Reproduce
 
