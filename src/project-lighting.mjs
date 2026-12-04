@@ -1,3 +1,4 @@
+import { compileLightingMask } from './drawn-art.mjs';
 import { baseEasings } from './project-performance.mjs';
 import { rational as q } from './rational.mjs';
 
@@ -41,6 +42,13 @@ function unit(value, label) {
 function vector(value, label) {
   assert(Array.isArray(value) && value.length === 2, `${label} must be an [x, y] pair`);
   return { x: number(value[0], `${label}[0]`), y: number(value[1], `${label}[1]`) };
+}
+
+function normal(value, label) {
+  if (value === undefined) return undefined;
+  const result = direction(vector(value, label));
+  assert(result, `${label} must be nonzero`);
+  return result;
 }
 
 function unique(items, label) {
@@ -142,11 +150,11 @@ function determinantSign(matrix) {
   return scale && Math.sign((matrix.a / scale) * (matrix.d / scale) - (matrix.b / scale) * (matrix.c / scale));
 }
 
-function facing(normal, matrix, light) {
+function facing(normal, matrix, light, origin = matrix) {
   if (!normal) return 1;
   const sign = determinantSign(matrix);
   if (!sign) return 0;
-  const towardLight = direction(subtract(light, matrix));
+  const towardLight = direction(subtract(light, origin));
   if (!towardLight) return 1;
   // The cofactor matrix gives the inverse transpose up to scale and the determinant sign.
   const scale = Math.max(Math.abs(matrix.a), Math.abs(matrix.b), Math.abs(matrix.c), Math.abs(matrix.d));
@@ -156,6 +164,29 @@ function facing(normal, matrix, light) {
   });
   if (!world) return 0;
   return Math.max(0, Math.min(1, sign * (world.x * towardLight.x + world.y * towardLight.y)));
+}
+
+function compileZones(zones, receiver, sources, label) {
+  if (zones === undefined) return [receiver];
+  return [...unique(Array.from(list(zones, label), (item, index) => {
+    const here = `${label}[${index}]`;
+    const zone = fields(item, ['id', 'mask', 'strength', 'normal', 'origin', 'tint', 'softness', 'lights'], here);
+    const name = id(zone.id, `${here}.id`);
+    const softness = zone.softness === undefined ? 0 : number(zone.softness, `${here}.softness`);
+    assert(softness >= 0, `${here}.softness must be nonnegative`);
+    assert(zone.tint === undefined || (typeof zone.tint === 'string' && /^#[\da-f]{6}$/i.test(zone.tint)),
+      `${here}.tint must be #rrggbb`);
+    return {
+      id: name,
+      mask: compileLightingMask(zone.mask, `${here}.mask`),
+      softness,
+      normal: normal(zone.normal, `${here}.normal`) ?? receiver.normal,
+      origin: zone.origin === undefined ? undefined : vector(zone.origin, `${here}.origin`),
+      strength: receiver.strength * (zone.strength === undefined ? 1 : unit(zone.strength, `${here}.strength`)),
+      tint: zone.tint,
+      lights: zone.lights === undefined ? receiver.lights : references(zone.lights, sources, `${here}.lights`),
+    };
+  }), 'lighting zone').values()];
 }
 
 function clip(polygon, signedDistance) {
@@ -236,17 +267,18 @@ export function compileLighting(spec, { stamp, destination, layers }) {
   const receiverIndex = new Map();
   for (const [index, item] of list(receivers, 'lighting.receivers').entries()) {
     const here = `lighting.receivers[${index}]`;
-    const receiver = fields(item, ['actor', 'layer', 'strength', 'normal', 'lights', 'blockers'], here);
+    const receiver = fields(item, ['actor', 'layer', 'strength', 'normal', 'lights', 'blockers', 'zones'], here);
     const { actor, layer } = layerReference(receiver, layers, here);
-    const normal = receiver.normal === undefined ? undefined : direction(vector(receiver.normal, `${here}.normal`));
-    assert(receiver.normal === undefined || normal, `${here}.normal must be nonzero`);
     if (!receiverIndex.has(actor)) receiverIndex.set(actor, new Map());
     const actorLayers = receiverIndex.get(actor);
     assert(!actorLayers.has(layer), `Duplicate lighting receiver ${actor}.${layer}`);
     actorLayers.set(layer, {
-      normal,
-      strength: unit(receiver.strength === undefined ? 1 : receiver.strength, `${here}.strength`),
-      lights: references(receiver.lights, sourceIndex, `${here}.lights`),
+      masked: receiver.zones !== undefined,
+      zones: compileZones(receiver.zones, {
+        normal: normal(receiver.normal, `${here}.normal`),
+        strength: unit(receiver.strength === undefined ? 1 : receiver.strength, `${here}.strength`),
+        lights: references(receiver.lights, sourceIndex, `${here}.lights`),
+      }, sourceIndex, `${here}.zones`),
       blockers: references(receiver.blockers, blockerIndex, `${here}.blockers`),
     });
   }
@@ -284,24 +316,40 @@ export function compileLighting(spec, { stamp, destination, layers }) {
       const layerEffects = new Map();
       for (const [layer, receiver] of actorLayers) {
         const matrix = visibleLayer(poses.get(actor), layer);
-        if (!matrix || receiver.strength === 0) continue;
+        if (!matrix) continue;
         const layerLights = [];
-        for (const source of receiver.lights) {
-          const light = lights.get(source);
-          if (!light) continue;
-          const { intensity, ...effect } = light;
-          const strength = intensity * receiver.strength * facing(receiver.normal, matrix, light);
-          if (!(strength > 0)) continue;
-          const cutouts = [];
-          for (const id of receiver.blockers) {
-            const blocker = blockerIndex.get(id);
-            if (blocker.actor === actor && blocker.layer === layer) continue;
-            const polygon = shadows.get(source).get(id);
-            if (polygon) cutouts.push(polygon);
+        const cutouts = new Map();
+        for (const zone of receiver.zones) {
+          if (zone.strength === 0) continue;
+          const origin = zone.origin && {
+            x: matrix.a * zone.origin.x + matrix.c * zone.origin.y + matrix.x,
+            y: matrix.b * zone.origin.x + matrix.d * zone.origin.y + matrix.y,
+          };
+          if (origin && (!Number.isFinite(origin.x) || !Number.isFinite(origin.y))) continue;
+          const mask = zone.mask && { id: zone.id, markup: zone.mask, softness: zone.softness };
+          for (const source of zone.lights) {
+            const light = lights.get(source);
+            if (!light) continue;
+            const { intensity, ...effect } = light;
+            const strength = intensity * zone.strength * facing(zone.normal, matrix, light, origin);
+            if (!(strength > 0)) continue;
+            if (!cutouts.has(source)) {
+              const polygons = [];
+              for (const id of receiver.blockers) {
+                const blocker = blockerIndex.get(id);
+                if (blocker.actor === actor && blocker.layer === layer) continue;
+                const polygon = shadows.get(source).get(id);
+                if (polygon) polygons.push(polygon);
+              }
+              cutouts.set(source, polygons);
+            }
+            layerLights.push({ ...effect, color: zone.tint ?? effect.color, strength, shadows: cutouts.get(source),
+              ...(mask && { zone: mask }) });
           }
-          layerLights.push({ ...effect, strength, shadows: cutouts });
         }
-        if (layerLights.length) layerEffects.set(layer, layerLights);
+        // Keep masked receivers available even while their sources are inactive so
+        // rendering uses the same clipped bounds throughout the shot.
+        if (layerLights.length || receiver.masked) layerEffects.set(layer, layerLights);
       }
       if (layerEffects.size) effects.set(actor, layerEffects);
     }

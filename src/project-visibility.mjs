@@ -63,6 +63,27 @@ function* samples({ from, to }, fps) {
   if (q.cmp(to, from) !== 0) yield q.toNumber(to);
 }
 
+function visibilityTimes(check, fps, changes) {
+  if (!changes.length) return samples(check, fps);
+  const times = new Set();
+  const from = q.toNumber(check.from);
+  const to = q.toNumber(check.to);
+  for (const { actor, layer, start, end } of changes) {
+    const covers = check.foreground.get(actor);
+    const target = check.minInk !== undefined && actor === check.ref.actor &&
+      (check.targetLayer === undefined || layer === check.targetLayer);
+    if (!target && covers !== null && !covers?.has(layer)) continue;
+    if (start >= from && start <= to) times.add(start);
+    if (end >= from && end <= to) times.add(end);
+    const first = Math.max(start, from);
+    const last = Math.min(end, to);
+    if (first < last) times.add(first + (last - first) / 2);
+  }
+  if (!times.size) return samples(check, fps);
+  for (const time of samples(check, fps)) times.add(time);
+  return [...times].sort((a, b) => a - b);
+}
+
 function screenAperture(viewport, width, height, point, radius) {
   const scale = width / viewport.width;
   const screenX = (point.x - viewport.x) * scale;
@@ -150,12 +171,12 @@ function foregroundPaint(check, drawn, actorIndex, layerIndex) {
   return items;
 }
 
-export function checkVisibility(checks, frame, { width, height, fps }) {
+export function checkVisibility(checks, frame, { width, height, fps, drawingOverrides = [] }) {
   return checks.map(check => {
     const result = { id: check.id, target: check.target, samples: 0, minMargin: Infinity,
       minOpacity: Infinity, maxCoverage: 0 };
     if (check.minInk !== undefined) result.minInk = Infinity;
-    for (const time of samples(check, fps)) {
+    for (const time of visibilityTimes(check, fps, drawingOverrides)) {
       const { viewport, drawn } = frame(time);
       const actorIndex = drawn.findIndex(([id]) => id === check.ref.actor);
       const [, pose] = drawn[actorIndex];

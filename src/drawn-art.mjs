@@ -220,13 +220,14 @@ function shapeStyle(field, value, { paints, resolveColor }, location) {
   }
 }
 
-function compileShape(shape, materials, location, clipping = false) {
+function compileShape(shape, materials, location, clipping = false, ruleAttribute = 'clip-rule') {
   const { type } = record(shape, location);
   if (type === 'brush') {
     fields(shape, clipping ? ['type', 'points', 'closed'] : ['type', 'points', 'closed', 'fill', 'opacity'], location);
     const d = compileBrushPath(shape.points, shape.closed, location);
     const paint = clipping ? {} : { fill: shape.fill, opacity: shape.opacity };
-    const { markup, opacity, fill } = compileShape({ type: 'path', d, fillRule: 'nonzero', ...paint }, materials, location, clipping);
+    const { markup, opacity, fill } = compileShape({ type: 'path', d, fillRule: 'nonzero', ...paint },
+      materials, location, clipping, ruleAttribute);
     return { markup, opacity, ink: fill };
   }
   choice(type, Object.keys(geometry), `${location}.type`);
@@ -245,7 +246,7 @@ function compileShape(shape, materials, location, clipping = false) {
   const attributes = [];
   for (const field of styles) {
     if (field !== 'opacity' && shape[field] !== undefined) {
-      const name = clipping ? 'clip-rule' : styleAttributes[field];
+      const name = clipping ? ruleAttribute : styleAttributes[field];
       attributes.push([field, attribute(name, shapeStyle(field, shape[field], materials, `${location}.${field}`))]);
     }
   }
@@ -261,6 +262,10 @@ function compileShape(shape, materials, location, clipping = false) {
     return { markup: full, opacity, fill: without('stroke'), ink: without('fill') };
   }
   return { markup: full, opacity, fill: hasFill ? full : undefined, ink: hasStroke ? full : undefined };
+}
+
+export function compileLightingMask(shape, location) {
+  return compileShape(shape, {}, location, true, 'fill-rule').markup;
 }
 
 function addRun(runs, markup, opacity) {
@@ -290,7 +295,8 @@ function compileDrawing(shapes, details, detailTransform, clip, materials, locat
   }
   addRun(runs, marks, 1);
   addRun(paint, marks, 1);
-  return { runs, passes: { ink, paint }, shapeCount: shapes.length, clip: clip?.id, clipMarkup: clip?.markup };
+  return { runs, passes: { ink, paint }, shapeCount: shapes.length, clip: clip?.id, clipMarkup: clip?.markup,
+    ...(clip?.definition === undefined ? {} : { definition: clip.definition }) };
 }
 
 function morphTopology(shapes, clip, label) {
@@ -322,11 +328,12 @@ export function compileDrawnAsset(asset, name = 'drawn', palette = new Map()) {
   const paints = compilePaints(asset.paints ?? {}, `${location}.paints`, resolveColor);
   const materials = { paints, resolveColor };
   const definitions = [...paints.values()];
-  function addClip(shape, suffix, here) {
+  function addClip(shape, suffix, here, dynamic = false) {
     const { markup } = compileShape(shape, materials, here, true);
     const clip = `${paintMarker}-${suffix}`;
-    definitions.push(`<clipPath id="${clip}" clipPathUnits="userSpaceOnUse">${markup}</clipPath>`);
-    return { id: clip, markup };
+    const definition = `<clipPath id="${clip}" clipPathUnits="userSpaceOnUse">${markup}</clipPath>`;
+    if (!dynamic) definitions.push(definition);
+    return { id: clip, markup, ...(dynamic ? { definition } : {}) };
   }
   assert(Array.isArray(asset.layers) && asset.layers.length > 0, `${location}.layers`, 'expected at least one layer');
   const byId = new Map();
@@ -359,6 +366,7 @@ export function compileDrawnAsset(asset, name = 'drawn', palette = new Map()) {
       const detailRecipes = entry.details ?? [];
       const sources = new Map([['default', { shapes: entry.shapes, clip: entry.clip, details, detailRecipes, detailTransform, label: here }]]);
       const topologies = new Map();
+      const heldDrawings = new Set();
       function topology(drawingId) {
         if (!topologies.has(drawingId)) {
           const { shapes, clip, label } = sources.get(drawingId);
@@ -370,12 +378,16 @@ export function compileDrawnAsset(asset, name = 'drawn', palette = new Map()) {
         const label = `${here}.drawings.${id(drawingId, `${here}.drawings`)}`;
         const morphLabel = `${label} (layer ${layerId})`;
         assert(drawingId !== 'default', label, 'default is reserved for the base drawing');
-        fields(drawing, ['shapes', 'clip', 'details', 'detailTransform'], label);
-        assert(interpolation !== 'morph' || drawing.details === undefined, `${morphLabel}.details`, 'morph drawings inherit the layer details');
+        fields(drawing, ['shapes', 'clip', 'details', 'detailTransform', 'holdOnly'], label);
+        const { holdOnly = false } = drawing;
+        assert(typeof holdOnly === 'boolean', `${label}.holdOnly`, 'expected a boolean');
+        if (holdOnly) heldDrawings.add(drawingId);
+        const morph = interpolation === 'morph' && !holdOnly;
+        assert(!morph || drawing.details === undefined, `${morphLabel}.details`, 'morph drawings inherit the layer details');
         let drawingClip = clip;
         if (drawing.clip === null) drawingClip = undefined;
         else if (drawing.clip !== undefined) {
-          drawingClip = addClip(drawing.clip, `drawing-clip-${layerId.length}-${layerId}-${drawingId}`, `${label}.clip`);
+          drawingClip = addClip(drawing.clip, `drawing-clip-${layerId.length}-${layerId}-${drawingId}`, `${label}.clip`, holdOnly);
         }
         const drawingDetails = drawing.details === undefined ? details
           : compilePaintDetails(drawing.details, `${label}.details`, resolveColor);
@@ -386,11 +398,12 @@ export function compileDrawnAsset(asset, name = 'drawn', palette = new Map()) {
           drawingClip, materials, label));
         sources.set(drawingId, { shapes: drawing.shapes, clip: drawing.clip === undefined ? entry.clip : drawing.clip,
           details: drawingDetails, detailRecipes: drawing.details ?? detailRecipes, detailTransform: drawingDetailTransform, label: morphLabel });
-        if (interpolation === 'morph') {
+        if (morph) {
           validateDrawingMorph(topology('default'), topology(drawingId), morphLabel);
         }
       }
       layer.prepareDrawingMorph = (from, to, label) => {
+        assert(!heldDrawings.has(from) && !heldDrawings.has(to), label, 'holdOnly drawings cannot be blended');
         assert(isDeepStrictEqual(sources.get(from).detailRecipes, sources.get(to).detailRecipes),
           label, 'morph drawings must have matching details');
         validateDrawingMorph(topology(from), topology(to), label);
@@ -498,32 +511,79 @@ export function poseDrawnAsset(compiled, root = {}, parts = {}) {
   return { compiled, rootMatrix: rootPose, matrices, anchors, opacity };
 }
 
-function illuminateLayer(paint, lights, viewport, prefix, definitions) {
+function inverseViewport(viewport, matrix) {
+  const scale = Math.max(Math.abs(matrix.a), Math.abs(matrix.b), Math.abs(matrix.c), Math.abs(matrix.d));
+  const a = matrix.a / scale;
+  const b = matrix.b / scale;
+  const c = matrix.c / scale;
+  const d = matrix.d / scale;
+  const determinant = a * d - b * c;
+  if (!determinant) return undefined;
+  const corners = [];
+  for (const x of [viewport.x, viewport.x + viewport.width]) {
+    for (const y of [viewport.y, viewport.y + viewport.height]) {
+      const dx = (x - matrix.x) / scale;
+      const dy = (y - matrix.y) / scale;
+      corners.push({ x: (d * dx - c * dy) / determinant, y: (a * dy - b * dx) / determinant });
+    }
+  }
+  const xs = corners.map(point => point.x);
+  const ys = corners.map(point => point.y);
+  const x = Math.min(...xs);
+  const y = Math.min(...ys);
+  const width = Math.max(...xs) - x;
+  const height = Math.max(...ys) - y;
+  if ([x, y, width, height].every(Number.isFinite) && width > 0 && height > 0) return { x, y, width, height };
+}
+
+function illuminateLayer(paint, lights, viewport, prefix, definitions, matrix, transform) {
   if (!lights?.length || !viewport) return paint;
   const { x, y, width, height } = viewport;
   const area = `x="${x}" y="${y}" width="${width}" height="${height}"`;
   const maskAttributes = `${area} maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse"`;
 
-  const overlays = lights.map((light, index) => {
+  const overlays = new Map();
+  lights.forEach((light, index) => {
     const gradient = `${prefix}-${index}-falloff`;
     definitions.push(`<radialGradient id="${gradient}" gradientUnits="userSpaceOnUse" cx="${light.x}" cy="${light.y}" r="${light.radius}">` +
       `<stop offset="0" stop-color="${light.color}" stop-opacity="${light.strength}"/>` +
       `<stop offset="0.56" stop-color="${light.color}" stop-opacity="${light.strength * 0.41}"/>` +
       `<stop offset="1" stop-color="${light.color}" stop-opacity="0"/></radialGradient>`);
-    const fill = `<rect ${area} fill="url(#${gradient})"/>`;
-    if (!light.shadows.length) return fill;
-
-    const shadow = `${prefix}-${index}-shadow`;
-    const polygons = light.shadows.map(points => {
-      const coordinates = points.map(point => `${point.x},${point.y}`).join(' ');
-      return `<polygon points="${coordinates}" fill="#000"/>`;
-    }).join('');
-    definitions.push(`<mask id="${shadow}" ${maskAttributes} mask-type="luminance"><rect ${area} fill="#fff"/>${polygons}</mask>`);
-    return `<g mask="url(#${shadow})">${fill}</g>`;
+    let fill = `<rect ${area} fill="url(#${gradient})"/>`;
+    if (light.shadows.length) {
+      const shadow = `${prefix}-${index}-shadow`;
+      const polygons = light.shadows.map(points => {
+        const coordinates = points.map(point => `${point.x},${point.y}`).join(' ');
+        return `<polygon points="${coordinates}" fill="#000"/>`;
+      }).join('');
+      definitions.push(`<mask id="${shadow}" ${maskAttributes} mask-type="luminance"><rect ${area} fill="#fff"/>${polygons}</mask>`);
+      fill = `<g mask="url(#${shadow})">${fill}</g>`;
+    }
+    if (!overlays.has(light.zone)) overlays.set(light.zone, []);
+    overlays.get(light.zone).push(fill);
   });
+  const local = lights.some(light => light.zone?.softness > 0) ? inverseViewport(viewport, matrix) : undefined;
+  const overlayArt = [...overlays].map(([zone, fills], index) => {
+    const fill = fills.join('');
+    if (!zone) return fill;
+    const mask = `${prefix}-zone-${index}`;
+    let geometry = zone.markup;
+    if (local && zone.softness > 0) {
+      const blur = `${mask}-blur`;
+      const deviation = Math.min(zone.softness, 32 * Math.max(local.width, local.height), 3.4e38);
+      const padding = 4 * deviation;
+      const region = `x="${local.x - padding}" y="${local.y - padding}" ` +
+        `width="${local.width + padding * 2}" height="${local.height + padding * 2}"`;
+      definitions.push(`<filter id="${blur}" ${region} filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse">` +
+        `<feGaussianBlur stdDeviation="${deviation}"/></filter>`);
+      geometry = `<g filter="url(#${blur})">${geometry}</g>`;
+    }
+    definitions.push(`<mask id="${mask}" ${maskAttributes} mask-type="alpha"><g transform="${transform}">${geometry}</g></mask>`);
+    return `<g mask="url(#${mask})">${fill}</g>`;
+  }).join('');
   const overlay = `${prefix}-overlay`;
   const filter = `${prefix}-on-paint`;
-  definitions.push(`<g id="${overlay}" transform="translate(${-x} ${-y})">${overlays.join('')}</g>`,
+  definitions.push(`<g id="${overlay}" transform="translate(${-x} ${-y})">${overlayArt}</g>`,
     `<filter id="${filter}" ${area} filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">` +
     `<feImage href="#${overlay}" ${area} result="light"/>` +
     '<feComposite in="light" in2="SourceGraphic" operator="atop"/></filter>');
@@ -548,7 +608,8 @@ export function drawDrawnAsset({ compiled, matrices, opacity, drawings }, prefix
   const markup = compiled.layers.map(layer => {
     if (selectedLayer !== undefined && layer.id !== selectedLayer) return '';
     if (role !== undefined && layer.role !== role) return '';
-    const { a, b, c, d, x, y, opacity } = matrices.get(layer.id);
+    const world = matrices.get(layer.id);
+    const { a, b, c, d, x, y, opacity } = world;
     if (opacity === 0) return '';
     const selection = drawings && Object.hasOwn(drawings, layer.id) ? drawings[layer.id] : undefined;
     const drawing = typeof selection === 'object' && layer.blendDrawing
@@ -556,12 +617,14 @@ export function drawDrawnAsset({ compiled, matrices, opacity, drawings }, prefix
     const runs = pass === undefined ? drawing.runs : drawing.passes[pass];
     if (!runs.length) return '';
     const matrix = `matrix(${a} ${b} ${c} ${d} ${x} ${y})`;
+    const effects = lighting?.get(layer.id);
+    const maskedReceiver = effects && (effects.length === 0 || effects.some(light => light.zone));
     const filter = layer.edgeSoftness > 0 ? `${paintPrefix}-soft-${layer.id.length}-${layer.id}` : undefined;
     let clip = drawing.clip?.replaceAll(paintMarker, paintPrefix);
-    const guardedClip = clip && (filter || guardClips);
+    const guardedClip = clip && (filter || guardClips || maskedReceiver);
     if (guardedClip) {
       // Apply the world-space clip to an in-view guard so off-camera drawings still have raster bounds.
-      clip = filter ? `${filter}-clip` : `${paintPrefix}-onion-guard-${layer.id}`;
+      clip = filter ? `${filter}-clip` : `${paintPrefix}-${guardClips ? 'onion' : 'zone'}-guard-${layer.id}`;
       dynamicDefinitions.push(`<clipPath id="${clip}" clipPathUnits="userSpaceOnUse" transform="${matrix}">${drawing.clipMarkup}</clipPath>`);
     } else if (drawing.definition) {
       dynamicDefinitions.push(drawing.definition.replaceAll(paintMarker, paintPrefix));
@@ -583,8 +646,8 @@ export function drawDrawnAsset({ compiled, matrices, opacity, drawings }, prefix
       dynamicDefinitions.push(`<filter id="${filter}" ${area} filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">` +
         `<feGaussianBlur stdDeviation="${deviation}"/></filter>`);
     }
-    const effects = lighting?.get(layer.id);
-    const lit = illuminateLayer(softened, effects, viewport, `${paintPrefix}-light-${layer.id.length}-${layer.id}`, dynamicDefinitions);
+    const lit = illuminateLayer(softened, effects, viewport, `${paintPrefix}-light-${layer.id.length}-${layer.id}`,
+      dynamicDefinitions, world, matrix);
     return fade(lit, opacity);
   }).join('');
   const dynamic = dynamicDefinitions.length ? `<defs>${dynamicDefinitions.join('')}</defs>` : '';

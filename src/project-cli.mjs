@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { parseArgs } from 'node:util';
 import { exportScene } from './export.mjs';
 import { compileProject, patchProject } from './project.mjs';
-import { renderProjectReview } from './project-review.mjs';
+import { renderProjectMotionReview, renderProjectReview } from './project-review.mjs';
 import { rational as q } from './rational.mjs';
 import { renderPng } from './render.mjs';
 
@@ -13,6 +13,7 @@ node src/cli.mjs project inspect PROJECT.json
 node src/cli.mjs project apply PROJECT.json PATCH.json
 node src/cli.mjs project preview PROJECT.json OUTPUT [--time SEC | --times SEC,SEC,... | --range FROM,TO]
 node src/cli.mjs project review PROJECT.json NEW_DIRECTORY [--time SEC] [--crop X,Y,WIDTH,HEIGHT] [--layer ACTOR.LAYER] [--role ROLE] [--neighbors BEFORE,AFTER]
+node src/cli.mjs project review PROJECT.json NEW_DIRECTORY --range FROM,TO [--samples COUNT] [--crop X,Y,WIDTH,HEIGHT] [--layer ACTOR.LAYER]
 node src/cli.mjs project exposures PROJECT.json [--time SEC]
 node src/cli.mjs project pencil PROJECT.json OUTPUT [--time SEC | --range FROM,TO] [--role ROLE]`;
 
@@ -95,8 +96,7 @@ function pencilFrame(scene, time, role) {
   return art.replace(/^(<svg[^>]*>)/, `$1${paper}`);
 }
 
-function writeReview(output, revision, scene, options) {
-  const { images, view } = renderProjectReview(scene, options);
+function writeReview(output, revision, { images, view, clip }) {
   const target = resolve(output);
   mkdirSync(dirname(target), { recursive: true });
   mkdirSync(target);
@@ -113,7 +113,14 @@ function writeReview(output, revision, scene, options) {
       }
     }
     for (const [name, png] of Object.entries(images)) write(name, png);
-    write('manifest.json', JSON.stringify({ revision, ...view, images: Object.keys(images) }, null, 2) + '\n');
+    let video;
+    if (clip) {
+      video = 'clip.mp4';
+      const path = join(target, video);
+      exportScene(path, clip.format, clip.svgAt);
+      created.push(path);
+    }
+    write('manifest.json', JSON.stringify({ revision, ...view, images: Object.keys(images), video }, null, 2) + '\n');
   } catch (error) {
     for (const path of created) unlinkSync(path);
     rmdirSync(target);
@@ -163,13 +170,14 @@ export function runProjectCli(args) {
     args, allowPositionals: true,
     options: { help: { type: 'boolean', short: 'h' }, time: { type: 'string' },
       times: { type: 'string' }, range: { type: 'string' }, crop: { type: 'string' }, layer: { type: 'string' },
-      role: { type: 'string' }, neighbors: { type: 'string' } },
+      role: { type: 'string' }, neighbors: { type: 'string' }, samples: { type: 'string' } },
   });
   if (values.help) return console.log(projectUsage);
   const [action, input, output] = positionals;
   const options = Object.keys(values);
   const allowed = { init: [], inspect: [], apply: [], preview: ['time', 'times', 'range'],
-    review: ['time', 'crop', 'layer', 'role', 'neighbors'], exposures: ['time'], pencil: ['time', 'range', 'role'] };
+    review: values.range === undefined ? ['time', 'crop', 'layer', 'role', 'neighbors'] : ['range', 'crop', 'layer', 'samples'],
+    exposures: ['time'], pencil: ['time', 'range', 'role'] };
   const timingModes = ['time', 'times', 'range'].filter(key => values[key] !== undefined);
   if (!Object.hasOwn(allowed, action) || positionals.length !== (['inspect', 'exposures'].includes(action) ? 2 : 3) ||
       options.some(option => !allowed[action].includes(option)) || timingModes.length > 1) {
@@ -195,10 +203,17 @@ export function runProjectCli(args) {
       exposures: scene.exposureSheet(time) }, null, 2));
   }
   if (action === 'review') {
-    return writeReview(output, record.revision, scene, {
-      time: time ?? 0, crop: parseCrop(values.crop), layer: values.layer, role: values.role,
-      neighbors: parseNeighbors(values.neighbors, scene.duration),
-    });
+    const scope = { crop: parseCrop(values.crop), layer: values.layer };
+    if (values.range !== undefined) {
+      const range = parseTimes(values.range, scene.duration);
+      if (range.length !== 2) throw new Error('--range requires a rising FROM,TO pair');
+      const [from, to] = range;
+      const samples = values.samples === undefined ? undefined : Number(values.samples);
+      return writeReview(output, record.revision, renderProjectMotionReview(scene, { ...scope, from, to, samples }));
+    }
+    return writeReview(output, record.revision, renderProjectReview(scene, {
+      ...scope, time: time ?? 0, role: values.role, neighbors: parseNeighbors(values.neighbors, scene.duration),
+    }));
   }
   const svgAt = action === 'pencil' ? at => pencilFrame(scene, at, values.role) : at => scene.svg(at);
   if (values.times !== undefined) {

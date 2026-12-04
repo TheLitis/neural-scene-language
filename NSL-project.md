@@ -7,6 +7,7 @@ node src/cli.mjs project init source.json project.json
 node src/cli.mjs project inspect project.json
 node src/cli.mjs project preview project.json draft.png --times 3,9,15,20
 node src/cli.mjs project review project.json review --time 3 --crop 120,80,200,160 --layer keeper.hand
+node src/cli.mjs project review project.json motion --range 2,3.2 --samples 6 --crop 120,80,200,160 --layer keeper.hand
 node src/cli.mjs project exposures project.json --time 3
 node src/cli.mjs project pencil project.json pencil.mp4
 node src/cli.mjs project apply project.json patch.json
@@ -24,6 +25,8 @@ The ink view selects explicit strokes and variable-width brushes. The paint view
 `manifest.json` identifies the project revision, shot, time, sizes, and the selected drawing. The selected layer's `localToPixel` matrix maps its drawing coordinates to screen coordinates. For `[a,b,c,d,e,f]`, a local point `(x,y)` appears at `(a*x + c*y + e, b*x + d*y + f)`. A layer can use a base drawing, a named substitution, or a blend between two authored drawings.
 
 Use `--neighbors BEFORE,AFTER` to add `onion.png`. Leave either entry empty to use a single neighbor. The earlier, later, and current poses are rendered through the current camera. The earlier pose is red and the later pose is cyan, both at reduced opacity. The current pose is drawn above them. Use `--layer` to compare a limb or prop in isolation. Use `--role ROLE` to save `role.png`, a transparent view of layers with that role. A review with both options restricts the role and onion views to their intersection. The manifest's `roles` inventory lists the named actor layers available for inspection.
+
+For a motion retake, use `review --range FROM,TO`. The output contains `clip.mp4` at the project's frame rate and `contact.png` with uniformly distributed samples from that clip's frame grid. The range includes its start and excludes its end. `--samples` accepts 2 to 12 and defaults to 6. A shorter clip uses each available frame once. Use `--crop` for `detail.png` at a fixed screen rectangle and `--layer` for `onion.png` with adjacent frames of the indicated layer. Each onion panel registers its neighbors to the current camera and omits neighbors across cuts. The manifest identifies the revision, range, sample times and frame indices, active shots, and per-sample drawing selection and local-to-pixel transform when a layer was selected. Its video dimensions include the encoder's padding for odd source dimensions. Attach the relevant sheet or crop to ground a requested retake in rendered poses. Use the clip to check spacing and timing at playback speed.
 
 `project pencil` makes a still or playable line test on a warm paper background. It uses the ink pass by default. `--role ROLE` shows the full authored artwork for that role. Use `--time` for a still or `--range FROM,TO` for a segment of a GIF or MP4.
 
@@ -47,6 +50,26 @@ Use `insertShape`, `replaceShape`, and `removeShape` for local edits to the shap
 ```
 
 All instances of that asset receive the edit. The compiler checks the complete proposed revision before writing it. A morph layer can require corresponding changes to multiple drawings in one patch, and accepted contact and visibility checks still apply to the edited project.
+
+### A local drawing retake
+
+Use an actor's `drawingOverrides` to select an alternate drawing for one layer during a bounded action. An override holds from `start` up to but excluding `end`. Bounds accept event-relative references and resolve again on a cue change. The normal pose and exposure selection resumes at the end of the interval. The current rig, anchors, contacts, and visibility checks still apply. Relevant visibility rules also check override boundaries and a sample inside their overlap with the rule, including intervals shorter than a frame. Intervals for the same actor and layer may touch and must have disjoint interiors.
+
+```json
+{
+  "revision": 0,
+  "ops": [
+    { "op": "addDrawing", "id": "keeperArt", "layer": "sleeve", "drawing": "underLoad",
+      "value": { "holdOnly": true, "shapes": [
+        { "type": "path", "d": "M 0 0 Q 22 -6 44 0 L 44 13 Q 22 17 0 12 Z", "fill": "#416172" }
+      ] } },
+    { "op": "setDrawingOverride", "id": "keeper", "override": "liftFold",
+      "value": { "layer": "sleeve", "drawing": "underLoad", "start": "grip", "end": "release" } }
+  ]
+}
+```
+
+`addDrawing` names the asset and registers an unused drawing identifier. A named drawing with `holdOnly: true` can use its own topology and can appear as a held drawing or override. Blending into or out of such a drawing is rejected. `setDrawingOverride` names the actor and adds or replaces the row by identifier. `removeDrawingOverride` takes the actor as `id` and the row identifier as `override`. `project inspect` lists the resolved intervals. `project review` reports the effective drawing for its sample even when the original layer used a pose or exposure blend.
 
 ## Project objects
 
@@ -136,6 +159,18 @@ An event can light the layers around a moving prop. A source's `position` is a n
 ```
 
 The renderer applies a color falloff inside the paint and clip of the receiving layer, including the current drawing in a morph. The color pass preserves paint alpha and layer order. A receiver can give a local `normal` to reduce illumination as it turns away from the source. It can select `lights` and `blockers` by ID. Omitted lists select all entries, while `[]` selects none. Each blocker has a strictly convex outline in the local coordinates of its layer. Its hard shadow follows the posed outline. A layer does not block itself, and an outline containing the source casts no shadow for that source.
+
+Use a receiver's ordered `zones` array to give separate painted areas their own response to the same light. A zone has an `id` and a layer-local `mask` using the clip geometry syntax. The mask follows the complete posed layer hierarchy and is intersected with the current drawing's alpha. A zone can specify `strength` in `[0,1]`, `normal`, `lights`, a solid `tint` in `#rrggbb`, and `softness` as a Gaussian blur parameter in layer units. The raster feather can vary with orientation under nonuniform scaling. `origin` moves the point used to evaluate a directional normal. Strength multiplies the receiver strength. The receiver supplies defaults for normal and lights and applies its blockers to all zones. Tint replaces each selected light's color within that zone. Overlapping zones composite in declaration order. A receiver with no `zones` continues to light its entire painted layer.
+
+```json
+{
+  "actor": "keeper", "layer": "face", "strength": 0.8,
+  "zones": [
+    { "id": "cheekbone", "mask": { "type": "ellipse", "cx": 12, "cy": -8, "rx": 17, "ry": 9 },
+      "origin": [10, -6], "normal": [1, 0], "lights": ["lamp"], "softness": 2, "tint": "#ffc98d" }
+  ]
+}
+```
 
 ## Character performance
 

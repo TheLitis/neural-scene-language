@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Resvg } from '@resvg/resvg-js';
 import { compileProject } from '../src/project.mjs';
-import { renderProjectReview } from '../src/project-review.mjs';
+import { renderProjectMotionReview, renderProjectReview } from '../src/project-review.mjs';
 import { renderPng } from '../src/render.mjs';
 
 const transparent = [0, 0, 0, 0];
@@ -53,6 +53,26 @@ function readPng(png) {
     return [...pixels.subarray(index, index + 4)];
   } };
 }
+
+test('motion review boards sample the playable frame grid and keep the selected drawing on camera cuts', () => {
+  const scene = compileProject(fixture());
+  const crop = { x: 16, y: 8, width: 40, height: 24 };
+  const { images, view, clip } = renderProjectMotionReview(scene, {
+    from: 0.75, to: 1.26, samples: 3, crop, layer: 'hero.face',
+  });
+  assert.deepEqual(Object.keys(images), ['contact.png', 'detail.png', 'onion.png']);
+  assert.equal(view.frameCount, 7);
+  assert.equal(view.fps, 12);
+  assert.deepEqual(view.frames.map(({ index, time, shot }) => [index, time, shot]), [
+    [0, 0.75, 'wide'], [3, 1, 'close'], [6, 1.25, 'close'],
+  ]);
+  assert.deepEqual(view.frames[1].layer.drawing, { kind: 'morph', from: 'default', to: 'turn', weight: 0.5 });
+  assert.equal(clip.svgAt('3/12'), scene.svg(1));
+  const detail = readPng(images['detail.png']);
+  assert.deepEqual([detail.width, detail.height], [318, 48]);
+  assert.throws(() => renderProjectMotionReview(scene, { from: 1, to: 1 }), /range/);
+  assert.throws(() => renderProjectMotionReview(scene, { from: 1, to: 2, samples: 13 }), /samples/);
+});
 
 test('project review keeps the composite, crop coordinates, framing and evaluated drawing identity aligned', () => {
   const scene = compileProject(fixture());

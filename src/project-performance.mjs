@@ -98,13 +98,18 @@ export function compilePerformance(spec, { stamp, property, duration, drawingCha
     previous = exact;
     for (const [channel, value] of library.get(pose)) {
       const delayed = q.add(exact, channelDelays.get(channel) ?? q.zero);
-      if (drawingChannels.has(channel)) {
+      const layer = drawingChannels.get(channel);
+      if (layer) {
         assert(q.cmp(delayed, end) <= 0, `${location} delayed drawing ${channel} is outside the episode`);
       }
       const time = q.toNumber(delayed);
       const timeline = channels.get(channel) ?? [];
       assert(Number.isFinite(time) && (!timeline.length || time > timeline.at(-1).time),
         `${location} time exceeds sampling precision for ${channel}`);
+      const lastKey = timeline.at(-1);
+      if (layer?.drawingInterpolation === 'morph' && lastKey && lastKey.value !== value && ease !== 'hold') {
+        layer.prepareDrawingMorph(lastKey.value, value, `${location} (${lastKey.value} to ${value})`);
+      }
       timeline.push({ time, value, ease: easings[ease] });
       channels.set(channel, timeline);
     }

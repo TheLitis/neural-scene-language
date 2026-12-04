@@ -86,6 +86,108 @@ test('relighting translucent paint preserves alpha in a shifted viewport', () =>
   assert.deepEqual(after(5, 5), before(5, 5));
 });
 
+function maskedReceiver() {
+  return {
+    width, height, fps: 12, duration: 2, events: {}, points: { lamp: { x: 52, y: 29 } },
+    assets: { panel: { layers: [
+      { id: 'rig', transform: { x: 18, y: 16, scaleX: 1.5, scaleY: 0.75 }, shapes: [] },
+      { id: 'paper', parent: 'rig', transform: { x: 4, y: 4 },
+        clip: { type: 'rect', x: 0, y: 0, width: 40, height: 35 },
+        shapes: [{ ...rect(0, 0, 50, 45, '#202080'), opacity: 0.5 }] },
+    ] } },
+    actors: [{ id: 'panel', asset: 'panel', path: [{ at: 0, x: 0, y: 0 }, { at: 1, x: 25, y: 10 }] }],
+    shots: [{ id: 'wide', start: 0, cameraKeys: [{ at: 0, x: 8, y: 6, width }] }],
+    lighting: {
+      sources: [{ id: 'lamp', position: 'lamp', color: '#ffff00', radius: 150 }],
+      receivers: [{ actor: 'panel', layer: 'paper', zones: [
+        { id: 'warm', mask: { type: 'rect', x: 10, y: 6, width: 16, height: 20 }, tint: '#ff0000', softness: 2 },
+      ] }],
+    },
+  };
+}
+
+test('a feathered light zone follows its posed layer while preserving clipped translucent paint', () => {
+  const project = maskedReceiver();
+  const scene = compileProject(project);
+  const unlit = compileProject({ ...project, lighting: undefined });
+  function image(compiled, time) {
+    const svg = compiled.svgFrame(compiled.frame(time), 'zones', { background: false });
+    return new Resvg(svg, { font: { loadSystemFonts: false } }).render().pixels;
+  }
+  function pixel(pixels, x, y) {
+    const offset = (y * width + x) * 4;
+    return [...pixels.subarray(offset, offset + 4)];
+  }
+  const before = image(unlit, 0);
+  const after = image(scene, 0);
+  assert.ok(pixel(after, 44, 24)[0] > pixel(before, 44, 24)[0] + 70, 'the zone adds its red tint');
+  assert.ok(pixel(after, 44, 24)[1] < pixel(before, 44, 24)[1], 'red tint replaces the yellow source color');
+  assert.deepEqual(pixel(after, 20, 24), pixel(before, 20, 24), 'paint outside the zone stays unlit');
+  const feather = pixel(after, 30, 24)[0];
+  assert.ok(feather > pixel(before, 30, 24)[0] + 10 && feather < pixel(after, 44, 24)[0] - 25);
+  for (let index = 3; index < after.length; index += 4) assert.equal(after[index], before[index]);
+  const moved = image(scene, 1);
+  const movedUnlit = image(unlit, 1);
+  assert.ok(pixel(moved, 69, 34)[0] > pixel(movedUnlit, 69, 34)[0] + 60, 'the full layer chain moves the zone');
+  assert.deepEqual(pixel(moved, 44, 34), pixel(movedUnlit, 44, 34));
+  assert.deepEqual(image(scene, 0), after);
+});
+
+test('light zones inherit receiver defaults and validate local mask and light references', () => {
+  const project = maskedReceiver();
+  const receiver = project.lighting.receivers[0];
+  receiver.strength = 0.5;
+  receiver.normal = [1, 0];
+  const inherited = { ...receiver.zones[0], strength: 0.4 };
+  receiver.zones = [inherited, { ...inherited, id: 'back', origin: [24, 13] }, {
+    ...inherited, id: 'turned', origin: [24, 13], normal: [-1, 0], lights: ['lamp'],
+  }, { ...inherited, id: 'unlit', lights: [] }];
+
+  const effects = compileProject(project).frame(0).lighting.get('panel').get('paper');
+  assert.deepEqual(effects.map(({ zone }) => zone.id), ['warm', 'turned']);
+  assert.ok(effects.every(effect => effect.strength > 0 && effect.strength <= 0.2));
+  for (const [change, message] of [
+    [{ id: 'turned' }, /Duplicate lighting zone id turned/],
+    [{ mask: { ...inherited.mask, fill: '#fff' } }, /zones\[0\]\.mask: unknown field "fill"/],
+    [{ lights: ['absent'] }, /zones\[0\]\.lights references unknown id absent/],
+    [{ softness: -1 }, /zones\[0\]\.softness must be nonnegative/],
+    [{ normal: [0, 0] }, /zones\[0\]\.normal must be nonzero/],
+  ]) {
+    receiver.zones[0] = { ...inherited, ...change };
+    assert.throws(() => compileProject(project), message);
+  }
+});
+
+test('a rotated, clipped light zone can move fully out of the viewport', () => {
+  const project = maskedReceiver();
+  project.assets.panel.layers[0].transform.rotation = 37;
+  project.assets.panel.layers[1].transform.rotation = 47;
+  project.actors[0].path[1] = { at: 1, x: -2000, y: -2000 };
+  project.lighting.sources[0].keys = [{ at: 0, value: 1, ease: 'hold' }, { at: 2, value: 0 }];
+  const scene = compileProject(project);
+  for (const time of [1, 2]) {
+    const svg = scene.svgFrame(scene.frame(time), 'zones', { background: false });
+    const { pixels } = new Resvg(svg, { font: { loadSystemFonts: false } }).render();
+    assert.ok(pixels.every(value => value === 0));
+  }
+});
+
+test('zone masks retain holes, blocker shadows, and authored overlap order', () => {
+  const project = fixture();
+  project.lighting.receivers[0].zones = [{
+    id: 'key', tint: '#ff0000',
+    mask: { type: 'path', d: 'M10 9H100V60H10Z M60 10H76V26H60Z', fillRule: 'evenodd' },
+  }, {
+    id: 'rim', tint: '#0000ff', mask: { type: 'rect', x: 20, y: 15, width: 25, height: 13 },
+  }];
+  const unlit = raster(compileProject({ ...project, lighting: undefined }), 1.5);
+  const lit = raster(compileProject(project), 1.5);
+  assert.deepEqual(lit(69, 15), unlit(69, 15), 'the path’s even-odd hole stays unlit');
+  assert.deepEqual(lit(70, 37), unlit(70, 37), 'the blocker shadows the zone');
+  assert.ok(lit(78, 15)[0] > unlit(78, 15)[0] + 30);
+  assert.ok(lit(32, 20)[2] > lit(32, 20)[0], 'the later blue zone composites over the red zone');
+});
+
 test('camera keys allow a motivated push and hold, with bounded event-relative retiming', () => {
   const project = fixture();
   project.shots = [{ id: 'wide', start: 0, cameraKeys: [

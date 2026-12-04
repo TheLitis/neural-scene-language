@@ -1,5 +1,6 @@
 import { compileDrawnAsset, DRAWN_TRANSFORM_DEFAULTS, DRAWN_TRANSFORM_FIELDS, drawDrawnAsset, poseDrawnAsset } from './drawn-art.mjs';
 import { compileContactChain, solveContactChain } from './project-contact.mjs';
+import { compileDrawingOverrides, sampleDrawingOverride } from './project-drawing-retake.mjs';
 import { compileExposures, describeDrawing, sampleExposure } from './project-exposures.mjs';
 import { compileLighting } from './project-lighting.mjs';
 import { baseEasings as easings, compilePerformance } from './project-performance.mjs';
@@ -308,23 +309,35 @@ export function compileProject(source) {
     const exposures = spec.exposures === undefined ? undefined : compileExposures(spec.exposures, {
       stamp, duration, layers: asset.art.layers, performanceLayers: performance?.drawingLayers,
     }, `Actor ${id} exposures`);
+    const drawingOverrides = spec.drawingOverrides === undefined ? undefined
+      : compileDrawingOverrides(spec.drawingOverrides, stamp, asset.art.layers, `Actor ${id} drawing override`);
     const path = spec.path === undefined ? undefined : keys(spec.path, stamp, `${id} path`, frame => {
       if (frame.to === undefined) return { x: number(frame.x, `${id} path x`), y: number(frame.y, `${id} path y`) };
       if (frame.anchor !== undefined) link(`${id}.${frame.anchor}`, `${id} path anchor`);
       return { target: destination(frame.to, `${id} path destination`), anchor: frame.anchor };
     });
-    compiled.set(id, { root, parts, tracks, path, asset, channels, performance, exposures, attachments: [], contacts: [] });
+    compiled.set(id, { root, parts, tracks, path, asset, channels, performance, exposures, drawingOverrides,
+      attachments: [], contacts: [] });
   }
   const exposureRows = [];
-  for (const [actor, { exposures }] of compiled) {
+  const overrideRows = [];
+  for (const [actor, { exposures, drawingOverrides }] of compiled) {
     for (const [layer, timeline] of exposures ?? []) exposureRows.push({ actor, layer, ...timeline });
+    for (const [layer, windows] of drawingOverrides ?? []) {
+      for (const window of windows) overrideRows.push({ actor, layer, ...window });
+    }
   }
   function exposureSheet(time) {
     assert(time === undefined || (Number.isFinite(time) && time >= 0 && time <= duration),
       'Exposure sheet time is outside the episode');
-    return exposureRows.map(row => ({ ...structuredClone(row),
-      ...(time === undefined ? {} : { drawing: describeDrawing(sampleExposure(row.intervals, time)) }),
-    }));
+    return exposureRows.map(row => {
+      const report = structuredClone(row);
+      if (time !== undefined) {
+        const windows = compiled.get(row.actor).drawingOverrides?.get(row.layer);
+        report.drawing = describeDrawing(sampleDrawingOverride(windows, time) ?? sampleExposure(row.intervals, time));
+      }
+      return report;
+    });
   }
   for (const item of list(project.attachments ?? [], 'Attachments')) {
     const { actor, anchor, to, start, end } = object(item, 'Attachment');
@@ -379,7 +392,9 @@ export function compileProject(source) {
   }
   const visibilityChecks = compileVisibility(project.visibility, {
     stamp, link, actors, layers: id => compiled.get(id).asset.art.layerIds,
-  });
+  }).map(check => ({ ...check,
+    targetLayer: compiled.get(check.ref.actor).asset.spec.anchors[check.ref.anchor].layer,
+  }));
   const done = new Set();
   const visiting = new Set();
   function visit(id) {
@@ -431,6 +446,14 @@ export function compileProject(source) {
       if (body.exposures?.size) {
         drawings = { ...drawings, ...Object.fromEntries([...body.exposures].map(([id, { intervals }]) =>
           [id, sampleExposure(intervals, at)])) };
+      }
+      if (body.drawingOverrides?.size) {
+        const overrides = [];
+        for (const [id, windows] of body.drawingOverrides) {
+          const drawing = sampleDrawingOverride(windows, at);
+          if (drawing !== undefined) overrides.push([id, drawing]);
+        }
+        if (overrides.length) drawings = { ...drawings, ...Object.fromEntries(overrides) };
       }
       return { root, parts, drawings };
     }
@@ -520,7 +543,7 @@ export function compileProject(source) {
         samples: samples.size });
     }
   }
-  const visibility = checkVisibility(visibilityChecks, evaluateFrame, { width, height, fps });
+  const visibility = checkVisibility(visibilityChecks, evaluateFrame, { width, height, fps, drawingOverrides: overrideRows });
 
   function svgFrame({ viewport, drawn, lighting: effects }, prefix = 'frame',
       { actor: selectedActor, layer, role, pass, guardClips, background: showBackground = true } = {}) {
@@ -551,6 +574,7 @@ export function compileProject(source) {
       ...(contactReport.length ? { contacts: structuredClone(contactReport) } : {}),
       ...(visibility.length ? { visibility: structuredClone(visibility) } : {}),
       ...(exposureRows.length ? { exposures: exposureSheet() } : {}),
+      ...(overrideRows.length ? { drawingOverrides: structuredClone(overrideRows) } : {}),
     }),
   };
 }
@@ -582,10 +606,17 @@ export function patchProject(current, edit) {
       case 'setAsset':
         Object.defineProperty(project.assets, id, { value, enumerable: true, configurable: true, writable: true });
         break;
+      case 'addDrawing':
+        patchAddedDrawing(project.assets, command);
+        break;
       case 'insertShape':
       case 'replaceShape':
       case 'removeShape':
         patchDrawingShapes(project.assets, command);
+        break;
+      case 'setDrawingOverride':
+      case 'removeDrawingOverride':
+        patchDrawingOverride(project.actors, command);
         break;
       case 'setActor':
       case 'setShot': {
@@ -603,27 +634,65 @@ export function patchProject(current, edit) {
   return { revision: current.revision + 1, project: structuredClone(project), scene };
 }
 
-function patchDrawingShapes(assets, { op, id, layer: layerId, drawing = 'default', index, value }) {
+function updateAssetLayer(assets, id, layerId, update) {
   name(layerId, 'Patch layer');
-  name(drawing, 'Patch drawing');
   assert(Object.hasOwn(assets, id), `Unknown asset ${id}`);
   const asset = object(assets[id], `Asset ${id}`);
   const layers = list(asset.layers, `Asset ${id} layers`);
   const layerIndex = layers.findIndex(layer => layer?.id === layerId);
   assert(layerIndex !== -1, `Unknown layer ${id}.${layerId}`);
-  const layer = layers[layerIndex];
-  const base = drawing === 'default';
-  const location = `${id}.${layerId}.${drawing}`;
-  assert(base || (layer.drawings && Object.hasOwn(layer.drawings, drawing)), `Unknown drawing ${location}`);
-  const target = base ? layer : object(layer.drawings[drawing], `Drawing ${location}`);
-  const shapes = list(target.shapes, `Drawing ${location} shapes`);
-  assert(Number.isSafeInteger(index) && index >= 0, 'Patch shape index must be a nonnegative integer');
-  const insert = op === 'insertShape';
-  assert(insert ? index <= shapes.length : Object.hasOwn(shapes, index),
-    `Shape index ${index} is out of range for ${location}`);
+  assets[id] = { ...asset, layers: layers.with(layerIndex, update(layers[layerIndex])) };
+}
 
-  const replacement = op === 'removeShape' ? [] : [object(value, `Patch shape for ${location}`)];
-  const updated = { ...target, shapes: shapes.toSpliced(index, insert ? 0 : 1, ...replacement) };
-  const updatedLayer = base ? updated : { ...layer, drawings: { ...layer.drawings, [drawing]: updated } };
-  assets[id] = { ...asset, layers: layers.with(layerIndex, updatedLayer) };
+function patchDrawingShapes(assets, { op, id, layer: layerId, drawing = 'default', index, value }) {
+  name(drawing, 'Patch drawing');
+  updateAssetLayer(assets, id, layerId, layer => {
+    const base = drawing === 'default';
+    const location = `${id}.${layerId}.${drawing}`;
+    assert(base || (layer.drawings && Object.hasOwn(layer.drawings, drawing)), `Unknown drawing ${location}`);
+    const target = base ? layer : object(layer.drawings[drawing], `Drawing ${location}`);
+    const shapes = list(target.shapes, `Drawing ${location} shapes`);
+    assert(Number.isSafeInteger(index) && index >= 0, 'Patch shape index must be a nonnegative integer');
+    const insert = op === 'insertShape';
+    assert(insert ? index <= shapes.length : Object.hasOwn(shapes, index),
+      `Shape index ${index} is out of range for ${location}`);
+
+    const replacement = op === 'removeShape' ? [] : [object(value, `Patch shape for ${location}`)];
+    const updated = { ...target, shapes: shapes.toSpliced(index, insert ? 0 : 1, ...replacement) };
+    return base ? updated : { ...layer, drawings: { ...layer.drawings, [drawing]: updated } };
+  });
+}
+
+function patchAddedDrawing(assets, { id, layer: layerId, drawing, value }) {
+  name(drawing, 'Patch drawing');
+  assert(drawing !== 'default', 'default is reserved for the base drawing');
+  const location = `${id}.${layerId}.${drawing}`;
+  updateAssetLayer(assets, id, layerId, layer => {
+    const drawings = layer.drawings === undefined ? {} : object(layer.drawings, `Layer ${id}.${layerId} drawings`);
+    assert(!Object.hasOwn(drawings, drawing), `Drawing ${location} already exists`);
+    return { ...layer, drawings: { ...drawings, [drawing]: object(value, `Drawing ${location}`) } };
+  });
+}
+
+function patchDrawingOverride(actors, { op, id, override, value }) {
+  name(override, 'Patch drawing override id');
+  const actor = actors.findIndex(item => item.id === id);
+  assert(actor !== -1, `Unknown actor ${id}`);
+  const entry = actors[actor];
+  const label = `Actor ${id} drawing override ${override}`;
+  const windows = entry.drawingOverrides === undefined ? [] : list(entry.drawingOverrides, `Actor ${id} drawing overrides`);
+  const index = windows.findIndex(item => item?.id === override);
+  if (op === 'removeDrawingOverride') {
+    assert(value === undefined, `Removal of ${label} cannot take a value`);
+    assert(index !== -1, `Unknown ${label}`);
+    const remaining = windows.toSpliced(index, 1);
+    actors[actor] = { ...entry };
+    if (remaining.length) actors[actor].drawingOverrides = remaining;
+    else delete actors[actor].drawingOverrides;
+  } else {
+    const next = object(value, label);
+    assert(!Object.hasOwn(next, 'id'), `${label} value cannot include an id`);
+    actors[actor] = { ...entry, drawingOverrides: windows.toSpliced(index === -1 ? windows.length : index,
+      index === -1 ? 0 : 1, { ...next, id: override }) };
+  }
 }
