@@ -5,6 +5,7 @@ NSL can preserve the timing and geometry of an action while its drawings change.
 - [Frame references and what to study](references.md)
 - [How Luna and Sol use the current tools](model-authoring.md)
 - [Visual retake with Luna and Sol](retake/README.md)
+- [The Lantern Seed production study](production/README.md)
 
 ## The work of making a shot
 
@@ -36,7 +37,7 @@ Toon Boom documents the sequence from rough keys, breakdowns, and onion skin to 
 | Give each region its own treatment | Per-region texture and edge view with the key pixels visible at full size | A dry line tapers, the background edge softens locally, and a material mark survives a motion or camera edit. |
 | Animate and retake | Full-speed playback, neighboring drawings, inspectable exposure and anchor tracks | Shift the catch cue and edit the grip position. The authored changed poses still align, the correct image stays visible, and the renderer reports an impossible contact. |
 
-The current [NSL project profile](../../NSL-project.md) covers layered SVG primitives, pressure-varying contours, clipped deterministic marks, point-light receivers, keyed drawing substitutions, interpolation between drawings with corresponding paths, contact and visibility checks, camera and revisioned edits. Artist-facing gaps include visual exploration as a normal part of each turn, controls for palette roles and media-specific edges across passes, and convenient locally scoped retakes. The [authoring evidence](model-authoring.md) informs which gap to address first.
+The current [NSL project profile](../../NSL-project.md) covers pressure-varying contours, palette slots, selectively softened layers, clipped marks that move with drawings, named layer roles, exposures, onion skin, pencil tests, and revisioned retakes. The [authoring evidence](model-authoring.md) and [production study](production/README.md) show how these controls affect a small original scene.
 
 ## Development order
 

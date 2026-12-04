@@ -1,0 +1,120 @@
+[
+  {
+    "model": "gpt-6-luna",
+    "condition": "geometry",
+    "usage": {
+      "input_tokens": 16927,
+      "cached_input_tokens": 7040,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1336,
+      "reasoning_output_tokens": 897
+    },
+    "elapsedMs": 36458,
+    "effort": "high",
+    "exitCode": 0,
+    "promptSha256": "51479dc6dde9f385a3df4d9c1a18661953b98591edd1fe936f81ddc50ba9ebe3",
+    "imageSha256": [],
+    "observation": "The three fingers read as broad bands against the cup, with their edges merging. I tightened the rounded fingertip shapes and clarified the two overlap creases with a restrained contour adjustment.",
+    "acceptedRevision": 1,
+    "changed": 585,
+    "outsideCrop": 0,
+    "changedAlpha": 39,
+    "shapeIndexes": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "frameSha256": "0c7d56780d1ed02a6e781a8a52fa88408ee227dd3c0fc7a38f4339ffe8888744"
+  },
+  {
+    "model": "gpt-6-luna",
+    "condition": "image",
+    "usage": {
+      "input_tokens": 17198,
+      "cached_input_tokens": 7040,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1115,
+      "reasoning_output_tokens": 693
+    },
+    "elapsedMs": 27024,
+    "effort": "high",
+    "exitCode": 0,
+    "promptSha256": "51479dc6dde9f385a3df4d9c1a18661953b98591edd1fe936f81ddc50ba9ebe3",
+    "imageSha256": [
+      "7860e827781b140a2775f36f28820680ba5b84120dd4e7cd7a0576ad0a7e6df3",
+      "4484deec98b158287075977011e64ba81de10f4b70379b797a713c64743ec9f5"
+    ],
+    "observation": "The three fingers blend at their shared edges. I’ll clarify their curved overlaps with small contour adjustments while keeping the hand silhouette and palette.",
+    "acceptedRevision": 1,
+    "changed": 523,
+    "outsideCrop": 0,
+    "changedAlpha": 27,
+    "shapeIndexes": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "frameSha256": "316e32e0edb4371c9eea4f1f1d64cc84fb70d4ba8f0bb7a3547e35c39b6b6dfe"
+  },
+  {
+    "model": "gpt-6.2-sol",
+    "condition": "geometry",
+    "usage": {
+      "input_tokens": 19040,
+      "cached_input_tokens": 13696,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1567,
+      "reasoning_output_tokens": 951
+    },
+    "elapsedMs": 39926,
+    "effort": "high",
+    "exitCode": 0,
+    "promptSha256": "51479dc6dde9f385a3df4d9c1a18661953b98591edd1fe936f81ddc50ba9ebe3",
+    "imageSha256": [],
+    "observation": "The three fingers have nearly parallel edges against the cup. Slightly rounder pads and short creases that follow the overlaps clarify each foreshortened finger and show where the grip compresses the skin.",
+    "acceptedRevision": 1,
+    "changed": 400,
+    "outsideCrop": 0,
+    "changedAlpha": 30,
+    "shapeIndexes": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "frameSha256": "7e50d0d901239045e8f8bfd5f2c82a3eebe78459c301e660270bd9469385f04e"
+  },
+  {
+    "model": "gpt-6.2-sol",
+    "condition": "image",
+    "usage": {
+      "input_tokens": 19311,
+      "cached_input_tokens": 13696,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1304,
+      "reasoning_output_tokens": 600
+    },
+    "elapsedMs": 38916,
+    "effort": "high",
+    "exitCode": 0,
+    "promptSha256": "51479dc6dde9f385a3df4d9c1a18661953b98591edd1fe936f81ddc50ba9ebe3",
+    "imageSha256": [
+      "7860e827781b140a2775f36f28820680ba5b84120dd4e7cd7a0576ad0a7e6df3",
+      "4484deec98b158287075977011e64ba81de10f4b70379b797a713c64743ec9f5"
+    ],
+    "observation": "The index, middle and ring fingers read as a single band where their edges meet the cup. A flatter index pad, a rounder middle pad and a shorter, tucked ring pad give each finger a distinct contact shape. Short, curved creases clarify the overlap.",
+    "acceptedRevision": 1,
+    "changed": 430,
+    "outsideCrop": 0,
+    "changedAlpha": 26,
+    "shapeIndexes": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "frameSha256": "e0908aad328d48767bbb9a3fa4a301fea7d8879d557b15907023379f2ad14f8f"
+  }
+]

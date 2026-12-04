@@ -1,0 +1,56 @@
+{
+  "revision": 0,
+  "ops": [
+    {
+      "op": "replaceShape",
+      "id": "held",
+      "layer": "hand",
+      "index": 1,
+      "value": {
+        "type": "path",
+        "d": "M177 140 C185 137 197 136 208 139 Q217 141 222 144 Q226 147 222 151 Q219 155 210 154 L184 152 Q177 150 177 140Z",
+        "fill": "@middle",
+        "opacity": 1
+      }
+    },
+    {
+      "op": "replaceShape",
+      "id": "held",
+      "layer": "hand",
+      "index": 2,
+      "value": {
+        "type": "path",
+        "d": "M183 153 Q193 150 204 152 Q214 153 219 157 Q223 160 219 164 Q213 168 202 166 L189 163 Q183 161 183 153Z",
+        "fill": "@ring",
+        "opacity": 1
+      }
+    },
+    {
+      "op": "replaceShape",
+      "id": "held",
+      "layer": "hand",
+      "index": 4,
+      "value": {
+        "type": "path",
+        "d": "M175 130 Q181 125 191 127 Q205 125 218 131 Q225 134 228 140 Q230 144 224 146 Q219 148 212 144 C204 140 194 138 185 141 Q178 141 175 136Z",
+        "fill": "@index",
+        "opacity": 1
+      }
+    },
+    {
+      "op": "replaceShape",
+      "id": "held",
+      "layer": "hand",
+      "index": 8,
+      "value": {
+        "type": "path",
+        "d": "M180 140 Q191 137 203 139 Q212 141 218 144 M181 152 Q193 149 204 151 Q211 152 215 155 M191 163 Q202 167 213 163",
+        "fill": "none",
+        "opacity": 0.76,
+        "stroke": "#884d43",
+        "strokeWidth": 1.05,
+        "strokeLinecap": "round"
+      }
+    }
+  ]
+}

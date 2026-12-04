@@ -1,0 +1,109 @@
+{
+  "title": "The Lantern Seed",
+  "styles": [
+    "graphic",
+    "wash",
+    "painted"
+  ],
+  "before": {
+    "revision": 0,
+    "events": {
+      "arrive": 1.82,
+      "release": 2.58,
+      "payoff": 2.9850000000000003
+    },
+    "target": {
+      "x": 472,
+      "y": 189
+    },
+    "grip": {
+      "maximumGripGap": 0,
+      "maximumTargetGap": 8.038873388460929e-14,
+      "heldSamples": 20
+    },
+    "visibility": [
+      {
+        "id": "seeHand",
+        "target": "keeper.palm",
+        "samples": 79,
+        "minMargin": 98.0330229135651,
+        "minOpacity": 1,
+        "maxCoverage": 0,
+        "minInk": 1
+      },
+      {
+        "id": "seeGrasp",
+        "target": "seed.grip",
+        "samples": 20,
+        "minMargin": 186.00000000000006,
+        "minOpacity": 1,
+        "maxCoverage": 0.0033806626098715348,
+        "minInk": 0.9966193373901284
+      }
+    ]
+  },
+  "after": {
+    "revision": 1,
+    "events": {
+      "arrive": 1.82,
+      "release": 2.96,
+      "payoff": 3.365
+    },
+    "target": {
+      "x": 485,
+      "y": 180
+    },
+    "grip": {
+      "maximumGripGap": 0,
+      "maximumTargetGap": 5.684341886080802e-14,
+      "heldSamples": 30
+    },
+    "visibility": [
+      {
+        "id": "seeHand",
+        "target": "keeper.palm",
+        "samples": 88,
+        "minMargin": 98.0330229135651,
+        "minOpacity": 1,
+        "maxCoverage": 0,
+        "minInk": 1
+      },
+      {
+        "id": "seeGrasp",
+        "target": "seed.grip",
+        "samples": 30,
+        "minMargin": 177,
+        "minOpacity": 1,
+        "maxCoverage": 0.008519269776876268,
+        "minInk": 0.9914807302231238
+      }
+    ]
+  },
+  "rejection": "Contact steadyGrip at 1.82000s: target is outside the chain reach",
+  "videos": {
+    "painted.mp4": {
+      "width": 768,
+      "height": 432,
+      "avg_frame_rate": "24/1",
+      "nb_read_frames": "126"
+    },
+    "retimed.mp4": {
+      "width": 768,
+      "height": 432,
+      "avg_frame_rate": "24/1",
+      "nb_read_frames": "126"
+    },
+    "pencil.mp4": {
+      "width": 768,
+      "height": 432,
+      "avg_frame_rate": "24/1",
+      "nb_read_frames": "126"
+    },
+    "before-after.mp4": {
+      "width": 1536,
+      "height": 432,
+      "avg_frame_rate": "24/1",
+      "nb_read_frames": "126"
+    }
+  }
+}
