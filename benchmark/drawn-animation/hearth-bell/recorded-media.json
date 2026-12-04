@@ -1,0 +1,38 @@
+{
+  "before": {
+    "codec_type": "video",
+    "width": 768,
+    "height": 432,
+    "avg_frame_rate": "24/1",
+    "duration": "5.500000",
+    "nb_read_frames": "132",
+    "distinctFrames": 132
+  },
+  "after": {
+    "codec_type": "video",
+    "width": 768,
+    "height": 432,
+    "avg_frame_rate": "24/1",
+    "duration": "5.500000",
+    "nb_read_frames": "132",
+    "distinctFrames": 132
+  },
+  "comparison": {
+    "codec_type": "video",
+    "width": 1536,
+    "height": 432,
+    "avg_frame_rate": "24/1",
+    "duration": "5.500000",
+    "nb_read_frames": "132",
+    "distinctFrames": 132
+  },
+  "motion": {
+    "codec_type": "video",
+    "width": 768,
+    "height": 432,
+    "avg_frame_rate": "24/1",
+    "duration": "0.791667",
+    "nb_read_frames": "19",
+    "distinctFrames": 19
+  }
+}

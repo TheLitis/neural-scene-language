@@ -7,6 +7,8 @@ NSL can preserve the timing and geometry of an action while its drawings change.
 - [Visual retake with Luna and Sol](retake/README.md)
 - [The Lantern Seed production study](production/README.md)
 - [The Glasshouse Light authoring and retake study](glasshouse/README.md)
+- [The Hearth Bell drawing, lighting and montage retake](hearth-bell/README.md)
+- [Offline blind viewing and controlled evaluation](evaluation/README.md)
 
 ## The work of making a shot
 
