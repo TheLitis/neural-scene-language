@@ -1,0 +1,18 @@
+(t, events) => {
+  const smooth = p => p * p * (3 - 2 * p);
+  const swing = (t, lift, land, start, end, height) => {
+    if (t <= lift) return start;
+    if (t >= land) return end;
+    const p = (t - lift) / (land - lift);
+    const w = smooth(p);
+    return {
+      x: start.x + (end.x - start.x) * w,
+      y: start.y + (end.y - start.y) * w - height * Math.sin(Math.PI * p) ** 2
+    };
+  };
+
+  return {
+    left: swing(t, 0.8, 1.8, { x: 106, y: 128 }, { x: 143, y: 124 }, 15),
+    right: swing(t, events.response, events.response + 1.4, { x: 94, y: 134 }, { x: 169, y: 128 }, 19)
+  };
+}

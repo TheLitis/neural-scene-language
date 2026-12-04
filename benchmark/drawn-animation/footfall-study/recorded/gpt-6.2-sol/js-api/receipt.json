@@ -1,0 +1,21 @@
+{
+  "model": "gpt-6.2-sol",
+  "method": "js-api",
+  "effort": "high",
+  "authorDeadlineMs": null,
+  "acceptanceOutputTokens": 3000,
+  "protocolSha256": "12d57f2787fb7ebc254e452803847fb82bcc3e7de6e7238e4f47f8507a89e335",
+  "promptSha256": "b90f38b92c0f838c466e771a541de5152e2aa5713a0bc35bdb751095d259a11e",
+  "sourceSha256": "b498098d05f35cc43019459380097b7878ac3bae54c93a0086e74bf0f65a6bf3",
+  "startedAt": "2026-12-04T19:08:34.410Z",
+  "elapsedMs": 16142,
+  "exitCode": 0,
+  "usage": {
+    "input_tokens": 15236,
+    "cached_input_tokens": 3712,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 148,
+    "reasoning_output_tokens": 0
+  },
+  "tools": []
+}

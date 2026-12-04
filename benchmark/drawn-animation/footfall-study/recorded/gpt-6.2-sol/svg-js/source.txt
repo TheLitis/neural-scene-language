@@ -1,0 +1,21 @@
+(t, events) => {
+  const foot = (lift, land, startX, startY, endX, endY, height) => {
+    if (t <= lift) return { x: startX, y: startY };
+    if (t >= land) return { x: endX, y: endY };
+
+    const p = (t - lift) / (land - lift);
+    const weight = p * p * (3 - 2 * p);
+    const sine = Math.sin(Math.PI * p);
+
+    return {
+      x: startX + (endX - startX) * weight,
+      y: startY + (endY - startY) * weight - height * (sine * sine)
+    };
+  };
+
+  const rightLift = events.response;
+  return {
+    left: foot(0.8, 1.8, 106, 128, 143, 124, 15),
+    right: foot(rightLift, rightLift + 1.4, 94, 134, 169, 128, 19)
+  };
+}

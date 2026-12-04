@@ -1,0 +1,21 @@
+{
+  "model": "gpt-6.2-sol",
+  "method": "nsl",
+  "effort": "high",
+  "authorDeadlineMs": null,
+  "acceptanceOutputTokens": 3000,
+  "protocolSha256": "12d57f2787fb7ebc254e452803847fb82bcc3e7de6e7238e4f47f8507a89e335",
+  "promptSha256": "6579899ce39a1c54d5d01997eb9c8249a07db60c284235925e938b40ca9a4b0b",
+  "sourceSha256": "20d994df3710422bd58a4f29662cf27ac661c23389aeea96281aa89fb3c3ac74",
+  "startedAt": "2026-12-04T19:08:34.394Z",
+  "elapsedMs": 17838,
+  "exitCode": 0,
+  "usage": {
+    "input_tokens": 15211,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 171,
+    "reasoning_output_tokens": 0
+  },
+  "tools": []
+}

@@ -1,0 +1,21 @@
+{
+  "model": "gpt-6-luna",
+  "method": "nsl",
+  "effort": "high",
+  "authorDeadlineMs": null,
+  "acceptanceOutputTokens": 3000,
+  "protocolSha256": "12d57f2787fb7ebc254e452803847fb82bcc3e7de6e7238e4f47f8507a89e335",
+  "promptSha256": "6579899ce39a1c54d5d01997eb9c8249a07db60c284235925e938b40ca9a4b0b",
+  "sourceSha256": "61d7f55781f0664b7c48edf3723c203b8041c0e67fe0941dc27a2691e4b49bb8",
+  "startedAt": "2026-12-04T19:08:34.353Z",
+  "elapsedMs": 12499,
+  "exitCode": 0,
+  "usage": {
+    "input_tokens": 13171,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 260,
+    "reasoning_output_tokens": 160
+  },
+  "tools": []
+}

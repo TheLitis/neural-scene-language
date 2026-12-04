@@ -1,0 +1,21 @@
+{
+  "model": "gpt-6-luna",
+  "method": "svg-js",
+  "effort": "high",
+  "authorDeadlineMs": null,
+  "acceptanceOutputTokens": 3000,
+  "protocolSha256": "12d57f2787fb7ebc254e452803847fb82bcc3e7de6e7238e4f47f8507a89e335",
+  "promptSha256": "a75cfa1bfb303b04cbaed088bdf03a6028f2ab62eaa067f40b16e810ceeeeb6f",
+  "sourceSha256": "739e724ff2570838d7ad0530532b7a9b7ab931965f1788b13b769a8b8359092c",
+  "startedAt": "2026-12-04T19:08:34.381Z",
+  "elapsedMs": 15241,
+  "exitCode": 0,
+  "usage": {
+    "input_tokens": 13144,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 391,
+    "reasoning_output_tokens": 159
+  },
+  "tools": []
+}

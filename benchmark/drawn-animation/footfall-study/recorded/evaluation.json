@@ -1,0 +1,128 @@
+{
+  "outputLimit": 3000,
+  "tolerance": 0.000001,
+  "variants": {
+    "original": {
+      "response": 2.4
+    },
+    "retimed": {
+      "response": 3.1
+    }
+  },
+  "rows": [
+    {
+      "model": "gpt-6-luna",
+      "method": "nsl",
+      "usage": {
+        "input_tokens": 13171,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 260,
+        "reasoning_output_tokens": 160
+      },
+      "sourceBytes": 260,
+      "elapsedMs": 12499,
+      "motionPass": true,
+      "samples": 56,
+      "maxError": 3.1776437161565096e-14,
+      "failures": [],
+      "underOutputLimit": true,
+      "accepted": true
+    },
+    {
+      "model": "gpt-6-luna",
+      "method": "js-api",
+      "usage": {
+        "input_tokens": 13196,
+        "cached_input_tokens": 12928,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 246,
+        "reasoning_output_tokens": 102
+      },
+      "sourceBytes": 359,
+      "elapsedMs": 18837,
+      "motionPass": true,
+      "samples": 56,
+      "maxError": 3.1776437161565096e-14,
+      "failures": [],
+      "underOutputLimit": true,
+      "accepted": true
+    },
+    {
+      "model": "gpt-6-luna",
+      "method": "svg-js",
+      "usage": {
+        "input_tokens": 13144,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 391,
+        "reasoning_output_tokens": 159
+      },
+      "sourceBytes": 589,
+      "elapsedMs": 15241,
+      "motionPass": true,
+      "samples": 56,
+      "maxError": 2.842170943040401e-14,
+      "failures": [],
+      "underOutputLimit": true,
+      "accepted": true
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "method": "nsl",
+      "usage": {
+        "input_tokens": 15211,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 171,
+        "reasoning_output_tokens": 0
+      },
+      "sourceBytes": 483,
+      "elapsedMs": 17838,
+      "motionPass": true,
+      "samples": 56,
+      "maxError": 3.1776437161565096e-14,
+      "failures": [],
+      "underOutputLimit": true,
+      "accepted": true
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "method": "js-api",
+      "usage": {
+        "input_tokens": 15236,
+        "cached_input_tokens": 3712,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 148,
+        "reasoning_output_tokens": 0
+      },
+      "sourceBytes": 407,
+      "elapsedMs": 16142,
+      "motionPass": true,
+      "samples": 56,
+      "maxError": 3.1776437161565096e-14,
+      "failures": [],
+      "underOutputLimit": true,
+      "accepted": true
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "method": "svg-js",
+      "usage": {
+        "input_tokens": 15184,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 394,
+        "reasoning_output_tokens": 157
+      },
+      "sourceBytes": 619,
+      "elapsedMs": 25471,
+      "motionPass": true,
+      "samples": 56,
+      "maxError": 2.842170943040401e-14,
+      "failures": [],
+      "underOutputLimit": true,
+      "accepted": true
+    }
+  ]
+}

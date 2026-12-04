@@ -1,0 +1,16 @@
+api => {
+  api.footfalls({
+    left: {
+      start: { x: 106, y: 128 },
+      steps: [
+        { lift: 0.8, land: 1.8, to: { x: 143, y: 124 }, height: 15 }
+      ]
+    },
+    right: {
+      start: { x: 94, y: 134 },
+      steps: [
+        { lift: "response", land: { event: "response", offset: 1.4 }, to: { x: 169, y: 128 }, height: 19 }
+      ]
+    }
+  });
+}
