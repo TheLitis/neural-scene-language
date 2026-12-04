@@ -4,6 +4,7 @@ import { assertMorphCompatible, compileMorphShape, mixMorphShape } from './drawi
 import { compileBrushPath } from './drawing-brush.mjs';
 import { compilePigment, pigmentAssetAreaLimit } from './drawing-pigment.mjs';
 import { compileEdgeZones, softenEdgeZones } from './drawing-edges.mjs';
+import { compileRigPath, resolveRigPaths, rigPathMarker } from './drawing-rig-path.mjs';
 
 const identifier = /^[A-Za-z_][A-Za-z0-9_-]*$/;
 const numberText = '[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?';
@@ -24,6 +25,7 @@ export { transformDefaults as DRAWN_TRANSFORM_DEFAULTS };
 
 const geometry = {
   path: { d: 'path' },
+  rigPath: { commands: 'rigCommands' },
   brush: { points: 'brushPoints' },
   rect: { x: 'coordinate?', y: 'coordinate?', width: 'size', height: 'size', rx: 'size?', ry: 'size?' },
   circle: { cx: 'coordinate?', cy: 'coordinate?', r: 'size' },
@@ -231,26 +233,31 @@ function shapeStyle(field, value, { paints, resolveColor }, location) {
   }
 }
 
-function compileShape(shape, materials, location, clipping = false, ruleAttribute = 'clip-rule') {
+function compileShape(shape, materials, location, { clipping = false, ruleAttribute = 'clip-rule', rigPaths } = {}) {
   const { type } = record(shape, location);
   if (type === 'brush') {
     fields(shape, clipping ? ['type', 'points', 'closed'] : ['type', 'points', 'closed', 'fill', 'opacity'], location);
     const d = compileBrushPath(shape.points, shape.closed, location);
     const paint = clipping ? {} : { fill: shape.fill, opacity: shape.opacity };
     const { markup, opacity, fill, pigment } = compileShape({ type: 'path', d, fillRule: 'nonzero', ...paint },
-      materials, location, clipping, ruleAttribute);
+      materials, location, { clipping, ruleAttribute });
     return { markup, opacity, ink: fill, pigment };
   }
   choice(type, Object.keys(geometry), `${location}.type`);
+  assert(type !== 'rigPath' || rigPaths, location, 'rigPath is only supported in drawing shapes');
   const properties = geometry[type];
   const styles = clipping ? ['fillRule'] : Object.keys(styleAttributes);
   fields(shape, ['type', ...Object.keys(properties), ...styles], location);
-  let markup = `<${type}`;
+  let markup = `<${type === 'rigPath' ? 'path' : type}`;
   for (const [field, kind] of Object.entries(properties)) {
     const value = shape[field];
     if (value === undefined && kind.endsWith('?')) continue;
     const here = `${location}.${field}`;
     if (kind === 'path') markup += attribute(field, parsePath(value, here));
+    else if (kind === 'rigCommands') {
+      markup += attribute('d', rigPathMarker(rigPaths.length));
+      rigPaths.push(compileRigPath(value, materials.layerIds, here));
+    }
     else if (kind === 'points') markup += attribute(field, points(value, here, type === 'polygon' ? 3 : 2));
     else markup += attribute(field, number(value, here, kind.startsWith('size') ? 0 : -Infinity));
   }
@@ -287,7 +294,7 @@ function compileShape(shape, materials, location, clipping = false, ruleAttribut
 }
 
 export function compileLightingMask(shape, location) {
-  return compileShape(shape, {}, location, true, 'fill-rule').markup;
+  return compileShape(shape, {}, location, { clipping: true, ruleAttribute: 'fill-rule' }).markup;
 }
 
 function addRun(runs, markup, opacity, pigment) {
@@ -306,9 +313,11 @@ function compileDrawing(shapes, details, detailTransform, clip, materials, locat
   const runs = [];
   const ink = [];
   const paint = [];
+  const rigPaths = [];
   let hasPigment = false;
   for (const [index, shape] of shapes.entries()) {
-    const { markup, opacity, fill, ink: stroke, pigment } = compileShape(shape, materials, `${location}.shapes[${index}]`);
+    const { markup, opacity, fill, ink: stroke, pigment } = compileShape(shape, materials,
+      `${location}.shapes[${index}]`, { rigPaths });
     if (pigment && opacity > 0) hasPigment = true;
     addRun(runs, markup, opacity, pigment);
     addRun(ink, stroke, opacity, shape.type === 'brush' ? pigment : undefined);
@@ -324,12 +333,16 @@ function compileDrawing(shapes, details, detailTransform, clip, materials, locat
   addRun(runs, marks, 1);
   addRun(paint, marks, 1);
   return { runs, passes: { ink, paint }, shapeCount: shapes.length, clip: clip?.id, clipMarkup: clip?.markup,
+    ...(rigPaths.length ? { rigPaths } : {}),
     ...(hasPigment ? { hasPigment } : {}),
     ...(clip?.definition === undefined ? {} : { definition: clip.definition }) };
 }
 
 function morphTopology(shapes, clip, label) {
-  const compile = (shape, location) => compileMorphShape(shape, geometry[shape.type], { path: parsePath, points }, location);
+  const compile = (shape, location) => {
+    assert(shape.type !== 'rigPath', location, 'rigPath geometry cannot be morphed');
+    return compileMorphShape(shape, geometry[shape.type], { path: parsePath, points }, location);
+  };
   return {
     shapes: shapes.map((shape, index) => compile(shape, `${label}.shapes[${index}]`)),
     clip: clip == null ? undefined : compile(clip, `${label}.clip`),
@@ -355,7 +368,9 @@ export function compileDrawnAsset(asset, name = 'drawn', palette = new Map()) {
     return solidColor(palette.get(slot), at);
   }
   const paints = compilePaints(asset.paints ?? {}, `${location}.paints`, resolveColor);
-  const materials = { paints, resolveColor };
+  assert(Array.isArray(asset.layers) && asset.layers.length > 0, `${location}.layers`, 'expected at least one layer');
+  const layerIds = new Set(asset.layers.map(entry => entry?.id));
+  const materials = { paints, resolveColor, layerIds };
   const definitions = [];
   const pigmentDefinitions = new Map();
   for (const [name, paint] of paints) {
@@ -363,13 +378,12 @@ export function compileDrawnAsset(asset, name = 'drawn', palette = new Map()) {
     else definitions.push(paint.markup);
   }
   function addClip(shape, suffix, here, dynamic = false) {
-    const { markup } = compileShape(shape, materials, here, true);
+    const { markup } = compileShape(shape, materials, here, { clipping: true });
     const clip = `${paintMarker}-${suffix}`;
     const definition = `<clipPath id="${clip}" clipPathUnits="userSpaceOnUse">${markup}</clipPath>`;
     if (!dynamic) definitions.push(definition);
     return { id: clip, markup, ...(dynamic ? { definition } : {}) };
   }
-  assert(Array.isArray(asset.layers) && asset.layers.length > 0, `${location}.layers`, 'expected at least one layer');
   const byId = new Map();
   const layers = asset.layers.map((entry, index) => {
     const here = `${location}.layers[${index}]`;
@@ -451,7 +465,7 @@ export function compileDrawnAsset(asset, name = 'drawn', palette = new Map()) {
         const shapes = start.shapes.map((shape, index) => mixMorphShape(shape, end.shapes[index], weight));
         const activeClip = start.clip && mixMorphShape(start.clip, end.clip, weight);
         const clipId = activeClip && `${paintMarker}-morph-clip-${layerId}`;
-        const activeClipMarkup = activeClip && compileShape(activeClip, materials, `${here}.clip`, true).markup;
+        const activeClipMarkup = activeClip && compileShape(activeClip, materials, `${here}.clip`, { clipping: true }).markup;
         const clip = activeClip && { id: clipId, markup: activeClipMarkup };
         const fromSource = sources.get(from);
         const toSource = sources.get(to);
@@ -495,7 +509,7 @@ export function compileDrawnAsset(asset, name = 'drawn', palette = new Map()) {
     return { id: anchorId, layer: anchor.layer, x: number(anchor.x, `${here}.x`), y: number(anchor.y, `${here}.y`) };
   });
   const defs = definitions.length ? `<defs>${definitions.join('')}</defs>` : '';
-  return { id: name, layers, layerIds: new Set(byId.keys()), poseOrder, anchors, definitions: defs, pigmentDefinitions };
+  return { id: name, layers, layerIds, poseOrder, anchors, definitions: defs, pigmentDefinitions };
 }
 
 function localMatrix({ x, y, rotation, scaleX, scaleY, pivotX, pivotY, opacity }) {
@@ -656,6 +670,7 @@ export function drawDrawnAsset({ compiled, matrices, opacity, drawings }, prefix
       ? layer.blendDrawing(selection) : layer.drawings?.get(selection) ?? layer;
     const runs = pass === undefined ? drawing.runs : drawing.passes[pass];
     if (!runs.length) return '';
+    const resolvePaths = drawing.rigPaths && resolveRigPaths(drawing.rigPaths, world, matrices);
     const matrix = `matrix(${a} ${b} ${c} ${d} ${x} ${y})`;
     const effects = lighting?.get(layer.id);
     const maskedReceiver = effects && (effects.length === 0 || effects.some(light => light.zone));
@@ -670,7 +685,8 @@ export function drawDrawnAsset({ compiled, matrices, opacity, drawings }, prefix
       dynamicDefinitions.push(drawing.definition.replaceAll(paintMarker, paintPrefix));
     }
     const content = runs.map(run => {
-      const paint = run.markup.replaceAll(paintMarker, paintPrefix);
+      const artMarkup = resolvePaths ? resolvePaths(run.markup) : run.markup;
+      const paint = artMarkup.replaceAll(paintMarker, paintPrefix);
       const art = `<g transform="${matrix}">${paint}</g>`;
       if (clip && !guardedClip && clipHasPaint && !clipHasPaint(`${paintDefinitions}${pigmentMarkup(run.pigments)}${art}`)) {
         return '';

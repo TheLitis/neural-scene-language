@@ -133,6 +133,26 @@ A `brush` shape describes a pressure-varying stroke along `[x, y, width]` knots.
 
 The renderer expands the stroke into a filled outline, so it travels with the layer and works with its mask, lighting, and visibility. Held drawings may use any authored brush strokes. A morph requires corresponding knots and matching `closed`, `fill`, and `opacity` settings across drawings. It interpolates the knots and widths before expanding the outline.
 
+### Articulated contours
+
+A `rigPath` is one painted path whose control points follow named layers in the same asset. Use it for sleeves, trouser legs, a waist, or other contours that span joints. Each command is an array containing an uppercase SVG operation followed by its points. A point `["layer", x, y]` uses coordinates local to that layer. A point with `a`, `b`, and `mix` blends the two posed points, with the weight from zero to one. The renderer evaluates the points after attachment and contact solving, then maps the path back into the drawing layer so its normal paint, clip, and lighting retain their meaning.
+
+```json
+{
+  "type": "rigPath",
+  "commands": [
+    ["M", ["upperArm", -7, -13]],
+    ["C", ["upperArm", 24, -16], {"a":["upperArm",58,-11],"b":["forearm",3,-11],"mix":0.5}, ["forearm", 48, -8]],
+    ["L", ["forearm", 51, 8]],
+    ["Q", ["upperArm", 37, 17], ["upperArm", -7, 11]],
+    ["Z"]
+  ],
+  "fill": "@wool"
+}
+```
+
+Paths begin with `M` and use `M`, `L`, `Q`, `C`, and `Z`. The shape can use the usual path styles and can appear in held drawings. Use regular clip geometry for explicit masks. Use separate held drawings when changing a rig path's authored topology. The deformation already follows the solved rig between poses.
+
 ### Pigment fills
 
 An asset can use `type: "pigment"` in its named paints. This bakes a raster surface with broad tonal variation, directional marks, and fine paper grain. Shapes use it with `fill: "@coatWool"` and retain their vector outlines, holes, and strokes. The bounded surface follows the layer. The same seed and parameters reproduce the surface through movement, morphing and cue edits.
