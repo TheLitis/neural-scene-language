@@ -106,6 +106,26 @@ The selected drawing takes effect at its beat, stays until the next beat that se
 
 Layers retain their transform hierarchy, anchors, paint order, and asset paints through a drawing change. A drawing inherits the layer's `clip` and `details` by default. Override either for a different silhouette, or use `clip: null` and `details: []` to clear them. Visibility checks sample the selected drawing. Drawing selections belong to performance poses. Ordinary tracks and secondary offsets operate on numeric transforms.
 
+### Morphing drawings
+
+Set `"drawingInterpolation": "morph"` on a layer to interpolate contours between its drawing keys. The destination beat's easing controls the blend, with weights bounded to `[0, 1]`. Use `hold` easing for a deliberate cut on a morph layer. A layer displays its base drawing until its first drawing key. Layers default to `"drawingInterpolation": "hold"`.
+
+```json
+{
+  "id": "scarf",
+  "parent": "body",
+  "drawingInterpolation": "morph",
+  "shapes": [{ "type": "path", "d": "M 0 0 Q -19 7 -33 17 L -36 10 Z", "fill": "#ad693e" }],
+  "drawings": {
+    "gust": { "shapes": [{ "type": "path", "d": "M 0 0 Q -27 -14 -52 -5 L -54 -14 Z", "fill": "#ad693e" }] }
+  }
+}
+```
+
+Each named drawing must match the base drawing's shape count, order, primitive types, and authored paint properties. Include the same geometry fields in each drawing, even when an optional field equals its SVG default. Paths use corresponding SVG commands with the same case and arc flags, and polygons and polylines use matching point counts. Draw corresponding landmarks in the same order so features travel along the intended arcs. If the base drawing has a clip, named drawings can supply matching clip geometry. Detail marks retain their local positions and are clipped by the interpolated shape when a clip is present.
+
+Key `parts.scarf.drawing` from `default` to `gust` to animate the example. Shape coordinates blend in layer space. The rig still determines the layer transform and its contact anchors. This keeps the geometry under the same camera, attachment, and visibility rules when a cue is edited. Use a held drawing layer for changes that need a different shape layout, such as a hand opening to reveal separate fingers.
+
 ## Editing an event
 
 ```json

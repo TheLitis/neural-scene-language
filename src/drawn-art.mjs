@@ -1,4 +1,5 @@
 import { compilePaintDetails } from './project-paint.mjs';
+import { assertMorphCompatible, compileMorphShape, mixMorphShape } from './drawing-morph.mjs';
 
 const identifier = /^[A-Za-z_][A-Za-z0-9_-]*$/;
 const numberText = '[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?';
@@ -130,7 +131,7 @@ function compilePaints(source, location) {
   return paints;
 }
 
-function parsePath(value, location) {
+function parsePath(value, location, onCommand) {
   const commands = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 };
   const coordinate = new RegExp(numberText, 'y');
   const whitespace = /[\t\r\n ]*/y;
@@ -144,25 +145,31 @@ function parsePath(value, location) {
     cursor = whitespace.lastIndex;
     if (cursor === value.length) break;
     const explicit = Object.hasOwn(commands, value[cursor].toUpperCase());
-    if (explicit) command = value[cursor++].toUpperCase();
+    if (explicit) command = value[cursor++];
     assert(command !== undefined, location, 'expected an SVG path command');
-    for (let parameter = 0; parameter < commands[command]; parameter++) {
+    const upper = command.toUpperCase();
+    const parameters = onCommand && [];
+    for (let parameter = 0; parameter < commands[upper]; parameter++) {
       const gap = explicit && parameter === 0 ? whitespace : separator;
       gap.lastIndex = cursor;
       gap.exec(value);
       cursor = gap.lastIndex;
-      if (command === 'A' && (parameter === 3 || parameter === 4)) {
+      if (upper === 'A' && (parameter === 3 || parameter === 4)) {
         assert(value[cursor] === '0' || value[cursor] === '1', location, 'arc flags must be 0 or 1');
+        parameters?.push(Number(value[cursor]));
         cursor++;
       } else {
         coordinate.lastIndex = cursor;
         const token = coordinate.exec(value);
         assert(token && Number.isFinite(Number(token[0])), location, 'expected a finite path coordinate');
-        assert(command !== 'A' || parameter >= 2 || Number(token[0]) >= 0, location, 'arc radii must be nonnegative');
+        assert(upper !== 'A' || parameter >= 2 || Number(token[0]) >= 0, location, 'arc radii must be nonnegative');
+        parameters?.push(Number(token[0]));
         cursor = coordinate.lastIndex;
       }
     }
-    if (command === 'Z') command = undefined;
+    onCommand?.(command, parameters);
+    if (upper === 'M') command = command === 'M' ? 'L' : 'l';
+    if (upper === 'Z') command = undefined;
   }
   return value;
 }
@@ -175,9 +182,9 @@ function numberList(value, location) {
 function points(value, location, minimum) {
   if (Array.isArray(value)) {
     assert(value.length >= minimum, location, `expected at least ${minimum} points`);
-    return value.map(pair => {
+    return Array.from(value, pair => {
       assert(Array.isArray(pair) && pair.length === 2, location, 'expected an [x, y] pair');
-      return pair.map(coordinate => number(coordinate, location)).join(',');
+      return Array.from(pair, coordinate => number(coordinate, location)).join(',');
     }).join(' ');
   }
   const values = numberList(value, location);
@@ -249,6 +256,23 @@ function compileDrawing(shapes, details, clip, paints, location) {
   return { runs, clip };
 }
 
+function morphTopology(shapes, clip, label) {
+  const compile = (shape, location) => compileMorphShape(shape, geometry[shape.type], { path: parsePath, points }, location);
+  return {
+    shapes: shapes.map((shape, index) => compile(shape, `${label}.shapes[${index}]`)),
+    clip: clip == null ? undefined : compile(clip, `${label}.clip`),
+  };
+}
+
+function validateDrawingMorph(base, variant, label) {
+  assert(base.shapes.length === variant.shapes.length, label, 'morph drawings need the same number of shapes');
+  assert(Boolean(base.clip) === Boolean(variant.clip), `${label}.clip`, 'morph drawings cannot add or remove a clip');
+  if (base.clip) assertMorphCompatible(base.clip, variant.clip, `${label}.clip`);
+  for (const [index, shape] of base.shapes.entries()) {
+    assertMorphCompatible(shape, variant.shapes[index], `${label}.shapes[${index}]`);
+  }
+}
+
 export function compileDrawnAsset(asset, name = 'drawn') {
   const location = `asset ${id(name, 'asset name')}`;
   fields(asset, ['layers', 'anchors', 'paints'], location);
@@ -264,12 +288,15 @@ export function compileDrawnAsset(asset, name = 'drawn') {
   const byId = new Map();
   const layers = asset.layers.map((entry, index) => {
     const here = `${location}.layers[${index}]`;
-    fields(entry, ['id', 'parent', 'transform', 'shapes', 'clip', 'details', 'drawings'], here);
+    fields(entry, ['id', 'parent', 'transform', 'shapes', 'clip', 'details', 'drawings', 'drawingInterpolation'], here);
     const layerId = id(entry.id, `${here}.id`);
     assert(!byId.has(layerId), here, `duplicate layer "${layerId}"`);
     const clip = entry.clip === undefined ? undefined : addClip(entry.clip, `clip-${layerId}`, `${here}.clip`);
     const details = entry.details === undefined ? '' : compilePaintDetails(entry.details, `${here}.details`, solidColor);
     const base = compileDrawing(entry.shapes, details, clip, paints, here);
+    const interpolation = choice(entry.drawingInterpolation === undefined ? 'hold' : entry.drawingInterpolation,
+      ['hold', 'morph'], `${here}.drawingInterpolation`);
+    const morph = interpolation === 'morph' ? new Map([['default', morphTopology(entry.shapes, entry.clip, here)]]) : undefined;
     const layer = {
       id: layerId,
       parent: entry.parent === undefined ? undefined : id(entry.parent, `${here}.parent`),
@@ -281,8 +308,10 @@ export function compileDrawnAsset(asset, name = 'drawn') {
       layer.drawings = new Map([['default', base]]);
       for (const [drawingId, drawing] of drawings) {
         const label = `${here}.drawings.${id(drawingId, `${here}.drawings`)}`;
+        const morphLabel = `${label} (layer ${layerId})`;
         assert(drawingId !== 'default', label, 'default is reserved for the base drawing');
         fields(drawing, ['shapes', 'clip', 'details'], label);
+        assert(!morph || drawing.details === undefined, `${morphLabel}.details`, 'morph drawings inherit the layer details');
         let drawingClip = clip;
         if (drawing.clip === null) drawingClip = undefined;
         else if (drawing.clip !== undefined) {
@@ -291,7 +320,28 @@ export function compileDrawnAsset(asset, name = 'drawn') {
         const drawingDetails = drawing.details === undefined ? details
           : compilePaintDetails(drawing.details, `${label}.details`, solidColor);
         layer.drawings.set(drawingId, compileDrawing(drawing.shapes, drawingDetails, drawingClip, paints, label));
+        if (morph) {
+          const topology = morphTopology(drawing.shapes, drawing.clip === undefined ? entry.clip : drawing.clip, morphLabel);
+          validateDrawingMorph(morph.get('default'), topology, morphLabel);
+          morph.set(drawingId, topology);
+        }
       }
+    }
+    if (morph) {
+      assert(morph.size > 1, here, 'morph interpolation needs at least one named drawing');
+      layer.blendDrawing = ({ from, to, weight }) => {
+        const start = morph.get(from);
+        const end = morph.get(to);
+        const shapes = start.shapes.map((shape, index) => mixMorphShape(shape, end.shapes[index], weight));
+        const activeClip = start.clip && mixMorphShape(start.clip, end.clip, weight);
+        const clipId = activeClip && `${paintMarker}-morph-clip-${layerId}`;
+        const drawing = compileDrawing(shapes, details, clipId, paints, here);
+        if (activeClip) {
+          const { markup } = compileShape(activeClip, paints, `${here}.clip`, true);
+          drawing.definition = `<clipPath id="${clipId}" clipPathUnits="userSpaceOnUse">${markup}</clipPath>`;
+        }
+        return drawing;
+      };
     }
     byId.set(layerId, layer);
     return layer;
@@ -383,16 +433,22 @@ export function drawDrawnAsset({ compiled, matrices, opacity, drawings }, prefix
   // bounds while leaving the group's compositing and output pixels intact.
   const bounds = viewport ? `<rect x="${viewport.x}" y="${viewport.y}" width="${viewport.width}" height="${viewport.height}" fill="#000" fill-opacity="0"/>` : '';
   const fade = (content, amount) => amount < 1 ? `<g opacity="${amount}">${bounds}${content}</g>` : content;
+  const dynamicDefinitions = [];
   const markup = compiled.layers.map(layer => {
     const { a, b, c, d, x, y, opacity } = matrices.get(layer.id);
-    const drawing = layer.drawings?.get(drawings?.[layer.id]) ?? layer;
-    if (!drawing.runs.length || opacity === 0) return '';
+    if (opacity === 0) return '';
+    const selection = drawings?.[layer.id];
+    const drawing = typeof selection === 'object' && layer.blendDrawing
+      ? layer.blendDrawing(selection) : layer.drawings?.get(selection) ?? layer;
+    if (!drawing.runs.length) return '';
+    if (drawing.definition) dynamicDefinitions.push(drawing.definition);
     const matrix = `matrix(${a} ${b} ${c} ${d} ${x} ${y})`;
     const clip = drawing.clip ? ` clip-path="url(#${drawing.clip.replaceAll(paintMarker, paintPrefix)})"` : '';
     const content = drawing.runs.map(run => fade(
       `<g transform="${matrix}"${clip}>${run.markup.replaceAll(paintMarker, paintPrefix)}</g>`, run.opacity)).join('');
     return fade(content, opacity);
   }).join('');
-  const definitions = compiled.definitions.replaceAll(paintMarker, paintPrefix);
+  const morphDefinitions = dynamicDefinitions.length ? `<defs>${dynamicDefinitions.join('')}</defs>` : '';
+  const definitions = (compiled.definitions + morphDefinitions).replaceAll(paintMarker, paintPrefix);
   return definitions + fade(markup, opacity);
 }

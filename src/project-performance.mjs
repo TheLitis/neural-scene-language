@@ -122,7 +122,15 @@ export function compilePerformance(spec, { stamp, property, duration, drawingCha
       const next = timeline.findIndex(key => key.time > time);
       const layer = drawingChannels.get(channel);
       if (layer) {
-        drawings.push([layer.id, timeline.at(next === -1 ? -1 : next - 1).value]);
+        const from = timeline.at(next === -1 ? -1 : next - 1);
+        const to = timeline[next];
+        let selection = from.value;
+        if (layer.blendDrawing && to && from.value !== to.value) {
+          const weight = to.ease((time - from.time) / (to.time - from.time));
+          if (weight >= 1) selection = to.value;
+          else if (weight > 0) selection = { from: from.value, to: to.value, weight };
+        }
+        drawings.push([layer.id, selection]);
         continue;
       }
       if (next === -1) {
