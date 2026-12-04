@@ -18,7 +18,7 @@ const run = (binary, args) => execFileSync(binary, args, { windowsHide: true, en
 const ffmpeg = args => run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-nostdin', ...args]);
 const writeJson = (file, value) => writeFileSync(file, JSON.stringify(value, null, 2) + '\n', { flag: 'wx' });
 
-function assertVideo(file, width, height, fps, count) {
+export function assertVideo(file, width, height, fps, count) {
   const { streams, frames } = JSON.parse(run('ffprobe', ['-v', 'error', '-show_frames', '-show_streams',
     '-show_entries', 'stream=codec_type,width,height,time_base,avg_frame_rate:frame=best_effort_timestamp', '-of', 'json', file]));
   assert.equal(streams.length, 1, `Expected a silent video at ${file}`);
@@ -94,11 +94,13 @@ async function build(baseline, output) {
   console.log(output);
 }
 
-if (process.argv[2] === '--frames') {
-  const [, , , input, output, first, last] = process.argv;
-  renderRange(input, output, Number(first), Number(last));
-} else {
-  if (process.argv.length !== 4) throw new Error('Usage: node render-performance.mjs BASELINE.mp4 NEW_OUTPUT_DIRECTORY');
-  const [, , baseline, output] = process.argv;
-  await build(resolve(baseline), resolve(output));
+if (process.argv[1] && resolve(process.argv[1]) === script) {
+  if (process.argv[2] === '--frames') {
+    const [, , , input, output, first, last] = process.argv;
+    renderRange(input, output, Number(first), Number(last));
+  } else {
+    if (process.argv.length !== 4) throw new Error('Usage: node render-performance.mjs BASELINE.mp4 NEW_OUTPUT_DIRECTORY');
+    const [, , baseline, output] = process.argv;
+    await build(resolve(baseline), resolve(output));
+  }
 }

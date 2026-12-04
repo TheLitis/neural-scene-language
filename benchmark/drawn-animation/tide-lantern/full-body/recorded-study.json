@@ -1,0 +1,573 @@
+{
+  "original": {
+    "samples": 133,
+    "neutral": {
+      "crown": {
+        "x": 329.30207825861964,
+        "y": 119.26074765687146
+      },
+      "chin": {
+        "x": 341.81032160011364,
+        "y": 167.50436872235503
+      },
+      "eye": {
+        "x": 338.21559784354594,
+        "y": 145.30226102704898
+      },
+      "shoulder": {
+        "x": 342.8291519693554,
+        "y": 190.39994495019914
+      },
+      "chest": {
+        "x": 325.3256213650155,
+        "y": 219.0988372003007
+      },
+      "pelvis": {
+        "x": 319,
+        "y": 295
+      },
+      "rearHip": {
+        "x": 299,
+        "y": 299
+      },
+      "rearKnee": {
+        "x": 307.3753319414395,
+        "y": 386.6005354713697
+      },
+      "rearAnkle": {
+        "x": 262.00000000000006,
+        "y": 462
+      },
+      "rearBoot": {
+        "ankle": {
+          "x": 262,
+          "y": 462
+        },
+        "sole": {
+          "x": 273,
+          "y": 476
+        },
+        "toe": {
+          "x": 290,
+          "y": 476
+        },
+        "heel": {
+          "x": 253,
+          "y": 476
+        }
+      },
+      "rearToe": {
+        "x": 290,
+        "y": 476
+      },
+      "nearHip": {
+        "x": 333,
+        "y": 297
+      },
+      "nearKnee": {
+        "x": 367.38978406059044,
+        "y": 378.0021157270967
+      },
+      "nearAnkle": {
+        "x": 368,
+        "y": 466
+      },
+      "nearBoot": {
+        "ankle": {
+          "x": 368,
+          "y": 466
+        },
+        "sole": {
+          "x": 379,
+          "y": 480
+        },
+        "toe": {
+          "x": 398,
+          "y": 480
+        },
+        "heel": {
+          "x": 359,
+          "y": 480
+        }
+      },
+      "nearSole": {
+        "x": 379,
+        "y": 480
+      },
+      "upper": {
+        "x": 342.8291519693554,
+        "y": 190.39994495019914
+      },
+      "elbow": {
+        "x": 351.5024196211867,
+        "y": 252.1134509941738
+      },
+      "wrist": {
+        "x": 376.38378955587154,
+        "y": 313.6970026144998
+      },
+      "grasp": {
+        "x": 384.4080827629702,
+        "y": 327.05166915943875
+      },
+      "farShoulder": {
+        "x": 291.81946710994214,
+        "y": 190.5097199170541
+      },
+      "farElbow": {
+        "x": 275.68986421915304,
+        "y": 250.70621741138882
+      },
+      "farWrist": {
+        "x": 269.90097978585356,
+        "y": 316.87346925864256
+      },
+      "farPalm": {
+        "x": 268.1644980091843,
+        "y": 326.7215467887646
+      },
+      "nearHandDrawing": "default",
+      "farHandDrawing": "default",
+      "ring": {
+        "x": 448,
+        "y": 340
+      }
+    },
+    "proportions": {
+      "crownToNearSole": 360.73925234312856,
+      "crownToChin": 49.83877130307285,
+      "upperArm": 62.32,
+      "forearm": 66.42,
+      "legLinks": [
+        88,
+        88
+      ]
+    },
+    "events": {
+      "lookDown": 0.46,
+      "grip": 1.16,
+      "lift": 2.56,
+      "ignite": 2.96
+    },
+    "visibility": [
+      {
+        "id": "nearFoot",
+        "target": "frontBoot.sole",
+        "samples": 127,
+        "minMargin": 58.799999999999955,
+        "minOpacity": 1,
+        "maxCoverage": 0
+      },
+      {
+        "id": "farFoot",
+        "target": "backBoot.toe",
+        "samples": 127,
+        "minMargin": 63.59999999999991,
+        "minOpacity": 1,
+        "maxCoverage": 0
+      },
+      {
+        "id": "wholeHead",
+        "target": "keeper.crown",
+        "samples": 127,
+        "minMargin": 48.31289718824572,
+        "minOpacity": 1,
+        "maxCoverage": 0
+      },
+      {
+        "id": "freeHandRead",
+        "target": "keeper.farPalm",
+        "samples": 127,
+        "minMargin": 223.20096649501096,
+        "minOpacity": 1,
+        "maxCoverage": 0,
+        "minInk": 1
+      },
+      {
+        "id": "graspRead",
+        "target": "keeper.grasp",
+        "samples": 100,
+        "minMargin": 200.7999999999999,
+        "minOpacity": 1,
+        "maxCoverage": 0,
+        "minInk": 1
+      }
+    ],
+    "handExposures": {
+      "near": [
+        {
+          "start": 0,
+          "end": 1.05,
+          "kind": "hold",
+          "drawing": "default"
+        },
+        {
+          "start": 1.05,
+          "end": 1.16,
+          "kind": "hold",
+          "drawing": "hook"
+        },
+        {
+          "start": 1.16,
+          "end": 5.25,
+          "kind": "hold",
+          "drawing": "clasp"
+        }
+      ],
+      "far": [
+        {
+          "start": 0,
+          "end": 5.25,
+          "kind": "hold",
+          "drawing": "default"
+        }
+      ]
+    },
+    "supportError": 8.038873388460929e-14,
+    "ankleJoinError": 8.038873388460929e-14,
+    "graspError": 1.1368683772161603e-13,
+    "upperArmLengthError": 4.263256414560601e-14,
+    "forearmLengthError": 7.105427357601002e-14,
+    "legLengthError": 5.684341886080802e-14,
+    "farUpperArmLengthError": 2.842170943040401e-14,
+    "farForearmLengthError": 4.263256414560601e-14,
+    "shoulderError": 0,
+    "farShoulderError": 0,
+    "wristJoinError": 8.038873388460929e-14,
+    "farWristJoinError": 0,
+    "farPalmError": 0,
+    "pelvisDrop": 41,
+    "pelvisTravel": 55.90169943749474,
+    "stanceMargin": 11,
+    "graspSamples": 103,
+    "rearHeelRise": 23.78314155840195,
+    "rearAnkleDorsiflexion": 43.63311054779706,
+    "rearKneeFlexion": {
+      "min": 36.50083994966589,
+      "max": 91.64735926328156
+    },
+    "nearKneeFlexion": {
+      "min": 22.606543513848596,
+      "max": 86.65016574238811
+    },
+    "nearElbowFlexion": {
+      "min": 13.999999999999998,
+      "max": 105.28309325400689
+    },
+    "farElbowFlexion": {
+      "min": 9.999999999999996,
+      "max": 26.91358024691359
+    },
+    "nearElbowTurn": {
+      "min": -105.28309325400689,
+      "max": -13.999999999999998
+    },
+    "farElbowTurn": {
+      "min": -26.91358024691359,
+      "max": -9.999999999999996
+    },
+    "projectedHandSeparation": {
+      "min": 98.98046789628488,
+      "max": 190.87340263812328
+    },
+    "measurementScope": "Joint angles and hand landmark distances in the 2D drawing plane. Hand shapes may overlap at distinct landmarks."
+  },
+  "revised": {
+    "samples": 133,
+    "neutral": {
+      "crown": {
+        "x": 329.30207825861964,
+        "y": 119.26074765687146
+      },
+      "chin": {
+        "x": 341.81032160011364,
+        "y": 167.50436872235503
+      },
+      "eye": {
+        "x": 338.21559784354594,
+        "y": 145.30226102704898
+      },
+      "shoulder": {
+        "x": 342.8291519693554,
+        "y": 190.39994495019914
+      },
+      "chest": {
+        "x": 325.3256213650155,
+        "y": 219.0988372003007
+      },
+      "pelvis": {
+        "x": 319,
+        "y": 295
+      },
+      "rearHip": {
+        "x": 299,
+        "y": 299
+      },
+      "rearKnee": {
+        "x": 307.3753319414395,
+        "y": 386.6005354713697
+      },
+      "rearAnkle": {
+        "x": 262.00000000000006,
+        "y": 462
+      },
+      "rearBoot": {
+        "ankle": {
+          "x": 262,
+          "y": 462
+        },
+        "sole": {
+          "x": 273,
+          "y": 476
+        },
+        "toe": {
+          "x": 290,
+          "y": 476
+        },
+        "heel": {
+          "x": 253,
+          "y": 476
+        }
+      },
+      "rearToe": {
+        "x": 290,
+        "y": 476
+      },
+      "nearHip": {
+        "x": 333,
+        "y": 297
+      },
+      "nearKnee": {
+        "x": 367.38978406059044,
+        "y": 378.0021157270967
+      },
+      "nearAnkle": {
+        "x": 368,
+        "y": 466
+      },
+      "nearBoot": {
+        "ankle": {
+          "x": 368,
+          "y": 466
+        },
+        "sole": {
+          "x": 379,
+          "y": 480
+        },
+        "toe": {
+          "x": 398,
+          "y": 480
+        },
+        "heel": {
+          "x": 359,
+          "y": 480
+        }
+      },
+      "nearSole": {
+        "x": 379,
+        "y": 480
+      },
+      "upper": {
+        "x": 342.8291519693554,
+        "y": 190.39994495019914
+      },
+      "elbow": {
+        "x": 351.5024196211867,
+        "y": 252.1134509941738
+      },
+      "wrist": {
+        "x": 376.38378955587154,
+        "y": 313.6970026144998
+      },
+      "grasp": {
+        "x": 384.4080827629702,
+        "y": 327.05166915943875
+      },
+      "farShoulder": {
+        "x": 291.81946710994214,
+        "y": 190.5097199170541
+      },
+      "farElbow": {
+        "x": 275.68986421915304,
+        "y": 250.70621741138882
+      },
+      "farWrist": {
+        "x": 269.90097978585356,
+        "y": 316.87346925864256
+      },
+      "farPalm": {
+        "x": 268.1644980091843,
+        "y": 326.7215467887646
+      },
+      "nearHandDrawing": "default",
+      "farHandDrawing": "default",
+      "ring": {
+        "x": 448,
+        "y": 340
+      }
+    },
+    "proportions": {
+      "crownToNearSole": 360.73925234312856,
+      "crownToChin": 49.83877130307285,
+      "upperArm": 62.32,
+      "forearm": 66.42,
+      "legLinks": [
+        88,
+        88
+      ]
+    },
+    "events": {
+      "lookDown": 0.46,
+      "grip": 1.16,
+      "lift": 2.84,
+      "ignite": 3.22
+    },
+    "visibility": [
+      {
+        "id": "nearFoot",
+        "target": "frontBoot.sole",
+        "samples": 127,
+        "minMargin": 58.799999999999955,
+        "minOpacity": 1,
+        "maxCoverage": 0
+      },
+      {
+        "id": "farFoot",
+        "target": "backBoot.toe",
+        "samples": 127,
+        "minMargin": 63.59999999999991,
+        "minOpacity": 1,
+        "maxCoverage": 0
+      },
+      {
+        "id": "wholeHead",
+        "target": "keeper.crown",
+        "samples": 127,
+        "minMargin": 48.31289718824572,
+        "minOpacity": 1,
+        "maxCoverage": 0
+      },
+      {
+        "id": "freeHandRead",
+        "target": "keeper.farPalm",
+        "samples": 127,
+        "minMargin": 223.17584257311427,
+        "minOpacity": 1,
+        "maxCoverage": 0,
+        "minInk": 1
+      },
+      {
+        "id": "graspRead",
+        "target": "keeper.grasp",
+        "samples": 100,
+        "minMargin": 192.3999999999999,
+        "minOpacity": 1,
+        "maxCoverage": 0,
+        "minInk": 1
+      }
+    ],
+    "handExposures": {
+      "near": [
+        {
+          "start": 0,
+          "end": 1.05,
+          "kind": "hold",
+          "drawing": "default"
+        },
+        {
+          "start": 1.05,
+          "end": 1.16,
+          "kind": "hold",
+          "drawing": "hook"
+        },
+        {
+          "start": 1.16,
+          "end": 5.25,
+          "kind": "hold",
+          "drawing": "clasp"
+        }
+      ],
+      "far": [
+        {
+          "start": 0,
+          "end": 5.25,
+          "kind": "hold",
+          "drawing": "default"
+        }
+      ]
+    },
+    "supportError": 8.038873388460929e-14,
+    "ankleJoinError": 8.038873388460929e-14,
+    "graspError": 1.2710574864626038e-13,
+    "upperArmLengthError": 4.263256414560601e-14,
+    "forearmLengthError": 7.105427357601002e-14,
+    "legLengthError": 4.263256414560601e-14,
+    "farUpperArmLengthError": 4.973799150320701e-14,
+    "farForearmLengthError": 4.263256414560601e-14,
+    "shoulderError": 0,
+    "farShoulderError": 0,
+    "wristJoinError": 8.038873388460929e-14,
+    "farWristJoinError": 0,
+    "farPalmError": 0,
+    "pelvisDrop": 41,
+    "pelvisTravel": 55.90169943749474,
+    "stanceMargin": 11,
+    "graspSamples": 103,
+    "rearHeelRise": 23.78314155840195,
+    "rearAnkleDorsiflexion": 43.63311054779706,
+    "rearKneeFlexion": {
+      "min": 36.50083994966589,
+      "max": 91.64735926328156
+    },
+    "nearKneeFlexion": {
+      "min": 22.606543513848596,
+      "max": 86.65016574238811
+    },
+    "nearElbowFlexion": {
+      "min": 13.999999999999998,
+      "max": 98.21962976225475
+    },
+    "farElbowFlexion": {
+      "min": 9.999999999999996,
+      "max": 26.99864969135803
+    },
+    "nearElbowTurn": {
+      "min": -98.21962976225475,
+      "max": -13.999999999999998
+    },
+    "farElbowTurn": {
+      "min": -26.99864969135803,
+      "max": -9.999999999999996
+    },
+    "projectedHandSeparation": {
+      "min": 98.98046789628488,
+      "max": 204.7355208100851
+    },
+    "measurementScope": "Joint angles and hand landmark distances in the 2D drawing plane. Hand shapes may overlap at distinct landmarks."
+  },
+  "handClearance": {
+    "original": {
+      "id": "freeHandRead",
+      "target": "keeper.farPalm",
+      "samples": 127,
+      "minMargin": 223.20096649501096,
+      "minOpacity": 1,
+      "maxCoverage": 0.07209653092006033,
+      "minInk": 0.9279034690799397
+    },
+    "revised": {
+      "id": "freeHandRead",
+      "target": "keeper.farPalm",
+      "samples": 127,
+      "minMargin": 223.17584257311427,
+      "minOpacity": 1,
+      "maxCoverage": 0.07209653092006033,
+      "minInk": 0.9279034690799397
+    }
+  },
+  "conflicts": {
+    "hand": "Contact lanternHold at 5.25000s: target is outside the chain reach",
+    "stance": "Contact farBoot at 0.00000s: target is outside the chain reach",
+    "preservedAcceptedProject": true
+  }
+}

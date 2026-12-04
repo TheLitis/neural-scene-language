@@ -1,5 +1,7 @@
 # The Tide Lantern
 
+[Full-figure anatomy and stance study](full-body/README.md)
+
 An original 5.25-second coastal scene drawn in code at 960 × 540 and rendered at 24 fps. The keeper lifts a cold lantern off a wet ledge. It lights in her hand and the glow reaches her and the stone. The staging uses a large, quiet sea behind the figure, a dark wool silhouette, warm reflected light on skin, and a brighter light inside the glass.
 
 ## What changed in the artwork
