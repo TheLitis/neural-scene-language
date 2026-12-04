@@ -495,19 +495,23 @@ export function compileProject(source) {
   }
   const visibility = checkVisibility(visibilityChecks, evaluateFrame, { width, height, fps });
 
-  function svg(time, prefix = 'frame') {
-    const { viewport, drawn, lighting: effects } = frame(time);
+  function svgFrame({ viewport, drawn, lighting: effects }, prefix = 'frame', { actor: selectedActor, layer, pass } = {}) {
     const boxHeight = viewport.width * aspect;
     const viewBox = `${viewport.x} ${viewport.y} ${viewport.width} ${boxHeight}`;
     const fields = `x="${viewport.x}" y="${viewport.y}" width="${viewport.width}" height="${boxHeight}"`;
     const bounds = { ...viewport, height: boxHeight };
-    const artwork = drawn.map(([actor, pose], index) =>
-      drawDrawnAsset(pose, `${prefix}-actor${index}`, bounds, effects?.get(actor))).join('');
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${viewBox}"><rect ${fields} fill="${background}"/>${artwork}</svg>`;
+    const artwork = drawn.map(([actor, pose], index) => selectedActor !== undefined && actor !== selectedActor ? ''
+      : drawDrawnAsset(pose, `${prefix}-actor${index}`, bounds, effects?.get(actor), { layer, pass })).join('');
+    const backdrop = selectedActor === undefined && pass === undefined ? `<rect ${fields} fill="${background}"/>` : '';
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${viewBox}">${backdrop}${artwork}</svg>`;
+  }
+
+  function svg(time, prefix = 'frame') {
+    return svgFrame(frame(time), prefix);
   }
 
   return {
-    width, height, fps, duration, frame, svg,
+    width, height, fps, duration, frame, svg, svgFrame,
     inspect: () => ({
       width, height, fps, duration,
       events: Object.fromEntries([...events].map(([id, value]) => [id, q.toNumber(value)])),
@@ -543,6 +547,11 @@ export function patchProject(current, edit) {
       case 'setAsset':
         Object.defineProperty(project.assets, id, { value, enumerable: true, configurable: true, writable: true });
         break;
+      case 'insertShape':
+      case 'replaceShape':
+      case 'removeShape':
+        patchDrawingShapes(project.assets, command);
+        break;
       case 'setActor':
       case 'setShot': {
         const target = op === 'setActor' ? project.actors : project.shots;
@@ -557,4 +566,29 @@ export function patchProject(current, edit) {
   }
   const scene = compileProject(project);
   return { revision: current.revision + 1, project: structuredClone(project), scene };
+}
+
+function patchDrawingShapes(assets, { op, id, layer: layerId, drawing = 'default', index, value }) {
+  name(layerId, 'Patch layer');
+  name(drawing, 'Patch drawing');
+  assert(Object.hasOwn(assets, id), `Unknown asset ${id}`);
+  const asset = object(assets[id], `Asset ${id}`);
+  const layers = list(asset.layers, `Asset ${id} layers`);
+  const layerIndex = layers.findIndex(layer => layer?.id === layerId);
+  assert(layerIndex !== -1, `Unknown layer ${id}.${layerId}`);
+  const layer = layers[layerIndex];
+  const base = drawing === 'default';
+  const location = `${id}.${layerId}.${drawing}`;
+  assert(base || (layer.drawings && Object.hasOwn(layer.drawings, drawing)), `Unknown drawing ${location}`);
+  const target = base ? layer : object(layer.drawings[drawing], `Drawing ${location}`);
+  const shapes = list(target.shapes, `Drawing ${location} shapes`);
+  assert(Number.isSafeInteger(index) && index >= 0, 'Patch shape index must be a nonnegative integer');
+  const insert = op === 'insertShape';
+  assert(insert ? index <= shapes.length : Object.hasOwn(shapes, index),
+    `Shape index ${index} is out of range for ${location}`);
+
+  const replacement = op === 'removeShape' ? [] : [object(value, `Patch shape for ${location}`)];
+  const updated = { ...target, shapes: shapes.toSpliced(index, insert ? 0 : 1, ...replacement) };
+  const updatedLayer = base ? updated : { ...layer, drawings: { ...layer.drawings, [drawing]: updated } };
+  assets[id] = { ...asset, layers: layers.with(layerIndex, updatedLayer) };
 }

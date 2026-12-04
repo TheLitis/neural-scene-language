@@ -1,0 +1,52 @@
+The attached images are the actual full still and a crop around the hand and cup, rendered from the same NSL project at 0 seconds. Look at both before editing.
+
+Make one small visual retake. Improve the read of the fingers pressing against the pale cup with subtle, localized contact shading on the ceramic directly beside the finger edges. Keep the existing lighting, grain, silhouettes, and illustration style. Touch only the existing held.gripShadow layer. It is clipped to the ceramic and drawn below the hand.
+
+The crop starts at full-frame (145, 90), with no change to scene coordinates. The held actor moves everything by y = -7, so full-frame y equals asset y minus 7. The layer shapes use asset coordinates. The shape order is back to front.
+
+Use only the two images and the context below. Do not call tools, read files, or retrieve additional material.
+
+Return exactly one JSON object with "observation" (one short sentence about the overlap visible in the actual images) and "patch" (the NSL patch). If the images are missing, use an observation to say so and set patch to null.
+
+The patch has the form {"revision":0,"ops":[...]} with one to three sequential operations. Each operation has "op" ("insertShape", "replaceShape", or "removeShape"), "id":"held", "layer":"gripShadow", and integer "index" (zero-based; for insertion, insert before that index, and the length means append). Supply "value" for insertion or replacement, and omit it for removal. Use only inline path values with "type":"path", "d" (standard SVG path data), "fill" (a hex color or "none"), and optional "opacity" (0 to 1). Optional "stroke", "strokeWidth", and "strokeLinecap" fields are supported. Omit the drawing field for this layer. All other project content is fixed.
+
+{
+  "canvas": {
+    "width": 384,
+    "height": 256
+  },
+  "crop": {
+    "x": 145,
+    "y": 90,
+    "width": 112,
+    "height": 86
+  },
+  "actorTransform": {
+    "y": -7
+  },
+  "layerOrder": [
+    "handle",
+    "ceramic",
+    "gripShadow",
+    "hand",
+    "sleeve",
+    "wrist"
+  ],
+  "editableLayer": {
+    "id": "gripShadow",
+    "shapes": [
+      {
+        "type": "path",
+        "d": "M206 106 Q215 117 205 125 C190 124 175 128 174 134 Q173 138 178 140 Q166 143 173 150 L182 155 Q177 159 188 166 L197 171 211 167 214 117Z",
+        "fill": "#72513f",
+        "opacity": 0.48
+      }
+    ],
+    "clip": {
+      "type": "path",
+      "d": "M123 89 C123 80 142 74 165 74 C189 74 209 81 208 90 L201 154 Q199 171 189 175 C178 181 149 180 140 175 Q131 170 130 157Z"
+    },
+    "details": []
+  },
+  "handSilhouetteInAssetCoordinates": "M268 131 C255 126 245 126 236 120 C228 115 222 108 212 104 C204 101 199 105 202 111 C207 117 217 121 219 127 C211 126 198 127 182 127 C172 126 171 134 179 138 C169 138 167 146 176 150 L182 152 C175 154 177 160 184 163 L195 165 C193 170 201 175 210 175 C223 178 234 169 245 168 L257 173Z"
+}

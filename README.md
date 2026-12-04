@@ -70,7 +70,7 @@ NSL is an experimental 2D prototype. The studies evaluate authoring, edit reliab
 
 ## Documentation
 
-The [2D project profile](NSL-project.md) adds layered artwork, articulated actors, camera cuts, and revisioned edits over an entire episode.
+The [2D project profile](NSL-project.md) adds layered artwork, articulated actors, camera cuts, and revisioned edits over an entire episode. Its [drawing review workflow](NSL-project.md#reviewing-and-refining-a-drawing) exports image views for an author to inspect and accepts patches to individual shapes in a layer.
 
 - [NSL 0.1 language draft](NSL-0.1-draft.md)
 - [Components and interval constraints](NSL-components-and-intervals.md)

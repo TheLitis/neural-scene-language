@@ -1,0 +1,90 @@
+[
+  {
+    "model": "gpt-6-luna",
+    "effort": "high",
+    "deadlineMs": null,
+    "usage": {
+      "input_tokens": 17199,
+      "cached_input_tokens": 7040,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1378,
+      "reasoning_output_tokens": 1101
+    },
+    "elapsedMs": 33261,
+    "codexVersion": "codex-cli 0.171.0-alpha.13.2",
+    "exitCode": 0,
+    "promptSha256": "6fa735a8ea4a6580c9ebd5211ad7e459d219a7a587de89fa8bf1a37fbff14e5b",
+    "images": {
+      "baseline/review/frame.png": "7860e827781b140a2775f36f28820680ba5b84120dd4e7cd7a0576ad0a7e6df3",
+      "baseline/review/crop.png": "4484deec98b158287075977011e64ba81de10f4b70379b797a713c64743ec9f5"
+    },
+    "patchSha256": "dd842c8b40952582395735a170f0e743d9917805b3767672f08fe6013fba45c8",
+    "shapeCountBefore": 1,
+    "shapeCountAfter": 4,
+    "targetShapeListOnly": true,
+    "stalePatchLeftProjectUnchanged": true,
+    "repeatBaselineChangedPixels": 0,
+    "metrics": {
+      "width": 384,
+      "height": 256,
+      "changed": 123,
+      "changedPercent": 0.1251220703125,
+      "outsideCrop": 0,
+      "changedBounds": {
+        "minX": 168,
+        "minY": 119,
+        "maxX": 185,
+        "maxY": 156
+      },
+      "meanChangedPixelChannelDelta": 11.64769647696477,
+      "maxChannelDelta": 26,
+      "darker": 123,
+      "lighter": 0
+    },
+    "afterFrameSha256": "48a02dd614f751317086c8b9d80cfc5b7862b06781f2c0299cad8643b9e203bb"
+  },
+  {
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "deadlineMs": null,
+    "usage": {
+      "input_tokens": 19308,
+      "cached_input_tokens": 13696,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1465,
+      "reasoning_output_tokens": 988
+    },
+    "elapsedMs": 36408,
+    "codexVersion": "codex-cli 0.171.0-alpha.13.2",
+    "exitCode": 0,
+    "promptSha256": "6fa735a8ea4a6580c9ebd5211ad7e459d219a7a587de89fa8bf1a37fbff14e5b",
+    "images": {
+      "baseline/review/frame.png": "7860e827781b140a2775f36f28820680ba5b84120dd4e7cd7a0576ad0a7e6df3",
+      "baseline/review/crop.png": "4484deec98b158287075977011e64ba81de10f4b70379b797a713c64743ec9f5"
+    },
+    "patchSha256": "611fe6cd7f3694f349465223c46e2b13c6abf4b8f4984036902a9393bf82d6b0",
+    "shapeCountBefore": 1,
+    "shapeCountAfter": 2,
+    "targetShapeListOnly": true,
+    "stalePatchLeftProjectUnchanged": true,
+    "repeatBaselineChangedPixels": 0,
+    "metrics": {
+      "width": 384,
+      "height": 256,
+      "changed": 314,
+      "changedPercent": 0.31941731770833337,
+      "outsideCrop": 0,
+      "changedBounds": {
+        "minX": 168,
+        "minY": 95,
+        "maxX": 205,
+        "maxY": 162
+      },
+      "meanChangedPixelChannelDelta": 11.140127388535031,
+      "maxChannelDelta": 44,
+      "darker": 192,
+      "lighter": 122
+    },
+    "afterFrameSha256": "6e7e3b4a34c96bd82b49dad35fa614d644ef2da2ca7edefb52dc4973936aaedc"
+  }
+]

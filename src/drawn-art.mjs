@@ -224,7 +224,8 @@ function compileShape(shape, paints, location, clipping = false) {
     fields(shape, clipping ? ['type', 'points', 'closed'] : ['type', 'points', 'closed', 'fill', 'opacity'], location);
     const d = compileBrushPath(shape.points, shape.closed, location);
     const paint = clipping ? {} : { fill: shape.fill, opacity: shape.opacity };
-    return compileShape({ type: 'path', d, fillRule: 'nonzero', ...paint }, paints, location, clipping);
+    const { markup, opacity, fill } = compileShape({ type: 'path', d, fillRule: 'nonzero', ...paint }, paints, location, clipping);
+    return { markup, opacity, ink: fill };
   }
   choice(type, Object.keys(geometry), `${location}.type`);
   const properties = geometry[type];
@@ -239,29 +240,48 @@ function compileShape(shape, paints, location, clipping = false) {
     else if (kind === 'points') markup += attribute(field, points(value, here, type === 'polygon' ? 3 : 2));
     else markup += attribute(field, number(value, here, kind.startsWith('size') ? 0 : -Infinity));
   }
+  const attributes = [];
   for (const field of styles) {
     if (field !== 'opacity' && shape[field] !== undefined) {
       const name = clipping ? 'clip-rule' : styleAttributes[field];
-      markup += attribute(name, shapeStyle(field, shape[field], paints, `${location}.${field}`));
+      attributes.push([field, attribute(name, shapeStyle(field, shape[field], paints, `${location}.${field}`))]);
     }
   }
-  return { markup: `${markup}/>`, opacity: number(shape.opacity ?? 1, `${location}.opacity`, 0, 1) };
+  const full = `${markup}${attributes.map(([, value]) => value).join('')}/>`;
+  const opacity = number(shape.opacity ?? 1, `${location}.opacity`, 0, 1);
+  if (clipping) return { markup: full, opacity };
+  const hasFill = type !== 'line' && shape.fill?.toLowerCase() !== 'none' && shape.fillOpacity !== 0;
+  const hasStroke = shape.stroke !== undefined && shape.stroke.toLowerCase() !== 'none' &&
+    shape.strokeWidth !== 0 && shape.strokeOpacity !== 0;
+  if (hasFill && hasStroke) {
+    const without = field => `${markup}${attributes.filter(([key]) => key !== field)
+      .map(([, value]) => value).join('')} ${field}="none"/>`;
+    return { markup: full, opacity, fill: without('stroke'), ink: without('fill') };
+  }
+  return { markup: full, opacity, fill: hasFill ? full : undefined, ink: hasStroke ? full : undefined };
+}
+
+function addRun(runs, markup, opacity) {
+  if (!markup || opacity === 0) return;
+  const previous = runs.at(-1);
+  if (opacity === 1 && previous?.opacity === 1) previous.markup += markup;
+  else runs.push({ markup, opacity });
 }
 
 function compileDrawing(shapes, details, clip, paints, location) {
   assert(Array.isArray(shapes), `${location}.shapes`, 'expected an array of shapes');
   const runs = [];
+  const ink = [];
+  const paint = [];
   for (const [index, shape] of shapes.entries()) {
-    const compiled = compileShape(shape, paints, `${location}.shapes[${index}]`);
-    const previous = runs.at(-1);
-    if (compiled.opacity === 0) continue;
-    if (compiled.opacity === 1 && previous?.opacity === 1) previous.markup += compiled.markup;
-    else runs.push(compiled);
+    const { markup, opacity, fill, ink: stroke } = compileShape(shape, paints, `${location}.shapes[${index}]`);
+    addRun(runs, markup, opacity);
+    addRun(ink, stroke, opacity);
+    addRun(paint, fill, opacity);
   }
-  const previous = runs.at(-1);
-  if (details && previous?.opacity === 1) previous.markup += details;
-  else if (details) runs.push({ markup: details, opacity: 1 });
-  return { runs, clip };
+  addRun(runs, details, 1);
+  addRun(paint, details, 1);
+  return { runs, passes: { ink, paint }, shapeCount: shapes.length, clip };
 }
 
 function morphTopology(shapes, clip, label) {
@@ -464,10 +484,12 @@ function illuminateLayer(paint, lights, viewport, prefix, definitions) {
   return `<g filter="url(#${filter})">${paint}</g>`;
 }
 
-export function drawDrawnAsset({ compiled, matrices, opacity, drawings }, prefix = compiled.id, viewport, lighting) {
+export function drawDrawnAsset({ compiled, matrices, opacity, drawings }, prefix = compiled.id, viewport, lighting,
+    { layer: selectedLayer, pass, clipHasPaint } = {}) {
   id(prefix, 'drawing prefix');
   if (opacity === 0) return '';
   const paintPrefix = `p${prefix.length}-${prefix}-`;
+  const paintDefinitions = compiled.definitions.replaceAll(paintMarker, paintPrefix);
   // Resvg 2.6.2 aborts when an isolated opacity group's bounds do not
   // intersect its raster buffer. A transparent in-view rect contributes
   // bounds while leaving the group's compositing and output pixels intact.
@@ -475,22 +497,26 @@ export function drawDrawnAsset({ compiled, matrices, opacity, drawings }, prefix
   const fade = (content, amount) => amount < 1 ? `<g opacity="${amount}">${bounds}${content}</g>` : content;
   const dynamicDefinitions = [];
   const markup = compiled.layers.map(layer => {
+    if (selectedLayer !== undefined && layer.id !== selectedLayer) return '';
     const { a, b, c, d, x, y, opacity } = matrices.get(layer.id);
     if (opacity === 0) return '';
     const selection = drawings?.[layer.id];
     const drawing = typeof selection === 'object' && layer.blendDrawing
       ? layer.blendDrawing(selection) : layer.drawings?.get(selection) ?? layer;
-    if (!drawing.runs.length) return '';
+    const runs = pass === undefined ? drawing.runs : drawing.passes[pass];
+    if (!runs.length) return '';
     if (drawing.definition) dynamicDefinitions.push(drawing.definition.replaceAll(paintMarker, paintPrefix));
     const matrix = `matrix(${a} ${b} ${c} ${d} ${x} ${y})`;
     const clip = drawing.clip ? ` clip-path="url(#${drawing.clip.replaceAll(paintMarker, paintPrefix)})"` : '';
-    const content = drawing.runs.map(run => fade(
-      `<g transform="${matrix}"${clip}>${run.markup.replaceAll(paintMarker, paintPrefix)}</g>`, run.opacity)).join('');
+    const content = runs.map(run => {
+      const paint = run.markup.replaceAll(paintMarker, paintPrefix);
+      if (clip && clipHasPaint && !clipHasPaint(`${paintDefinitions}<g transform="${matrix}">${paint}</g>`)) return '';
+      return fade(`<g transform="${matrix}"${clip}>${paint}</g>`, run.opacity);
+    }).join('');
     const effects = lighting?.get(layer.id);
     const lit = illuminateLayer(content, effects, viewport, `${paintPrefix}-light-${layer.id.length}-${layer.id}`, dynamicDefinitions);
     return fade(lit, opacity);
   }).join('');
   const dynamic = dynamicDefinitions.length ? `<defs>${dynamicDefinitions.join('')}</defs>` : '';
-  const definitions = compiled.definitions.replaceAll(paintMarker, paintPrefix) + dynamic;
-  return definitions + fade(markup, opacity);
+  return paintDefinitions + dynamic + fade(markup, opacity);
 }

@@ -137,3 +137,34 @@ test('project patches protect visible action without mutating the accepted proje
   assert.equal(accepted.revision, 1);
   assert.equal(accepted.scene.inspect().visibility[0].minMargin, 45);
 });
+
+test('a shape edit moving clipped paint outside the aperture reports zero ink and rolls back', () => {
+  const project = {
+    width: 100, height: 100, fps: 4, duration: 1,
+    events: {},
+    shots: [{ id: 'wide', start: 0 }],
+    assets: {
+      subject: {
+        layers: [{
+          id: 'base',
+          shapes: [rectangle(-4, -4, 8, 8)],
+          clip: { type: 'rect', x: -8, y: -8, width: 40, height: 16 },
+        }],
+        anchors: { hand: { layer: 'base', x: 0, y: 0 } },
+      },
+    },
+    actors: [{ id: 'subject', asset: 'subject', transform: { x: 50, y: 50, rotation: 30 } }],
+    visibility: [{ ...rule, end: rule.start, minInk: 0.9 }],
+  };
+  const state = { revision: 0, project };
+  for (const radius of [0, 1]) {
+    project.visibility[0].radius = radius;
+    const snapshot = structuredClone(state);
+    assert.equal(compileProject(project).inspect().visibility[0].minInk, 1);
+    assert.throws(() => patchProject(state, {
+      revision: 0,
+      ops: [{ op: 'replaceShape', id: 'subject', layer: 'base', index: 0, value: rectangle(16, -4, 8, 8) }],
+    }), /target ink 0\.000 is below 0\.9/);
+    assert.deepEqual(state, snapshot);
+  }
+});

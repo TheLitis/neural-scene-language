@@ -1,16 +1,18 @@
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { parseArgs } from 'node:util';
 import { exportScene } from './export.mjs';
 import { compileProject, patchProject } from './project.mjs';
+import { renderProjectReview } from './project-review.mjs';
 import { rational as q } from './rational.mjs';
 import { renderPng } from './render.mjs';
 
 export const projectUsage = `node src/cli.mjs project init SOURCE.json PROJECT.json
 node src/cli.mjs project inspect PROJECT.json
 node src/cli.mjs project apply PROJECT.json PATCH.json
-node src/cli.mjs project preview PROJECT.json OUTPUT [--time SEC | --times SEC,SEC,... | --range FROM,TO]`;
+node src/cli.mjs project preview PROJECT.json OUTPUT [--time SEC | --times SEC,SEC,... | --range FROM,TO]
+node src/cli.mjs project review PROJECT.json NEW_DIRECTORY [--time SEC] [--crop X,Y,WIDTH,HEIGHT] [--layer ACTOR.LAYER]`;
 
 const load = path => JSON.parse(readFileSync(path, 'utf8'));
 
@@ -54,6 +56,43 @@ function parseTimes(input, max) {
   return values;
 }
 
+function parseCrop(input) {
+  if (input === undefined) return undefined;
+  const coordinates = input.split(',').map(part => part.trim() ? Number(part) : NaN);
+  if (coordinates.length !== 4 || !coordinates.every(Number.isSafeInteger)) {
+    throw new Error('--crop requires X,Y,WIDTH,HEIGHT in output pixels');
+  }
+  const [x, y, width, height] = coordinates;
+  return { x, y, width, height };
+}
+
+function writeReview(output, revision, scene, options) {
+  const { images, view } = renderProjectReview(scene, options);
+  const target = resolve(output);
+  mkdirSync(dirname(target), { recursive: true });
+  mkdirSync(target);
+  const created = [];
+  try {
+    function write(name, contents) {
+      const path = join(target, name);
+      const descriptor = openSync(path, 'wx');
+      created.push(path);
+      try {
+        writeFileSync(descriptor, contents);
+      } finally {
+        closeSync(descriptor);
+      }
+    }
+    for (const [name, png] of Object.entries(images)) write(name, png);
+    write('manifest.json', JSON.stringify({ revision, ...view, images: Object.keys(images) }, null, 2) + '\n');
+  } catch (error) {
+    for (const path of created) unlinkSync(path);
+    rmdirSync(target);
+    throw error;
+  }
+  console.log(target);
+}
+
 export function projectSheet(scene, times, { rasterPanels = false } = {}) {
   if (!times.length || times.length > 24) throw new Error('A contact sheet needs 1 to 24 frames');
   const cellWidth = 480;
@@ -94,14 +133,18 @@ export function runProjectCli(args) {
   const { positionals, values } = parseArgs({
     args, allowPositionals: true,
     options: { help: { type: 'boolean', short: 'h' }, time: { type: 'string' },
-      times: { type: 'string' }, range: { type: 'string' } },
+      times: { type: 'string' }, range: { type: 'string' }, crop: { type: 'string' }, layer: { type: 'string' } },
   });
   if (values.help) return console.log(projectUsage);
   const [action, input, output] = positionals;
-  const options = Object.keys(values).length;
-  if (!['init', 'inspect', 'apply', 'preview'].includes(action) ||
+  const options = Object.keys(values);
+  const allowed = action === 'preview' ? ['time', 'times', 'range']
+    : action === 'review' ? ['time', 'crop', 'layer'] : [];
+  if (!['init', 'inspect', 'apply', 'preview', 'review'].includes(action) ||
       positionals.length !== (action === 'inspect' ? 2 : 3) ||
-      options > 1 || (action !== 'preview' && options)) throw new Error(projectUsage);
+      options.some(option => !allowed.includes(option)) || (action === 'preview' && options.length > 1)) {
+    throw new Error(projectUsage);
+  }
   if (action === 'init') {
     const project = load(input);
     return update(output, path => {
@@ -116,6 +159,13 @@ export function runProjectCli(args) {
   const record = state(input);
   const scene = compileProject(record.project);
   if (action === 'inspect') return console.log(JSON.stringify({ revision: record.revision, ...scene.inspect() }, null, 2));
+  if (action === 'review') {
+    const times = values.time === undefined ? [0] : parseTimes(values.time, scene.duration);
+    if (times.length !== 1) throw new Error('--time requires a single timestamp');
+    return writeReview(output, record.revision, scene, {
+      time: times[0], crop: parseCrop(values.crop), layer: values.layer,
+    });
+  }
   if (values.times !== undefined) {
     if (!/\.(?:png|svg)$/i.test(output)) throw new Error('Contact sheet output must be .png or .svg');
     const raster = /\.png$/i.test(output);

@@ -87,12 +87,23 @@ function screenAperture(viewport, width, height, point, radius) {
 
 function rasterize(items, { columns, rows, bounds }) {
   if (!items.length) return undefined;
-  const viewBox = `${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}`;
+  const { x, y, width, height } = bounds;
+  const render = (markup, columns, rows, viewBox) => new Resvg(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${columns}" height="${rows}" viewBox="${viewBox}">${markup}</svg>`,
+    { font: { loadSystemFonts: false } },
+  ).render().pixels;
+  // Probe unclipped paint with spare room for edge antialiasing. A clip
+  // can only remove paint, and Resvg can abort on a wholly offscreen
+  // clip group. Keep the actual visibility raster at its original size.
+  const pixelWidth = width / columns;
+  const pixelHeight = height / rows;
+  const probeViewBox = `${x - pixelWidth} ${y - pixelHeight} ${width + 2 * pixelWidth} ${height + 2 * pixelHeight}`;
+  const clipHasPaint = markup => render(markup, columns + 2, rows + 2, probeViewBox)
+    .some((value, index) => index % 4 === 3 && value !== 0);
   const shapes = items.map(([pose, layers], i) => drawDrawnAsset({
     ...pose, compiled: { ...pose.compiled, layers },
-  }, `visibility-${i}`, bounds)).join('');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${columns}" height="${rows}" viewBox="${viewBox}">${shapes}</svg>`;
-  return new Resvg(svg, { font: { loadSystemFonts: false } }).render().pixels;
+  }, `visibility-${i}`, bounds, undefined, { clipHasPaint })).join('');
+  return render(shapes, columns, rows, `${x} ${y} ${width} ${height}`);
 }
 
 function measure(aperture, target, foreground) {

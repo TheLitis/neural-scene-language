@@ -1,0 +1,50 @@
+{
+  "revision": 0,
+  "ops": [
+    {
+      "op": "insertShape",
+      "id": "held",
+      "layer": "gripShadow",
+      "index": 1,
+      "value": {
+        "type": "path",
+        "d": "M179 128 C175 128 172 130 173 134 Q173 137 179 138",
+        "fill": "none",
+        "stroke": "#594638",
+        "strokeWidth": 2.5,
+        "strokeLinecap": "round",
+        "opacity": 0.2
+      }
+    },
+    {
+      "op": "insertShape",
+      "id": "held",
+      "layer": "gripShadow",
+      "index": 2,
+      "value": {
+        "type": "path",
+        "d": "M174 140 C170 141 168 144 170 147 Q171 149 176 150",
+        "fill": "none",
+        "stroke": "#594638",
+        "strokeWidth": 2.5,
+        "strokeLinecap": "round",
+        "opacity": 0.2
+      }
+    },
+    {
+      "op": "insertShape",
+      "id": "held",
+      "layer": "gripShadow",
+      "index": 3,
+      "value": {
+        "type": "path",
+        "d": "M180 153 Q177 155 179 158 Q181 161 185 162",
+        "fill": "none",
+        "stroke": "#594638",
+        "strokeWidth": 2.5,
+        "strokeLinecap": "round",
+        "opacity": 0.18
+      }
+    }
+  ]
+}

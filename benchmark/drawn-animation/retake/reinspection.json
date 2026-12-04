@@ -1,0 +1,44 @@
+[
+  {
+    "model": "gpt-6-luna",
+    "effort": "high",
+    "deadlineMs": null,
+    "usage": {
+      "input_tokens": 16326,
+      "cached_input_tokens": 7040,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 259,
+      "reasoning_output_tokens": 220
+    },
+    "elapsedMs": 11944,
+    "codexVersion": "codex-cli 0.171.0-alpha.13.2",
+    "exitCode": 0,
+    "promptSha256": "c3afebcb1655e43b6007b96642004a6e1c15aa7e934b5d3aefa786f4e17aa196",
+    "images": {
+      "baseline/review/crop.png": "4484deec98b158287075977011e64ba81de10f4b70379b797a713c64743ec9f5",
+      "gpt-6-luna/after/crop.png": "8c88d50b64b89a62b1c20b01432ca049b879e234f7d9ad40c71372ee497d3f3c"
+    },
+    "response": "The change is too subtle to characterize confidently; the fingers may be slightly more defined in image 2. The fingers still blend together around the center of the hand."
+  },
+  {
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "deadlineMs": null,
+    "usage": {
+      "input_tokens": 18438,
+      "cached_input_tokens": 13696,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 124,
+      "reasoning_output_tokens": 89
+    },
+    "elapsedMs": 10214,
+    "codexVersion": "codex-cli 0.171.0-alpha.13.2",
+    "exitCode": 0,
+    "promptSha256": "c3afebcb1655e43b6007b96642004a6e1c15aa7e934b5d3aefa786f4e17aa196",
+    "images": {
+      "baseline/review/crop.png": "4484deec98b158287075977011e64ba81de10f4b70379b797a713c64743ec9f5",
+      "gpt-6.2-sol/after/crop.png": "b02a433aaca63b4ab78d656a2ba1a48a7d59af53cba42bf0835c1827eb020800"
+    },
+    "response": "Any change between the crops is too subtle for me to characterize. In both, the two lower fingers blend together where they curl around the cup."
+  }
+]

@@ -6,11 +6,41 @@ The project profile describes a whole edited film as one revision. It uses reusa
 node src/cli.mjs project init source.json project.json
 node src/cli.mjs project inspect project.json
 node src/cli.mjs project preview project.json draft.png --times 3,9,15,20
+node src/cli.mjs project review project.json review --time 3 --crop 120,80,200,160 --layer keeper.hand
 node src/cli.mjs project apply project.json patch.json
 node src/cli.mjs project preview project.json final.mp4
 ```
 
 `preview` accepts a single `--time` for SVG or PNG, `--times` for a contact sheet, and `--range FROM,TO` for a window of GIF or MP4. Animated exports include the first sample and exclude the end time. The CLI writes state through a temporary file under an exclusive writer lock. Invalid or stale edits leave the accepted file available. If a process is killed while writing, remove its `.lock` file after checking that no writer is active.
+
+## Reviewing and refining a drawing
+
+`project review` renders one accepted revision at a given time to a new directory. It saves the complete color frame, a smaller thumbnail, a grayscale values view, and transparent ink and paint views. An optional `--crop X,Y,WIDTH,HEIGHT` extracts a rectangle in integer output pixels after camera framing. An optional `--layer ACTOR.LAYER` isolates the selected layer in the same framing and limits the ink and paint views to that layer. The isolated layer retains its posed transform and own clipping.
+
+The ink view selects explicit strokes and variable-width brushes. The paint view selects ordinary fills and procedural marks. A colored shape drawn as a fill remains a fill in the paint view, even when it represents a contour or shadow. Use the complete frame to judge how the layers combine, and use the separate views to find which marks to change.
+
+`manifest.json` identifies the project revision, shot, time, sizes, and the selected drawing. The selected layer's `localToPixel` matrix maps its drawing coordinates to screen coordinates. For `[a,b,c,d,e,f]`, a local point `(x,y)` appears at `(a*x + c*y + e, b*x + d*y + f)`. A layer can use a base drawing, a named substitution, or a blend between two authored drawings.
+
+When using a model as the author, attach the actual `frame.png` and `crop.png` alongside the manifest and the relevant layer source. Ask for a single localized change, apply its revisioned patch, and export a second review at the same time and crop. The new images can be attached for the next inspection. A generated path in a tool message is a reference to the file. The host needs to provide its pixels as image input.
+
+Use `insertShape`, `replaceShape`, and `removeShape` for local edits to the shapes in a drawing. Each operation names the asset with `id`, the layer with `layer`, an optional `drawing`, and a zero-based `index`. Omit `drawing` or use `default` to edit the base drawing. `insertShape` inserts before the index, with the current length appending to the end. `replaceShape` and `removeShape` address existing slots. Insert and replace carry a complete `value` shape. Indices refer to the shapes after all earlier operations in the patch.
+
+```json
+{
+  "revision": 0,
+  "ops": [
+    {
+      "op": "insertShape",
+      "id": "keeperArt",
+      "layer": "handShadow",
+      "index": 0,
+      "value": { "type": "path", "d": "M 3 8 Q 7 11 13 9 L 12 11 Q 7 13 3 8 Z", "fill": "#654237", "opacity": 0.4 }
+    }
+  ]
+}
+```
+
+All instances of that asset receive the edit. The compiler checks the complete proposed revision before writing it. A morph layer can require corresponding changes to multiple drawings in one patch, and accepted contact and visibility checks still apply to the edited project.
 
 ## Project objects
 
