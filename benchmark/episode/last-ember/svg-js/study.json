@@ -1,0 +1,44 @@
+{
+  "model": "gpt-6.2-sol",
+  "effort": "high",
+  "deadlineMs": 300000,
+  "outputTokenBudget": 12000,
+  "briefSha256": "bf8219384e4847ab0e4181b5ff9cae64540c347d0c450b58cf79cfec7bdd51e3",
+  "turns": [
+    {
+      "stage": "build",
+      "promptSha256": "8ec2a1a812397235bebe2234df611b8595a85afa88be668b5a7eddfa80b8767b",
+      "elapsedMs": 300412,
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": true,
+      "malformedLines": 0,
+      "usage": null,
+      "withinBudget": null,
+      "tools": {
+        "command_execution": 2
+      },
+      "files": {}
+    },
+    {
+      "stage": "retake",
+      "recovery": true,
+      "promptSha256": "888cb630108af0435d2f188dca3c1b15c97e07f33afc93206b1f3289d64dda6e",
+      "elapsedMs": 300406,
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": true,
+      "malformedLines": 0,
+      "usage": null,
+      "withinBudget": null,
+      "tools": {
+        "command_execution": 9
+      },
+      "unpublishedFiles": ["diagnostic.mjs"],
+      "files": {
+        "diagnostic.mjs": "892e94724e35add6743fd8fd33e48fb8d071bfc2a5a589263f71bdb728bf0c79",
+        "film.mjs": "2c37ec3ba7e845f6cfb9c9ed2731fa2b6fda162efb1a7d803d8377d1d87216a9"
+      }
+    }
+  ]
+}

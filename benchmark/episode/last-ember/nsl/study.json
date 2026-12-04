@@ -1,0 +1,52 @@
+{
+  "model": "gpt-6.2-sol",
+  "effort": "high",
+  "deadlineMs": 300000,
+  "outputTokenBudget": 12000,
+  "briefSha256": "bf8219384e4847ab0e4181b5ff9cae64540c347d0c450b58cf79cfec7bdd51e3",
+  "turns": [
+    {
+      "stage": "build",
+      "promptSha256": "44447b99fba12786434c965e2b99096021d8d7f227eeea30cbc3c84ffbbfc663",
+      "elapsedMs": 300346,
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": true,
+      "malformedLines": 0,
+      "usage": null,
+      "withinBudget": null,
+      "tools": {
+        "command_execution": 13
+      },
+      "files": {
+        "drawing.mjs": "73aff28e40d55b831793f7d84acae3ba18856a5546d609b37833fa855cb50b02",
+        "film.mjs": "d41b1fe76a8b08210713756cff4b5c209d4721e4d82cf8d0ae9dc292d4583a33",
+        "lights.mjs": "6f7f1cda5e6b1b676066ae0880255e97bd377eadf4f264a90f72c76a669f33f8",
+        "moth.mjs": "2800d98ff5588d8a12f678bb000c4949a293e403981aa63f716617129847feec",
+        "world.mjs": "b874b7e8cd778e82262070eca946308a9c8f3ce91afb791722c4c95178006025"
+      }
+    },
+    {
+      "stage": "retake",
+      "promptSha256": "4b72a45a029c82240e01f7e0cba7131f54b9abf6a29ebf1467553cc005a75e4e",
+      "elapsedMs": 300465,
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": true,
+      "malformedLines": 0,
+      "usage": null,
+      "withinBudget": null,
+      "tools": {
+        "command_execution": 19,
+        "file_change": 2
+      },
+      "files": {
+        "drawing.mjs": "73aff28e40d55b831793f7d84acae3ba18856a5546d609b37833fa855cb50b02",
+        "film.mjs": "9d7a3dc5f5ebb659e960b384ccca1dd6176ccf1fbcff971d072e682476cd158e",
+        "lights.mjs": "662dd25c64d65a4f0f3682cbf14fdb3ecd2c4aaf046ef010c6fb8c9e8252baaa",
+        "moth.mjs": "ac0dedc9b57b35a98367dbcef812b2a9d8a83413be3b63cd15c3bb2e8a53caac",
+        "world.mjs": "3034758e6288dfa9e96e5160e75c11d6ea95a59e4b8ae032bde08a7402501f1e"
+      }
+    }
+  ]
+}
