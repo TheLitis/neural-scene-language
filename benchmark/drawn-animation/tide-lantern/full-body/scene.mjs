@@ -61,7 +61,7 @@ function stoneStand() {
 }
 
 export const retake = { revision: 0, ops: [
-  { op: 'setPoint', id: 'raised', value: { x: 448, y: 241 } },
+  { op: 'setPoint', id: 'raised', value: { x: 479, y: 252 } },
   { op: 'setEvent', id: 'lift', value: 2.84 },
   { op: 'setEvent', id: 'ignite', value: 3.22 },
 ] };
@@ -91,7 +91,7 @@ export function makeFullBodyProject({ pigment = true, edges = true } = {}) {
     events: { lookDown: .46, grip: 1.16, lift: 2.56, ignite: 2.96 },
     points: {
       ...stance,
-      ledge: { x: 448, y: 340 }, raised: { x: 424, y: 251 },
+      ledge: { x: 458, y: 340 }, raised: { x: 469, y: 259 },
     },
     assets: {
       coast: landscape({ pigment, edges }), shadows: groundShadows(), stand: stoneStand(), keeper: person,
@@ -150,8 +150,8 @@ export function makeFullBodyProject({ pigment = true, edges = true } = {}) {
         ],
       }, performance: {
         poses: {
-          rest: { 'parts.upper.rotation': 94, 'parts.lower.rotation': -16, 'parts.hand.rotation': -5 },
-          anticipate: { 'parts.upper.rotation': 96, 'parts.lower.rotation': -21, 'parts.hand.rotation': -12 },
+          rest: { 'parts.upper.rotation': 85, 'parts.lower.rotation': -16, 'parts.hand.rotation': -5 },
+          anticipate: { 'parts.upper.rotation': 88, 'parts.lower.rotation': -21, 'parts.hand.rotation': -12 },
           approach: { 'parts.upper.rotation': 74, 'parts.lower.rotation': -43, 'parts.hand.rotation': -9 },
           grasp: { 'parts.upper.rotation': 56, 'parts.lower.rotation': -30, 'parts.hand.rotation': -12 },
           raise: { 'parts.upper.rotation': 59, 'parts.lower.rotation': -45, 'parts.hand.rotation': -6 },

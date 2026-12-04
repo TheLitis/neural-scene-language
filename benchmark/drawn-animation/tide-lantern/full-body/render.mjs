@@ -43,6 +43,8 @@ function strip(scene) {
       chain(['rearHip', 'rearKnee', 'rearAnkle', 'rearToe'], '#a6c4df'),
       chain(['nearHip', 'nearKnee', 'nearAnkle', 'nearSole'], '#f9ba88'),
       chain(['farPalm', 'farWrist', 'farElbow', 'farShoulder', 'shoulder'], '#c6a9dc'),
+      `<polyline points="${['rightRibTop', 'rightRibBottom'].map(name => project(name).join(',')).join(' ')}" ` +
+        'fill="none" stroke="#e9b869" stroke-width="1.5" stroke-dasharray="5 5"/>',
       chain(['shoulder', 'elbow', 'wrist', 'grasp'], '#d3e2be'),
       chain(['rearHip', 'pelvis', 'nearHip'], '#ecd2a2'),
     ].join('');

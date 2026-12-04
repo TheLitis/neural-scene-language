@@ -1,6 +1,8 @@
 import { ink, layer, path } from '../../production/art.mjs';
 import { portrait } from '../portrait.mjs';
 
+export const rightShoulder = { x: 38, y: -105 };
+
 const spine = (x, y) => ['spine', x, y];
 const pelvis = (x, y) => ['pelvis', x, y];
 const head = (x, y) => ['head', x, y];
@@ -48,9 +50,16 @@ function coatBody(wool) {
       ['C', pelvis(24, 27), pelvis(33, 13), pelvis(29, 1)],
       ['C', pelvis(28, -9), spine(27, -24), spine(32, -40)],
       ['C', spine(36, -53), spine(31, -62), spine(31, -74)],
-      ['C', spine(31, -84), spine(34, -96), spine(30, -103)],
-      ['C', spine(27, -109), spine(21, -112), spine(18, -118)],
+      ['C', spine(31, -85), spine(36, -96), spine(34, -103)],
+      ['C', spine(32, -110), spine(23, -113), spine(18, -118)],
       ['Q', spine(6, -127), spine(-7, -119)], ['Z'],
+    ]),
+    contour('#2b434b', [
+      ['M', spine(31, -107)],
+      ['C', spine(37, -101), spine(34, -92), spine(32, -86)],
+      ['Q', spine(31, -81), spine(31, -76)],
+      ['C', spine(28, -82), spine(28, -89), spine(30, -95)],
+      ['Q', spine(33, -101), spine(31, -107)], ['Z'],
     ]),
     contour('#2b434b', [
       ['M', spine(-31, -98)],
@@ -267,7 +276,7 @@ export function createTorso({ pigment = true, edges = true } = {}) {
     ],
     anchors: {
       chest: { layer: 'spine', x: 5, y: -76 },
-      shoulder: { layer: 'spine', x: 22, y: -105 },
+      shoulder: { layer: 'spine', ...rightShoulder },
       ...face.anchors,
     },
   };

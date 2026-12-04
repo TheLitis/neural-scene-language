@@ -8,6 +8,7 @@ const localPoint = ({ a, b, c, d, x, y }, localX, localY = 0) => ({
 const geometryTolerance = 1e-8;
 const upperArm = 62.32;
 const forearm = 66.42;
+const rightRib = { x: 34, top: -91, bottom: -40 };
 
 // Measure the signed turn from the proximal segment to the distal segment in the drawing plane.
 function bend(first, hinge, last) {
@@ -28,6 +29,7 @@ export function bodyFigure(frame) {
   const { anchors, matrices, drawings } = keeper;
   const rearBoot = draw.get('backBoot').anchors;
   const nearBoot = draw.get('frontBoot').anchors;
+  const spine = matrices.get('spine');
   const named = id => origin(matrices.get(id));
   return {
     crown: anchors.crown, chin: anchors.chin, eye: anchors.eye, shoulder: anchors.shoulder,
@@ -37,6 +39,8 @@ export function bodyFigure(frame) {
     nearHip: named('frontThigh'), nearKnee: named('frontShin'), nearAnkle: anchors.frontAnkle,
     nearBoot, nearSole: nearBoot.sole,
     upper: named('upper'), elbow: named('lower'), wrist: anchors.nearWrist, grasp: anchors.grasp,
+    rightRibTop: localPoint(spine, rightRib.x, rightRib.top),
+    rightRibBottom: localPoint(spine, rightRib.x, rightRib.bottom),
     farShoulder: anchors.farShoulder, farElbow: named('farLower'), farWrist: anchors.farWrist, farPalm: anchors.farPalm,
     nearHandDrawing: drawings?.hand ?? 'default', farHandDrawing: drawings?.farHand ?? 'default',
     ring: draw.get('lamp').anchors.grip,
@@ -59,6 +63,7 @@ export function auditBody(scene) {
     supportError: 0, ankleJoinError: 0, graspError: 0, upperArmLengthError: 0, forearmLengthError: 0, legLengthError: 0,
     farUpperArmLengthError: 0, farForearmLengthError: 0, shoulderError: 0, farShoulderError: 0,
     wristJoinError: 0, farWristJoinError: 0, farPalmError: 0,
+    minRightElbowClearance: Infinity,
     pelvisDrop: 0, pelvisTravel: 0, stanceMargin: Infinity, graspSamples: 0,
     rearHeelRise: 0, rearAnkleDorsiflexion: 0,
     rearKneeFlexion: range(), nearKneeFlexion: range(), nearElbowFlexion: range(), farElbowFlexion: range(),
@@ -69,6 +74,11 @@ export function auditBody(scene) {
     const body = bodyFigure(frame);
     const matrices = frame.drawn.find(([id]) => id === 'keeper')[1].matrices;
     const farHand = matrices.get('farHand');
+    const spine = matrices.get('spine');
+    const elbow = body.elbow;
+    const rib = body.rightRibTop;
+    const elbowClearance = ((elbow.x - rib.x) * spine.a + (elbow.y - rib.y) * spine.b) / Math.hypot(spine.a, spine.b);
+    limits.minRightElbowClearance = Math.min(limits.minRightElbowClearance, elbowClearance);
     if (time >= events.grip) {
       limits.graspError = Math.max(limits.graspError, length(body.grasp, body.ring));
       limits.graspSamples++;
@@ -117,6 +127,7 @@ export function auditBody(scene) {
   }
   assert.ok(limits.nearElbowTurn.max < -geometryTolerance, 'Near elbow crosses its straight axis');
   assert.ok(limits.farElbowTurn.max < -geometryTolerance, 'Far elbow crosses its straight axis');
+  assert.ok(limits.minRightElbowClearance > 3, 'Right elbow crosses the projected side of the ribcage');
   assert.ok(limits.farElbowFlexion.max - limits.farElbowFlexion.min > geometryTolerance, 'Far elbow does not articulate');
   assert.ok(limits.projectedHandSeparation.min > geometryTolerance, 'Hand landmarks coincide in the drawing plane');
   assert.ok(limits.graspSamples > 90);

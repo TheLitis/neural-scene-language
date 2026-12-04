@@ -15,8 +15,8 @@
         "y": 138.79159629232603
       },
       "shoulder": {
-        "x": 346.47457435909155,
-        "y": 182.992507813425
+        "x": 362.4526469151647,
+        "y": 182.15513251353786
       },
       "chest": {
         "x": 331.01561499930915,
@@ -95,20 +95,28 @@
         "y": 478
       },
       "upper": {
-        "x": 346.47457435909155,
-        "y": 182.992507813425
+        "x": 362.4526469151647,
+        "y": 182.15513251353786
       },
       "elbow": {
-        "x": 345.38694038992,
-        "y": 245.3030161755713
+        "x": 371.12591456699596,
+        "y": 243.86863855751253
       },
       "wrist": {
-        "x": 362.5777013656295,
-        "y": 309.4598095576912
+        "x": 398.1413624000906,
+        "y": 304.5463278541341
       },
       "grasp": {
-        "x": 367.9063751986434,
-        "y": 324.10022058953564
+        "x": 405.6946962835285,
+        "y": 318.1729028913659
+      },
+      "rightRibTop": {
+        "x": 359.1908321635476,
+        "y": 196.34528982507368
+      },
+      "rightRibBottom": {
+        "x": 361.8599659319378,
+        "y": 247.27539609755695
       },
       "farShoulder": {
         "x": 295.5968040428512,
@@ -129,7 +137,7 @@
       "nearHandDrawing": "default",
       "farHandDrawing": "default",
       "ring": {
-        "x": 448,
+        "x": 458,
         "y": 340
       }
     },
@@ -187,7 +195,7 @@
         "id": "graspRead",
         "target": "keeper.grasp",
         "samples": 100,
-        "minMargin": 204.3999999999999,
+        "minMargin": 213.99999999999991,
         "minOpacity": 1,
         "maxCoverage": 0,
         "minInk": 1
@@ -231,9 +239,9 @@
     },
     "supportError": 8.038873388460929e-14,
     "ankleJoinError": 8.038873388460929e-14,
-    "graspError": 1.1718571004216928e-13,
+    "graspError": 1.2710574864626038e-13,
     "upperArmLengthError": 4.263256414560601e-14,
-    "forearmLengthError": 5.684341886080802e-14,
+    "forearmLengthError": 7.105427357601002e-14,
     "legLengthError": 5.684341886080802e-14,
     "farUpperArmLengthError": 3.552713678800501e-14,
     "farForearmLengthError": 4.263256414560601e-14,
@@ -242,6 +250,7 @@
     "wristJoinError": 8.038873388460929e-14,
     "farWristJoinError": 0,
     "farPalmError": 0,
+    "minRightElbowClearance": 6.3015637547711645,
     "pelvisDrop": 22,
     "pelvisTravel": 22.20360331117452,
     "stanceMargin": 12,
@@ -257,24 +266,24 @@
       "max": 60.29856840791306
     },
     "nearElbowFlexion": {
-      "min": 16.000000000000032,
-      "max": 110.62014603466376
+      "min": 15.999999999999975,
+      "max": 83.79199399794003
     },
     "farElbowFlexion": {
       "min": 14.999999999999952,
       "max": 30.999999999999954
     },
     "nearElbowTurn": {
-      "min": -110.62014603466376,
-      "max": -16.000000000000032
+      "min": -83.79199399794003,
+      "max": -15.999999999999975
     },
     "farElbowTurn": {
       "min": -30.999999999999954,
       "max": -14.999999999999952
     },
     "projectedHandSeparation": {
-      "min": 90.19204162226741,
-      "max": 171.43193952714375
+      "min": 128.06274632119244,
+      "max": 192.53527320293514
     },
     "measurementScope": "Joint angles and hand landmark distances in the 2D drawing plane. Hand shapes may overlap at distinct landmarks."
   },
@@ -294,8 +303,8 @@
         "y": 138.79159629232603
       },
       "shoulder": {
-        "x": 346.47457435909155,
-        "y": 182.992507813425
+        "x": 362.4526469151647,
+        "y": 182.15513251353786
       },
       "chest": {
         "x": 331.01561499930915,
@@ -374,20 +383,28 @@
         "y": 478
       },
       "upper": {
-        "x": 346.47457435909155,
-        "y": 182.992507813425
+        "x": 362.4526469151647,
+        "y": 182.15513251353786
       },
       "elbow": {
-        "x": 345.38694038992,
-        "y": 245.3030161755713
+        "x": 371.12591456699596,
+        "y": 243.86863855751253
       },
       "wrist": {
-        "x": 362.5777013656295,
-        "y": 309.4598095576912
+        "x": 398.1413624000906,
+        "y": 304.5463278541341
       },
       "grasp": {
-        "x": 367.9063751986434,
-        "y": 324.10022058953564
+        "x": 405.6946962835285,
+        "y": 318.1729028913659
+      },
+      "rightRibTop": {
+        "x": 359.1908321635476,
+        "y": 196.34528982507368
+      },
+      "rightRibBottom": {
+        "x": 361.8599659319378,
+        "y": 247.27539609755695
       },
       "farShoulder": {
         "x": 295.5968040428512,
@@ -408,7 +425,7 @@
       "nearHandDrawing": "default",
       "farHandDrawing": "default",
       "ring": {
-        "x": 448,
+        "x": 458,
         "y": 340
       }
     },
@@ -466,7 +483,7 @@
         "id": "graspRead",
         "target": "keeper.grasp",
         "samples": 100,
-        "minMargin": 192.39999999999992,
+        "minMargin": 205.59999999999997,
         "minOpacity": 1,
         "maxCoverage": 0,
         "minInk": 1
@@ -510,9 +527,9 @@
     },
     "supportError": 8.038873388460929e-14,
     "ankleJoinError": 8.038873388460929e-14,
-    "graspError": 1.1368683772161603e-13,
+    "graspError": 1.1718571004216928e-13,
     "upperArmLengthError": 4.263256414560601e-14,
-    "forearmLengthError": 5.684341886080802e-14,
+    "forearmLengthError": 7.105427357601002e-14,
     "legLengthError": 4.263256414560601e-14,
     "farUpperArmLengthError": 2.842170943040401e-14,
     "farForearmLengthError": 4.263256414560601e-14,
@@ -521,6 +538,7 @@
     "wristJoinError": 8.038873388460929e-14,
     "farWristJoinError": 0,
     "farPalmError": 0,
+    "minRightElbowClearance": 6.3015637547711645,
     "pelvisDrop": 22,
     "pelvisTravel": 22.20360331117452,
     "stanceMargin": 12,
@@ -536,24 +554,24 @@
       "max": 60.29856840791306
     },
     "nearElbowFlexion": {
-      "min": 16.000000000000032,
-      "max": 98.09406821372538
+      "min": 15.999999999999975,
+      "max": 82.62816094071684
     },
     "farElbowFlexion": {
       "min": 14.99999999999997,
       "max": 30.999999999999954
     },
     "nearElbowTurn": {
-      "min": -98.09406821372538,
-      "max": -16.000000000000032
+      "min": -82.62816094071684,
+      "max": -15.999999999999975
     },
     "farElbowTurn": {
       "min": -30.999999999999954,
       "max": -14.99999999999997
     },
     "projectedHandSeparation": {
-      "min": 90.19204162226741,
-      "max": 179.7952928991983
+      "min": 128.06274632119244,
+      "max": 204.2519714076599
     },
     "measurementScope": "Joint angles and hand landmark distances in the 2D drawing plane. Hand shapes may overlap at distinct landmarks."
   },

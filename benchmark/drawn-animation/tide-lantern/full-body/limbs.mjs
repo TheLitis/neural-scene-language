@@ -1,4 +1,5 @@
 import { ink, layer, path } from '../../production/art.mjs';
+import { rightShoulder } from './torso.mjs';
 
 const rig = (commands, fill, opacity) => ({ type: 'rigPath', commands, fill, opacity });
 const crease = (commands, stroke, strokeWidth, opacity) => ({
@@ -160,11 +161,13 @@ function reachingArm() {
   const h = pointOn('hand');
   const e = betweenBones(u, f, 76);
   const wrist = (x, y, mix) => ({ a: f(x + 100, y), b: h(x, y), mix });
-  const shoulderTop = { a: chest(33, -109), b: u(4, -16), mix: .55 };
-  const underarm = { a: chest(12, -84), b: u(20, 15), mix: .48 };
+  const shoulderSeam = chest(29, -110);
+  const shoulderTop = { a: chest(40, -110), b: u(4, -16), mix: .55 };
+  const armhole = chest(31, -84);
+  const underarm = { a: armhole, b: u(20, 15), mix: .48 };
   const silhouette = [
-    ['M', chest(20, -112)],
-    ['C', chest(27, -113), shoulderTop, u(18, -15)],
+    ['M', shoulderSeam],
+    ['C', chest(34, -114), shoulderTop, u(18, -15)],
     ['C', u(31, -13.5), u(57, -13), e(-7, -11, .33)],
     ['C', e(2, -11, .6), f(15, -12), f(29, -11)],
     ['C', f(43, -10), wrist(-29, -9, .4), h(-18, -7)],
@@ -172,12 +175,12 @@ function reachingArm() {
     ['C', wrist(-28, 8, .55), f(44, 9), f(29, 11)],
     ['C', f(14, 14), e(6, 14, .7), e(-3, 13, .48)],
     ['C', e(-15, 13, .22), u(45, 14), u(29, 15)],
-    ['C', u(18, 15), underarm, chest(13, -84)],
-    ['C', chest(13, -93), chest(13, -104), chest(20, -112)], ['Z'],
+    ['C', u(18, 15), underarm, armhole],
+    ['C', chest(28, -91), chest(27, -104), shoulderSeam], ['Z'],
   ];
   const rest = handCel('rest');
   return [
-    layer('upper', 'rig', [], { parent: 'spine', transform: { x: 22, y: -105 } }),
+    layer('upper', 'rig', [], { parent: 'spine', transform: { ...rightShoulder } }),
     layer('lower', 'rig', [], { parent: 'upper', transform: { x: 76 } }),
     layer('hand', 'skin', rest.shapes, {
       ...rest,
@@ -188,23 +191,23 @@ function reachingArm() {
       rig(silhouette, '@reachingWool'),
       rig(silhouette, '@sleeveShade', .46),
       rig([
-        ['M', chest(15, -94)],
-        ['C', chest(16, -89), u(20, 10), u(28, 11)],
+        ['M', chest(30, -94)],
+        ['C', chest(32, -89), u(20, 10), u(28, 11)],
         ['C', u(42, 10), e(-16, 9, .18), e(-3, 9, .47)],
         ['C', e(6, 10, .67), f(22, 7), f(36, 6)],
         ['Q', wrist(-31, 5, .37), h(-20, 4)], ['L', h(-19, 7)],
         ['C', wrist(-31, 8, .43), f(39, 8), f(29, 10)],
         ['C', f(14, 13), e(6, 13, .7), e(-3, 12, .48)],
         ['C', e(-16, 12, .23), u(45, 14), u(29, 15)],
-        ['C', u(18, 15), underarm, chest(13, -84)],
-        ['Q', chest(13, -90), chest(15, -94)], ['Z'],
+        ['C', u(18, 15), underarm, armhole],
+        ['Q', chest(29, -90), chest(30, -94)], ['Z'],
       ], '#293e44', .69),
       rig([
-        ['M', chest(22, -108)],
-        ['C', chest(27, -109), chest(30, -106), u(14, -11.5)],
+        ['M', chest(31, -108)],
+        ['C', chest(36, -111), chest(39, -106), u(14, -11.5)],
         ['C', u(26, -12), u(39, -8), u(52, -9)],
         ['C', u(40, -6), u(32, -6), u(24, -6.5)],
-        ['C', u(13, -7), chest(27, -103), chest(22, -108)], ['Z'],
+        ['C', u(13, -7), chest(36, -104), chest(31, -108)], ['Z'],
         ['M', e(-9, -8, .33)],
         ['C', e(-1, -8, .52), f(15, -11), f(29, -9)],
         ['C', f(40, -8), wrist(-32, -8, .46), h(-23, -5)],
@@ -212,10 +215,10 @@ function reachingArm() {
         ['Q', e(4, -3, .71), e(-7, -5, .41)], ['Z'],
       ], '#66807e', .53),
       rig([
-        ['M', chest(19, -108)],
-        ['C', chest(16, -101), chest(16.5, -97), u(13, 9.5)],
+        ['M', chest(30, -106)],
+        ['C', chest(29, -100), chest(31, -96), u(13, 9.5)],
         ['Q', u(17, 10.5), u(21, 10.5)],
-        ['C', u(13, 13), chest(15.5, -96), chest(19, -108)], ['Z'],
+        ['C', u(13, 13), chest(28.5, -96), chest(30, -106)], ['Z'],
       ], '#263d43', .52),
       rig([
         ['M', e(-12, -6, .26)], ['Q', e(-3, -3, .44), e(7, -6, .7)],
@@ -224,7 +227,7 @@ function reachingArm() {
         ['Q', e(5, 7, .61), e(-3, 7, .43)], ['Z'],
       ], '#657d7b', .66),
       crease([
-        ['M', chest(16, -88)], ['C', u(17, 12), u(23, 10), u(31, 10)],
+        ['M', chest(32, -89)], ['C', u(17, 12), u(23, 10), u(31, 10)],
         ['M', u(35, 10)], ['Q', u(45, 10), u(51, 8)],
         ['M', e(-17, -5, .21)], ['Q', e(-5, 1, .41), e(6, -2, .67)],
         ['M', e(-9, 4, .32)], ['Q', e(6, 7, .68), f(19, 2)],
