@@ -1,0 +1,23 @@
+{
+  "original": {
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "frames": 126,
+    "uniformTimestamps": true
+  },
+  "retime": {
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "frames": 56,
+    "uniformTimestamps": true
+  },
+  "comparison": {
+    "width": 1920,
+    "height": 540,
+    "fps": 24,
+    "frames": 56,
+    "uniformTimestamps": true
+  }
+}

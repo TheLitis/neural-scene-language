@@ -1,0 +1,153 @@
+{
+  "materials": {
+    "time": 3.64,
+    "colorChangedPixels": 246745,
+    "alphaChangedPixels": 0,
+    "matchingViewportAndPoses": true
+  },
+  "localPaint": [
+    {
+      "target": "sailor.face",
+      "scopes": [
+        {
+          "label": "original-early",
+          "time": 1.33,
+          "sha256": "81d32a1869fbfe02762efe2392edc8f5ef1cf9e006584bc355cc9d3db39168b9"
+        },
+        {
+          "label": "original-lit",
+          "time": 3.64,
+          "sha256": "81d32a1869fbfe02762efe2392edc8f5ef1cf9e006584bc355cc9d3db39168b9"
+        },
+        {
+          "label": "retimed-lit",
+          "time": 4.12,
+          "sha256": "81d32a1869fbfe02762efe2392edc8f5ef1cf9e006584bc355cc9d3db39168b9"
+        }
+      ]
+    },
+    {
+      "target": "arm.lower",
+      "scopes": [
+        {
+          "label": "original-early",
+          "time": 1.33,
+          "sha256": "bb34a78e5c4da585c69256257d80137b040ad44ffe96e0b608db37bd8502ed24"
+        },
+        {
+          "label": "original-lit",
+          "time": 3.64,
+          "sha256": "bb34a78e5c4da585c69256257d80137b040ad44ffe96e0b608db37bd8502ed24"
+        },
+        {
+          "label": "retimed-lit",
+          "time": 4.12,
+          "sha256": "bb34a78e5c4da585c69256257d80137b040ad44ffe96e0b608db37bd8502ed24"
+        }
+      ]
+    },
+    {
+      "target": "lamp.foot",
+      "scopes": [
+        {
+          "label": "original-early",
+          "time": 1.33,
+          "sha256": "c2686bb826284cea203a22843972fdae419e4b9f988cc2d2dc6507a28dcd3968"
+        },
+        {
+          "label": "original-lit",
+          "time": 3.64,
+          "sha256": "c2686bb826284cea203a22843972fdae419e4b9f988cc2d2dc6507a28dcd3968"
+        },
+        {
+          "label": "retimed-lit",
+          "time": 4.12,
+          "sha256": "c2686bb826284cea203a22843972fdae419e4b9f988cc2d2dc6507a28dcd3968"
+        }
+      ]
+    }
+  ],
+  "originalContact": {
+    "maximumGripError": 1.2710574864626038e-13,
+    "samples": 104,
+    "visibility": [
+      {
+        "id": "handReads",
+        "target": "arm.grasp",
+        "samples": 102,
+        "minMargin": 216.99999999999994,
+        "minOpacity": 1,
+        "maxCoverage": 0,
+        "minInk": 1
+      },
+      {
+        "id": "lampStaysInFrame",
+        "target": "lamp.base",
+        "samples": 102,
+        "minMargin": 70,
+        "minOpacity": 1,
+        "maxCoverage": 0
+      },
+      {
+        "id": "reactionReads",
+        "target": "sailor.eye",
+        "samples": 1,
+        "minMargin": 187.29706123818283,
+        "minOpacity": 1,
+        "maxCoverage": 0,
+        "minInk": 1
+      }
+    ]
+  },
+  "retakeContact": {
+    "maximumGripError": 1.2710574864626038e-13,
+    "samples": 104,
+    "visibility": [
+      {
+        "id": "handReads",
+        "target": "arm.grasp",
+        "samples": 102,
+        "minMargin": 216.99999999999994,
+        "minOpacity": 1,
+        "maxCoverage": 0,
+        "minInk": 1
+      },
+      {
+        "id": "lampStaysInFrame",
+        "target": "lamp.base",
+        "samples": 102,
+        "minMargin": 70,
+        "minOpacity": 1,
+        "maxCoverage": 0
+      },
+      {
+        "id": "reactionReads",
+        "target": "sailor.eye",
+        "samples": 1,
+        "minMargin": 187.2987928951972,
+        "minOpacity": 1,
+        "maxCoverage": 0,
+        "minInk": 1
+      }
+    ]
+  },
+  "retake": {
+    "holdBefore": {
+      "x": 590,
+      "y": 241
+    },
+    "holdAfter": {
+      "x": 600,
+      "y": 234
+    },
+    "offset": {
+      "x": 10,
+      "y": -7
+    },
+    "igniteBefore": 2.92,
+    "igniteAfter": 3.22,
+    "lightRetimed": true,
+    "rejectedConflict": "Contact liftLantern at 5.25000s: target is outside the chain reach",
+    "statePreserved": true
+  }
+}
