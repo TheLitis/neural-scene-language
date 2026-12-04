@@ -1,0 +1,80 @@
+{
+  "model": "gpt-6.2-sol",
+  "arm": "svg-js",
+  "stage": "draft",
+  "effort": "high",
+  "deadlineMs": null,
+  "briefSha256": "de7cfde56ccc07e809ca9cb404efea4da38941a721c8a072e9b3972d8a5de2dd",
+  "contractSha256": "f4b32405dfcfc3388ad49c9818a747c7c438b14ca6cebf7245aa632461999ce2",
+  "promptSha256": "524bb71b4214681201f0958daa1ef50b137b2a053f8a2b4d9c2f0dae6927ab7d",
+  "starterFiles": [],
+  "attachments": [],
+  "attemptNumber": 1,
+  "startedAt": "2026-12-04T12:35:28.853Z",
+  "endedAt": "2026-12-04T12:49:24.254Z",
+  "elapsedMs": 835401,
+  "exitCode": 0,
+  "signal": null,
+  "turnFailed": false,
+  "malformedLines": 0,
+  "completedTurns": 1,
+  "usage": {
+    "input_tokens": 1319232,
+    "cached_input_tokens": 1280768,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 37818,
+    "reasoning_output_tokens": 7896
+  },
+  "toolCalls": {
+    "command_execution": 20,
+    "file_change": 10
+  },
+  "receivedSubmission": [
+    {
+      "path": "film.mjs",
+      "bytes": 6507,
+      "sha256": "63554ecc2c1ee5973fb3e372e25f58cc4433bd28f3007d361ed84031c904f013"
+    },
+    {
+      "path": "glasshouse.mjs",
+      "bytes": 17017,
+      "sha256": "4a94f0f8f4638339f018ddeadf009c92f685eb41a88e15a5e7dba7d234b3b6ea"
+    },
+    {
+      "path": "keeper.mjs",
+      "bytes": 12775,
+      "sha256": "ac8978516dda855884c112ccf6471504df719d92c028a50c6fb2b8f5d8db148b"
+    }
+  ],
+  "passed": true,
+  "retryableTransport": false,
+  "eventsSha256": "baab8ec9d705ffd0a3dd1f0f687af6dfbc3559c59fb8dfad1cb7f0489a03dc15",
+  "stderrSha256": "a45670cc432ee26224d7eb8cdac4e3925e649eb962b79fb8d651849cb28cde36",
+  "attempts": [
+    {
+      "path": "attempt-1/receipt.json",
+      "sha256": "8b29381048409b9aba9e4d8dcb43e8ee3a8bee939742205feef8b63ef5347f9f",
+      "passed": true
+    }
+  ],
+  "files": [
+    {
+      "path": "film.mjs",
+      "bytes": 6507,
+      "sha256": "63554ecc2c1ee5973fb3e372e25f58cc4433bd28f3007d361ed84031c904f013"
+    },
+    {
+      "path": "glasshouse.mjs",
+      "bytes": 17017,
+      "sha256": "4a94f0f8f4638339f018ddeadf009c92f685eb41a88e15a5e7dba7d234b3b6ea"
+    },
+    {
+      "path": "keeper.mjs",
+      "bytes": 12775,
+      "sha256": "ac8978516dda855884c112ccf6471504df719d92c028a50c6fb2b8f5d8db148b"
+    }
+  ],
+  "filmSha256": "63554ecc2c1ee5973fb3e372e25f58cc4433bd28f3007d361ed84031c904f013",
+  "sourceTreeSha256": "33f225a11ac6cec36028491b7cd3a93d66a7fb42b655c6a6f49138190f1b4247",
+  "originalReceiptSha256": "112760ae558c8adbccf5ad76a541ceff0276ad5ca9ed8d430b59dbdebee18848"
+}

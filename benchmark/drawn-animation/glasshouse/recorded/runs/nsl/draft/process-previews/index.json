@@ -1,0 +1,80 @@
+[
+  {
+    "name": "draft-layout.png",
+    "bytes": 321883,
+    "sourceLastWriteUtc": "2026-12-04T12:40:12.3645006Z",
+    "sha256": "844f3ae7f5c090b1303b50afe046f9517908a8a846e5f90c82e3f747b214b6ea"
+  },
+  {
+    "name": "film-contact.png",
+    "bytes": 902892,
+    "sourceLastWriteUtc": "2026-12-04T12:47:56.5561438Z",
+    "sha256": "c968f3db97144b7aa93506ad038ebe71d07d2ddee00c80648f4730e0387616fb"
+  },
+  {
+    "name": "film-lit.png",
+    "bytes": 371551,
+    "sourceLastWriteUtc": "2026-12-04T12:47:41.7246732Z",
+    "sha256": "b096d963171a65db12474187c8cc6c6196590b15c64c29ed9244dd97e32f4055"
+  },
+  {
+    "name": "film-pull.png",
+    "bytes": 352550,
+    "sourceLastWriteUtc": "2026-12-04T12:47:33.8320956Z",
+    "sha256": "0d16e150cd3416bcc544989fd2296352fceed1a0df7bff8a372a3c2eba96b2dc"
+  },
+  {
+    "name": "final-contact.png",
+    "bytes": 902483,
+    "sourceLastWriteUtc": "2026-12-04T12:48:42.1482828Z",
+    "sha256": "a998c62e6e1b13d9baa2f3acd8464082376cd63c8eee45d3ec92ad70cd8b3ff3"
+  },
+  {
+    "name": "final-lit.png",
+    "bytes": 371551,
+    "sourceLastWriteUtc": "2026-12-04T12:47:20.1550338Z",
+    "sha256": "b096d963171a65db12474187c8cc6c6196590b15c64c29ed9244dd97e32f4055"
+  },
+  {
+    "name": "final-pull.png",
+    "bytes": 352550,
+    "sourceLastWriteUtc": "2026-12-04T12:47:11.5813681Z",
+    "sha256": "0d16e150cd3416bcc544989fd2296352fceed1a0df7bff8a372a3c2eba96b2dc"
+  },
+  {
+    "name": "review-crop.png",
+    "bytes": 69138,
+    "sourceLastWriteUtc": "2026-12-04T12:48:30.1588938Z",
+    "sha256": "94d9d0d2f3d94db57bd2111e4ade0df07b224851d64caf3506de20b74d43e5c9"
+  },
+  {
+    "name": "review-early.png",
+    "bytes": 351809,
+    "sourceLastWriteUtc": "2026-12-04T12:48:39.0224848Z",
+    "sha256": "96aa92e91322360db002e9d8ef55e4874c25e85f791323401870081019872c6c"
+  },
+  {
+    "name": "review-late.png",
+    "bytes": 355466,
+    "sourceLastWriteUtc": "2026-12-04T12:48:47.0656899Z",
+    "sha256": "25af0d7af03f6878d26d98614348c3f6cbf9233b9430908363d5e32d9b65b1a1"
+  },
+  {
+    "name": "rough-finish.png",
+    "bytes": 341812,
+    "sourceLastWriteUtc": "2026-12-04T12:42:29.2042442Z",
+    "sha256": "2dfa11def06fce02ba1bc8fd160f2ef6337112124a260cbff94f5baf5fde8d50"
+  },
+  {
+    "name": "rough-motion.png",
+    "bytes": 884729,
+    "sourceLastWriteUtc": "2026-12-04T12:42:05.7710515Z",
+    "sha256": "a06f3e7da3f6665acaa7c73e3a7857083bb32e5348737a4358ae661ef9c76e39"
+  },
+  {
+    "name": "rough-pull.png",
+    "bytes": 321899,
+    "sourceLastWriteUtc": "2026-12-04T12:42:28.4937357Z",
+    "sha256": "a2e1de3e14a158dc080560dcd4a7b6114ab428d9b519593d5af0a37fec37724d"
+  }
+]

@@ -1,0 +1,93 @@
+{
+  "model": "gpt-6.2-sol",
+  "arm": "nsl",
+  "stage": "review",
+  "effort": "high",
+  "deadlineMs": null,
+  "briefSha256": "de7cfde56ccc07e809ca9cb404efea4da38941a721c8a072e9b3972d8a5de2dd",
+  "contractSha256": "f4b32405dfcfc3388ad49c9818a747c7c438b14ca6cebf7245aa632461999ce2",
+  "promptSha256": "2e3eac5e33c86e938c50dd8865a329dc142cb2a924606283994daafeeb1c0684",
+  "starterFiles": [
+    {
+      "path": "draw.mjs",
+      "bytes": 1618,
+      "sha256": "30172d6914c6b825a08fb8f9a42e15cf3c30e6b5a57498fd00960c09c9665ff3"
+    },
+    {
+      "path": "film.mjs",
+      "bytes": 12072,
+      "sha256": "8e2bbf63eb3e4eeee2fe1b4d4301eac374de124322e55ee759b1e604bd0d922d"
+    },
+    {
+      "path": "house.mjs",
+      "bytes": 15649,
+      "sha256": "b2f37fd5fa6b098f97509ad79e60f394eab64c07ee5d855eb79a0318d61e17e7"
+    },
+    {
+      "path": "keeper.mjs",
+      "bytes": 12486,
+      "sha256": "d9e1a2d7e42b8d70c8348b4f564718be5ab43f126410a2626e67057b8b4a342e"
+    }
+  ],
+  "attachments": [
+    {
+      "path": "feedback/contact.png",
+      "sha256": "920e6f24bb52f109c5e28c7b51b177ba4783a04accf5c5b560bf4ae67a7a0230"
+    },
+    {
+      "path": "feedback/native.png",
+      "sha256": "6fe89960c7a47d221e4bfd83e4e5f694ef2337986a74ebae68b10e14c0a94c6d"
+    },
+    {
+      "path": "feedback/crop.png",
+      "sha256": "af884afd477c1ab137e75b74d5d492d6c300ac2ad77eb925b9a2afe5313072bf"
+    }
+  ],
+  "attemptNumber": 1,
+  "startedAt": "2026-12-04T12:52:13.950Z",
+  "endedAt": "2026-12-04T13:05:51.711Z",
+  "elapsedMs": 817761,
+  "exitCode": 0,
+  "signal": null,
+  "turnFailed": false,
+  "malformedLines": 0,
+  "completedTurns": 1,
+  "usage": {
+    "input_tokens": 3076468,
+    "cached_input_tokens": 3003776,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 32500,
+    "reasoning_output_tokens": 8696
+  },
+  "toolCalls": {
+    "command_execution": 36,
+    "file_change": 9
+  },
+  "receivedSubmission": [
+    {
+      "path": "draw.mjs",
+      "bytes": 1618,
+      "sha256": "30172d6914c6b825a08fb8f9a42e15cf3c30e6b5a57498fd00960c09c9665ff3"
+    },
+    {
+      "path": "film.mjs",
+      "bytes": 15775,
+      "sha256": "6818b4ad9009533cb81929c135315312ed747fd04029f9177f21a8b2ebaae3d1"
+    },
+    {
+      "path": "house.mjs",
+      "bytes": 17133,
+      "sha256": "f7f6baa7fbf95ce05103c7d204b1e3ff574b9879e47e3aa218a4d2afae6c6618"
+    },
+    {
+      "path": "keeper.mjs",
+      "bytes": 16554,
+      "sha256": "7f95a71a0a43b398b75fc76e3b2d06ad870629e37a8f954c6f53e57582b510bb"
+    }
+  ],
+  "passed": true,
+  "retryableTransport": false,
+  "eventsSha256": "912346f7d8e76933051266adf9563082c9d64f3ea28353ac7de6241bceaeff9e",
+  "stderrSha256": "4803e692707b8c38b85b2d10e87b0bd332ca610195b755ad62b210f18dc38f7d",
+  "originalReceiptSha256": "e7dd61c592e885baaa179afe8775a50b13a5e8f79b3819fa2bee3c2726db9a2f"
+}

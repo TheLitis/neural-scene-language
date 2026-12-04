@@ -1,0 +1,59 @@
+{
+  "model": "gpt-6.2-sol",
+  "arm": "nsl",
+  "stage": "draft",
+  "effort": "high",
+  "deadlineMs": null,
+  "briefSha256": "de7cfde56ccc07e809ca9cb404efea4da38941a721c8a072e9b3972d8a5de2dd",
+  "contractSha256": "f4b32405dfcfc3388ad49c9818a747c7c438b14ca6cebf7245aa632461999ce2",
+  "promptSha256": "4a348a24cee460ea403cde1276bdcaff9b68479dbb7f7bdb509893336ec360b6",
+  "starterFiles": [],
+  "attachments": [],
+  "attemptNumber": 1,
+  "startedAt": "2026-12-04T12:35:28.756Z",
+  "endedAt": "2026-12-04T12:52:08.145Z",
+  "elapsedMs": 999389,
+  "exitCode": 0,
+  "signal": null,
+  "turnFailed": false,
+  "malformedLines": 0,
+  "completedTurns": 1,
+  "usage": {
+    "input_tokens": 4255395,
+    "cached_input_tokens": 4192896,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 42061,
+    "reasoning_output_tokens": 11411
+  },
+  "toolCalls": {
+    "command_execution": 37,
+    "file_change": 9
+  },
+  "receivedSubmission": [
+    {
+      "path": "draw.mjs",
+      "bytes": 1618,
+      "sha256": "30172d6914c6b825a08fb8f9a42e15cf3c30e6b5a57498fd00960c09c9665ff3"
+    },
+    {
+      "path": "film.mjs",
+      "bytes": 12072,
+      "sha256": "8e2bbf63eb3e4eeee2fe1b4d4301eac374de124322e55ee759b1e604bd0d922d"
+    },
+    {
+      "path": "house.mjs",
+      "bytes": 15649,
+      "sha256": "b2f37fd5fa6b098f97509ad79e60f394eab64c07ee5d855eb79a0318d61e17e7"
+    },
+    {
+      "path": "keeper.mjs",
+      "bytes": 12486,
+      "sha256": "d9e1a2d7e42b8d70c8348b4f564718be5ab43f126410a2626e67057b8b4a342e"
+    }
+  ],
+  "passed": true,
+  "retryableTransport": false,
+  "eventsSha256": "20afa73e5903452008b6b91e41de57ccd7b91f9cc51fc3ee0240d562d7ca4e30",
+  "stderrSha256": "0b0e7ed400cdd53765456eace75778febc4b04104f3d0a9f31fab7a9e8538f9a",
+  "originalReceiptSha256": "0e59f65739e1f26488278f54c64c003e9c660442d3f9b5ccb52787efbf978a65"
+}

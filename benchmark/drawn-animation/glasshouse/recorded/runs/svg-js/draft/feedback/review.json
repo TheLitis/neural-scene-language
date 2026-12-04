@@ -1,0 +1,40 @@
+{
+  "entrySha256": "63554ecc2c1ee5973fb3e372e25f58cc4433bd28f3007d361ed84031c904f013",
+  "sourceTreeSha256": "33f225a11ac6cec36028491b7cd3a93d66a7fb42b655c6a6f49138190f1b4247",
+  "format": {
+    "width": 768,
+    "height": 432,
+    "fps": 24,
+    "duration": 6
+  },
+  "settings": {
+    "touch": 1.65,
+    "open": 3.05,
+    "release": 3.45,
+    "lightDelay": 0.14,
+    "handleDx": 0,
+    "handleDy": 0
+  },
+  "contactTimes": [
+    0.25,
+    0.9,
+    1.5,
+    1.65,
+    2.15,
+    2.6,
+    3.05,
+    3.2,
+    3.45,
+    4.1,
+    4.9,
+    5.7
+  ],
+  "nativeTime": 2.6,
+  "crop": {
+    "time": 2.6,
+    "x": 170,
+    "y": 74,
+    "width": 294,
+    "height": 222
+  }
+}

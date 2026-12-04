@@ -1,0 +1,28 @@
+{
+  "A": {
+    "arm": "nsl",
+    "sources": {
+      "draft": {
+        "entrySha256": "8e2bbf63eb3e4eeee2fe1b4d4301eac374de124322e55ee759b1e604bd0d922d",
+        "sourceTreeSha256": "792dfb05056412cb44bf128373580b439c4a6f0712fc78489b3d699ad89802ed"
+      },
+      "final": {
+        "entrySha256": "6818b4ad9009533cb81929c135315312ed747fd04029f9177f21a8b2ebaae3d1",
+        "sourceTreeSha256": "fcf7d8c3774366627f706cd3c3d7b9d71f5bc5767a015a8eb0a574e46d898136"
+      }
+    }
+  },
+  "B": {
+    "arm": "svg-js",
+    "sources": {
+      "draft": {
+        "entrySha256": "63554ecc2c1ee5973fb3e372e25f58cc4433bd28f3007d361ed84031c904f013",
+        "sourceTreeSha256": "33f225a11ac6cec36028491b7cd3a93d66a7fb42b655c6a6f49138190f1b4247"
+      },
+      "final": {
+        "entrySha256": "950ef18cae742b6cfdf786f738cc6ea35ec814b32f22a844551e81d9aceb7f75",
+        "sourceTreeSha256": "4a43f4431537ea400bdd7f59db60eb207dfabf653874f0f3d94963c31fbafda0"
+      }
+    }
+  }
+}

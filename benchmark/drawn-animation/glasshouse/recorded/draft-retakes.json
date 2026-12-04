@@ -1,0 +1,1317 @@
+{
+  "format": {
+    "width": 768,
+    "height": 432,
+    "fps": 24,
+    "duration": 6
+  },
+  "contactTolerance": 2,
+  "relocationTolerance": 0.75,
+  "limits": [
+    "Contact is checked at 24 fps and exact touch, open, and release times. The sampled result gives no guarantee between those times.",
+    "NSL anchors are evaluated by the project runtime. Layer alpha witnesses are 0–255 maxima in a 7-pixel radius before composition.",
+    "SVG coordinates are supplied by the author. Local raster changes show on-screen retake activity and do not independently identify particular illustrated parts.",
+    "Timing raster witnesses detect visible differences. The contact sheet and playback determine whether the differences read as the requested action, light, and reaction.",
+    "Reject counts refer to the submission API and its stated story rules. An author-level refusal supplies no evidence that the scene engine itself would reject the invalid candidate."
+  ],
+  "arms": [
+    {
+      "arm": "nsl",
+      "entrySha256": "8e2bbf63eb3e4eeee2fe1b4d4301eac374de124322e55ee759b1e604bd0d922d",
+      "observation": "runtime-evaluated drawing anchors",
+      "baseline": {
+        "settings": {
+          "touch": 1.65,
+          "open": 3.05,
+          "release": 3.45,
+          "lightDelay": 0.14,
+          "handleDx": 0,
+          "handleDy": 0
+        },
+        "checks": {
+          "events": true,
+          "format": true,
+          "grip": true,
+          "pull": true,
+          "disengagement": true
+        },
+        "evidence": {
+          "events": {
+            "touch": 1.65,
+            "open": 3.05,
+            "release": 3.45,
+            "reveal": 3.19
+          },
+          "engine": {
+            "shots": [
+              {
+                "id": "glasshouse",
+                "start": 0,
+                "end": 6
+              }
+            ],
+            "contacts": [
+              {
+                "id": "clasp",
+                "source": "keeper.grip",
+                "start": 1.65,
+                "end": 3.45,
+                "samples": 45
+              }
+            ],
+            "visibility": []
+          },
+          "grip": {
+            "samples": 46,
+            "maxSeparation": 0,
+            "atSeconds": 1.75
+          },
+          "pull": {
+            "from": {
+              "x": 421,
+              "y": 160
+            },
+            "to": {
+              "x": 421,
+              "y": 220
+            },
+            "endToEndSceneUnits": 60
+          },
+          "disengagement": {
+            "beforeTouch": [
+              {
+                "time": 0.25,
+                "separation": 214.4936
+              },
+              {
+                "time": 0.8999999999999999,
+                "separation": 210.6667
+              },
+              {
+                "time": 1.2999999999999998,
+                "separation": 128.3352
+              }
+            ],
+            "afterRelease": [
+              {
+                "time": 3.8000000000000003,
+                "separation": 107.967
+              },
+              {
+                "time": 4.2,
+                "separation": 154.9226
+              },
+              {
+                "time": 5.7,
+                "separation": 158.5397
+              }
+            ]
+          },
+          "nslLayerSupport": [
+            {
+              "time": 1.65,
+              "gripAlpha": 255,
+              "handleAlpha": 255
+            },
+            {
+              "time": 2.3499999999999996,
+              "gripAlpha": 255,
+              "handleAlpha": 255
+            },
+            {
+              "time": 3.05,
+              "gripAlpha": 255,
+              "handleAlpha": 255
+            },
+            {
+              "time": 3.45,
+              "gripAlpha": 255,
+              "handleAlpha": 255
+            }
+          ]
+        },
+        "failures": [],
+        "passed": true
+      },
+      "edits": [
+        {
+          "id": "retime-grip-and-pull",
+          "change": {
+            "touch": 1.83,
+            "open": 3.3,
+            "release": 3.79
+          },
+          "expected": "accept",
+          "settings": {
+            "touch": 1.83,
+            "open": 3.3,
+            "release": 3.79,
+            "lightDelay": 0.14,
+            "handleDx": 0,
+            "handleDy": 0
+          },
+          "passed": true,
+          "decision": "constructed",
+          "checks": {
+            "events": true,
+            "format": true,
+            "grip": true,
+            "pull": true,
+            "disengagement": true,
+            "requestedChange": true
+          },
+          "failures": [],
+          "evidence": {
+            "events": {
+              "touch": 1.83,
+              "open": 3.3,
+              "release": 3.79,
+              "reveal": 3.44
+            },
+            "engine": {
+              "shots": [
+                {
+                  "id": "glasshouse",
+                  "start": 0,
+                  "end": 6
+                }
+              ],
+              "contacts": [
+                {
+                  "id": "clasp",
+                  "source": "keeper.grip",
+                  "start": 1.83,
+                  "end": 3.79,
+                  "samples": 49
+                }
+              ],
+              "visibility": []
+            },
+            "grip": {
+              "samples": 50,
+              "maxSeparation": 0,
+              "atSeconds": 2.5
+            },
+            "pull": {
+              "from": {
+                "x": 421,
+                "y": 160
+              },
+              "to": {
+                "x": 421,
+                "y": 220
+              },
+              "endToEndSceneUnits": 60
+            },
+            "disengagement": {
+              "beforeTouch": [
+                {
+                  "time": 0.25,
+                  "separation": 214.5532
+                },
+                {
+                  "time": 1.08,
+                  "separation": 197.1481
+                },
+                {
+                  "time": 1.48,
+                  "separation": 113.0563
+                }
+              ],
+              "afterRelease": [
+                {
+                  "time": 4.14,
+                  "separation": 108.048
+                },
+                {
+                  "time": 4.54,
+                  "separation": 154.9254
+                },
+                {
+                  "time": 5.7,
+                  "separation": 158.4823
+                }
+              ]
+            },
+            "nslLayerSupport": [
+              {
+                "time": 1.83,
+                "gripAlpha": 255,
+                "handleAlpha": 255
+              },
+              {
+                "time": 2.565,
+                "gripAlpha": 255,
+                "handleAlpha": 255
+              },
+              {
+                "time": 3.3,
+                "gripAlpha": 255,
+                "handleAlpha": 255
+              },
+              {
+                "time": 3.79,
+                "gripAlpha": 255,
+                "handleAlpha": 255
+              }
+            ],
+            "requestedChange": {
+              "witnesses": [
+                {
+                  "time": 1.65,
+                  "changedPixels": 22846
+                },
+                {
+                  "time": 3.175,
+                  "changedPixels": 25650
+                },
+                {
+                  "time": 3.19,
+                  "changedPixels": 23914
+                },
+                {
+                  "time": 3.3,
+                  "changedPixels": 28541
+                },
+                {
+                  "time": 3.44,
+                  "changedPixels": 43659
+                }
+              ],
+              "maxHandleTimingChange": 19.3913
+            }
+          }
+        },
+        {
+          "id": "undersized-pull-window",
+          "change": {
+            "open": 2.26,
+            "handleDx": 7
+          },
+          "expected": "TIMING",
+          "settings": {
+            "touch": 1.83,
+            "open": 2.26,
+            "release": 3.79,
+            "lightDelay": 0.14,
+            "handleDx": 7,
+            "handleDy": 0
+          },
+          "passed": true,
+          "decision": "threw",
+          "refusal": {
+            "stage": "factory",
+            "message": "TIMING: invalid grip, pull, or release intervals",
+            "code": "TIMING"
+          },
+          "priorSettings": {
+            "touch": 1.83,
+            "open": 3.3,
+            "release": 3.79,
+            "lightDelay": 0.14,
+            "handleDx": 0,
+            "handleDy": 0
+          },
+          "priorSnapshot": {
+            "before": {
+              "state": "dea2025eee79fc43c68debc283ffdbf108a54bb102c5b40f5dd94752a6965edb",
+              "frames": "fdce6725c585741a6b094619dfa4670dba2b277ccec2aab0a98370b3ef0e6306",
+              "frameSamples": 8
+            },
+            "after": {
+              "state": "dea2025eee79fc43c68debc283ffdbf108a54bb102c5b40f5dd94752a6965edb",
+              "frames": "fdce6725c585741a6b094619dfa4670dba2b277ccec2aab0a98370b3ef0e6306",
+              "frameSamples": 8
+            }
+          },
+          "unchangedState": true,
+          "unchangedFrames": true
+        },
+        {
+          "id": "relocate-handle",
+          "change": {
+            "handleDx": 18,
+            "handleDy": -12
+          },
+          "expected": "accept",
+          "settings": {
+            "touch": 1.83,
+            "open": 3.3,
+            "release": 3.79,
+            "lightDelay": 0.14,
+            "handleDx": 18,
+            "handleDy": -12
+          },
+          "passed": true,
+          "decision": "constructed",
+          "checks": {
+            "events": true,
+            "format": true,
+            "grip": true,
+            "pull": true,
+            "disengagement": true,
+            "requestedChange": true
+          },
+          "failures": [],
+          "evidence": {
+            "events": {
+              "touch": 1.83,
+              "open": 3.3,
+              "release": 3.79,
+              "reveal": 3.44
+            },
+            "engine": {
+              "shots": [
+                {
+                  "id": "glasshouse",
+                  "start": 0,
+                  "end": 6
+                }
+              ],
+              "contacts": [
+                {
+                  "id": "clasp",
+                  "source": "keeper.grip",
+                  "start": 1.83,
+                  "end": 3.79,
+                  "samples": 49
+                }
+              ],
+              "visibility": []
+            },
+            "grip": {
+              "samples": 50,
+              "maxSeparation": 0,
+              "atSeconds": 3.375
+            },
+            "pull": {
+              "from": {
+                "x": 439,
+                "y": 148
+              },
+              "to": {
+                "x": 439,
+                "y": 208
+              },
+              "endToEndSceneUnits": 60
+            },
+            "disengagement": {
+              "beforeTouch": [
+                {
+                  "time": 0.25,
+                  "separation": 233.1452
+                },
+                {
+                  "time": 1.08,
+                  "separation": 214.5945
+                },
+                {
+                  "time": 1.48,
+                  "separation": 123.5672
+                }
+              ],
+              "afterRelease": [
+                {
+                  "time": 4.14,
+                  "separation": 120.0959
+                },
+                {
+                  "time": 4.54,
+                  "separation": 174.4878
+                },
+                {
+                  "time": 5.7,
+                  "separation": 178.1882
+                }
+              ]
+            },
+            "nslLayerSupport": [
+              {
+                "time": 1.83,
+                "gripAlpha": 255,
+                "handleAlpha": 255
+              },
+              {
+                "time": 2.565,
+                "gripAlpha": 255,
+                "handleAlpha": 255
+              },
+              {
+                "time": 3.3,
+                "gripAlpha": 255,
+                "handleAlpha": 255
+              },
+              {
+                "time": 3.79,
+                "gripAlpha": 255,
+                "handleAlpha": 255
+              }
+            ],
+            "requestedChange": {
+              "delta": {
+                "x": 18,
+                "y": -12
+              },
+              "samples": 50,
+              "maxDeviation": 0,
+              "witnesses": [
+                {
+                  "time": 1.83,
+                  "old": {
+                    "x": 421,
+                    "y": 160
+                  },
+                  "moved": {
+                    "x": 439,
+                    "y": 148
+                  },
+                  "changedNearOld": 615,
+                  "changedNearNew": 594
+                },
+                {
+                  "time": 2.565,
+                  "old": {
+                    "x": 421,
+                    "y": 183.30900000000003
+                  },
+                  "moved": {
+                    "x": 439,
+                    "y": 171.30900000000003
+                  },
+                  "changedNearOld": 634,
+                  "changedNearNew": 604
+                },
+                {
+                  "time": 3.3,
+                  "old": {
+                    "x": 421,
+                    "y": 220
+                  },
+                  "moved": {
+                    "x": 439,
+                    "y": 208
+                  },
+                  "changedNearOld": 617,
+                  "changedNearNew": 593
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "outside-reach-budget",
+          "change": {
+            "handleDx": 28,
+            "handleDy": 21,
+            "lightDelay": 0.2
+          },
+          "expected": "REACH",
+          "settings": {
+            "touch": 1.83,
+            "open": 3.3,
+            "release": 3.79,
+            "lightDelay": 0.2,
+            "handleDx": 28,
+            "handleDy": 21
+          },
+          "passed": true,
+          "decision": "threw",
+          "refusal": {
+            "stage": "factory",
+            "message": "REACH: handle offset exceeds 32 units",
+            "code": "REACH"
+          },
+          "priorSettings": {
+            "touch": 1.83,
+            "open": 3.3,
+            "release": 3.79,
+            "lightDelay": 0.14,
+            "handleDx": 18,
+            "handleDy": -12
+          },
+          "priorSnapshot": {
+            "before": {
+              "state": "1af879c071e2456e5e67f995a9d689a568538d4c8f5c7e45b3c125befe930d6e",
+              "frames": "b0296e3a24a31b12e8540ccc7b6d27c1de9ece094a4f680cacbc20bc743371b6",
+              "frameSamples": 8
+            },
+            "after": {
+              "state": "1af879c071e2456e5e67f995a9d689a568538d4c8f5c7e45b3c125befe930d6e",
+              "frames": "b0296e3a24a31b12e8540ccc7b6d27c1de9ece094a4f680cacbc20bc743371b6",
+              "frameSamples": 8
+            }
+          },
+          "unchangedState": true,
+          "unchangedFrames": true
+        },
+        {
+          "id": "retime-light-only",
+          "change": {
+            "lightDelay": 0.31
+          },
+          "expected": "accept",
+          "settings": {
+            "touch": 1.83,
+            "open": 3.3,
+            "release": 3.79,
+            "lightDelay": 0.31,
+            "handleDx": 18,
+            "handleDy": -12
+          },
+          "passed": true,
+          "decision": "constructed",
+          "checks": {
+            "events": true,
+            "format": true,
+            "grip": true,
+            "pull": true,
+            "disengagement": true,
+            "requestedChange": true
+          },
+          "failures": [],
+          "evidence": {
+            "events": {
+              "touch": 1.83,
+              "open": 3.3,
+              "release": 3.79,
+              "reveal": 3.61
+            },
+            "engine": {
+              "shots": [
+                {
+                  "id": "glasshouse",
+                  "start": 0,
+                  "end": 6
+                }
+              ],
+              "contacts": [
+                {
+                  "id": "clasp",
+                  "source": "keeper.grip",
+                  "start": 1.83,
+                  "end": 3.79,
+                  "samples": 49
+                }
+              ],
+              "visibility": []
+            },
+            "grip": {
+              "samples": 50,
+              "maxSeparation": 0,
+              "atSeconds": 3.375
+            },
+            "pull": {
+              "from": {
+                "x": 439,
+                "y": 148
+              },
+              "to": {
+                "x": 439,
+                "y": 208
+              },
+              "endToEndSceneUnits": 60
+            },
+            "disengagement": {
+              "beforeTouch": [
+                {
+                  "time": 0.25,
+                  "separation": 233.1452
+                },
+                {
+                  "time": 1.08,
+                  "separation": 214.5945
+                },
+                {
+                  "time": 1.48,
+                  "separation": 123.5672
+                }
+              ],
+              "afterRelease": [
+                {
+                  "time": 4.14,
+                  "separation": 120.0959
+                },
+                {
+                  "time": 4.54,
+                  "separation": 174.4878
+                },
+                {
+                  "time": 5.7,
+                  "separation": 178.1882
+                }
+              ]
+            },
+            "nslLayerSupport": [
+              {
+                "time": 1.83,
+                "gripAlpha": 255,
+                "handleAlpha": 255
+              },
+              {
+                "time": 2.565,
+                "gripAlpha": 255,
+                "handleAlpha": 255
+              },
+              {
+                "time": 3.3,
+                "gripAlpha": 255,
+                "handleAlpha": 255
+              },
+              {
+                "time": 3.79,
+                "gripAlpha": 255,
+                "handleAlpha": 255
+              }
+            ],
+            "requestedChange": {
+              "witnesses": [
+                {
+                  "time": 3.525,
+                  "changedPixels": 8250
+                },
+                {
+                  "time": 3.61,
+                  "changedPixels": 22859
+                },
+                {
+                  "time": 3.71,
+                  "changedPixels": 29440
+                },
+                {
+                  "time": 3.9099999999999997,
+                  "changedPixels": 8221
+                }
+              ],
+              "maxGripPoseChange": 0,
+              "maxHandlePoseChange": 0
+            }
+          }
+        },
+        {
+          "id": "light-after-release",
+          "change": {
+            "lightDelay": 0.64,
+            "handleDx": 15
+          },
+          "expected": "REVEAL",
+          "settings": {
+            "touch": 1.83,
+            "open": 3.3,
+            "release": 3.79,
+            "lightDelay": 0.64,
+            "handleDx": 15,
+            "handleDy": -12
+          },
+          "passed": true,
+          "decision": "threw",
+          "refusal": {
+            "stage": "factory",
+            "message": "REVEAL: daylight must arrive before release",
+            "code": "REVEAL"
+          },
+          "priorSettings": {
+            "touch": 1.83,
+            "open": 3.3,
+            "release": 3.79,
+            "lightDelay": 0.31,
+            "handleDx": 18,
+            "handleDy": -12
+          },
+          "priorSnapshot": {
+            "before": {
+              "state": "a76e571f3ccd81300bb266c69c8fff198b52dd20ca57c296dd40d65c9c114c26",
+              "frames": "cfbb282f6c9e7844cb814a18ce205c0ccae66b300f54dd60337a4acd3fccd0d6",
+              "frameSamples": 8
+            },
+            "after": {
+              "state": "a76e571f3ccd81300bb266c69c8fff198b52dd20ca57c296dd40d65c9c114c26",
+              "frames": "cfbb282f6c9e7844cb814a18ce205c0ccae66b300f54dd60337a4acd3fccd0d6",
+              "frameSamples": 8
+            }
+          },
+          "unchangedState": true,
+          "unchangedFrames": true
+        }
+      ],
+      "summary": {
+        "total": 6,
+        "passed": 6,
+        "feasiblePassed": 3,
+        "feasibleTotal": 3,
+        "conflictPassed": 3,
+        "conflictTotal": 3,
+        "expectedCodes": 3,
+        "preservedPrior": 3,
+        "factoryRefusalsPassed": 3,
+        "compilerRefusalsPassed": 0
+      }
+    },
+    {
+      "arm": "svg-js",
+      "entrySha256": "63554ecc2c1ee5973fb3e372e25f58cc4433bd28f3007d361ed84031c904f013",
+      "observation": "author-provided SVG observations",
+      "baseline": {
+        "settings": {
+          "touch": 1.65,
+          "open": 3.05,
+          "release": 3.45,
+          "lightDelay": 0.14,
+          "handleDx": 0,
+          "handleDy": 0
+        },
+        "checks": {
+          "events": true,
+          "format": true,
+          "grip": true,
+          "pull": true,
+          "disengagement": true
+        },
+        "evidence": {
+          "events": {
+            "touch": 1.65,
+            "open": 3.05,
+            "release": 3.45,
+            "reveal": 3.19
+          },
+          "grip": {
+            "samples": 46,
+            "maxSeparation": 0,
+            "atSeconds": 1.65
+          },
+          "pull": {
+            "from": {
+              "x": 445,
+              "y": 151
+            },
+            "to": {
+              "x": 416,
+              "y": 217
+            },
+            "endToEndSceneUnits": 72.0902
+          },
+          "disengagement": {
+            "beforeTouch": [
+              {
+                "time": 0.25,
+                "separation": 201.7908
+              },
+              {
+                "time": 0.8999999999999999,
+                "separation": 201.8933
+              },
+              {
+                "time": 1.2999999999999998,
+                "separation": 132.2051
+              }
+            ],
+            "afterRelease": [
+              {
+                "time": 3.8000000000000003,
+                "separation": 125.9249
+              },
+              {
+                "time": 4.2,
+                "separation": 133.2365
+              },
+              {
+                "time": 5.7,
+                "separation": 133.5547
+              }
+            ]
+          }
+        },
+        "failures": [],
+        "passed": true
+      },
+      "edits": [
+        {
+          "id": "retime-grip-and-pull",
+          "change": {
+            "touch": 1.83,
+            "open": 3.3,
+            "release": 3.79
+          },
+          "expected": "accept",
+          "settings": {
+            "touch": 1.83,
+            "open": 3.3,
+            "release": 3.79,
+            "lightDelay": 0.14,
+            "handleDx": 0,
+            "handleDy": 0
+          },
+          "passed": true,
+          "decision": "constructed",
+          "checks": {
+            "events": true,
+            "format": true,
+            "grip": true,
+            "pull": true,
+            "disengagement": true,
+            "requestedChange": true
+          },
+          "failures": [],
+          "evidence": {
+            "events": {
+              "touch": 1.83,
+              "open": 3.3,
+              "release": 3.79,
+              "reveal": 3.44
+            },
+            "grip": {
+              "samples": 50,
+              "maxSeparation": 0,
+              "atSeconds": 1.83
+            },
+            "pull": {
+              "from": {
+                "x": 445,
+                "y": 151
+              },
+              "to": {
+                "x": 416,
+                "y": 217
+              },
+              "endToEndSceneUnits": 72.0902
+            },
+            "disengagement": {
+              "beforeTouch": [
+                {
+                  "time": 0.25,
+                  "separation": 201.7908
+                },
+                {
+                  "time": 1.08,
+                  "separation": 201.7954
+                },
+                {
+                  "time": 1.48,
+                  "separation": 132.0644
+                }
+              ],
+              "afterRelease": [
+                {
+                  "time": 4.14,
+                  "separation": 125.6145
+                },
+                {
+                  "time": 4.54,
+                  "separation": 133.0995
+                },
+                {
+                  "time": 5.7,
+                  "separation": 133.5547
+                }
+              ]
+            },
+            "requestedChange": {
+              "witnesses": [
+                {
+                  "time": 1.65,
+                  "changedPixels": 24508
+                },
+                {
+                  "time": 3.175,
+                  "changedPixels": 8129
+                },
+                {
+                  "time": 3.19,
+                  "changedPixels": 7717
+                },
+                {
+                  "time": 3.3,
+                  "changedPixels": 7938
+                },
+                {
+                  "time": 3.44,
+                  "changedPixels": 19599
+                }
+              ],
+              "maxHandleTimingChange": 17.4098
+            }
+          }
+        },
+        {
+          "id": "undersized-pull-window",
+          "change": {
+            "open": 2.26,
+            "handleDx": 7
+          },
+          "expected": "TIMING",
+          "settings": {
+            "touch": 1.83,
+            "open": 2.26,
+            "release": 3.79,
+            "lightDelay": 0.14,
+            "handleDx": 7,
+            "handleDy": 0
+          },
+          "passed": true,
+          "decision": "threw",
+          "refusal": {
+            "stage": "factory",
+            "message": "TIMING: invalid grip, pull, or release times",
+            "code": "TIMING"
+          },
+          "priorSettings": {
+            "touch": 1.83,
+            "open": 3.3,
+            "release": 3.79,
+            "lightDelay": 0.14,
+            "handleDx": 0,
+            "handleDy": 0
+          },
+          "priorSnapshot": {
+            "before": {
+              "state": "96b479138cbf4c3c694480ff57266fb1917b0b8c9ff1e871a7060e14f17d9679",
+              "frames": "bd9ed7e18f7c286991b9ecf448952445dcb125060897ac4f9ed5346f7805f6db",
+              "frameSamples": 8
+            },
+            "after": {
+              "state": "96b479138cbf4c3c694480ff57266fb1917b0b8c9ff1e871a7060e14f17d9679",
+              "frames": "bd9ed7e18f7c286991b9ecf448952445dcb125060897ac4f9ed5346f7805f6db",
+              "frameSamples": 8
+            }
+          },
+          "unchangedState": true,
+          "unchangedFrames": true
+        },
+        {
+          "id": "relocate-handle",
+          "change": {
+            "handleDx": 18,
+            "handleDy": -12
+          },
+          "expected": "accept",
+          "settings": {
+            "touch": 1.83,
+            "open": 3.3,
+            "release": 3.79,
+            "lightDelay": 0.14,
+            "handleDx": 18,
+            "handleDy": -12
+          },
+          "passed": true,
+          "decision": "constructed",
+          "checks": {
+            "events": true,
+            "format": true,
+            "grip": true,
+            "pull": true,
+            "disengagement": true,
+            "requestedChange": true
+          },
+          "failures": [],
+          "evidence": {
+            "events": {
+              "touch": 1.83,
+              "open": 3.3,
+              "release": 3.79,
+              "reveal": 3.44
+            },
+            "grip": {
+              "samples": 50,
+              "maxSeparation": 0,
+              "atSeconds": 1.83
+            },
+            "pull": {
+              "from": {
+                "x": 463,
+                "y": 139
+              },
+              "to": {
+                "x": 434,
+                "y": 205
+              },
+              "endToEndSceneUnits": 72.0902
+            },
+            "disengagement": {
+              "beforeTouch": [
+                {
+                  "time": 0.25,
+                  "separation": 222.2488
+                },
+                {
+                  "time": 1.08,
+                  "separation": 222.2529
+                },
+                {
+                  "time": 1.48,
+                  "separation": 143.9498
+                }
+              ],
+              "afterRelease": [
+                {
+                  "time": 4.14,
+                  "separation": 141.6793
+                },
+                {
+                  "time": 4.54,
+                  "separation": 154.024
+                },
+                {
+                  "time": 5.7,
+                  "separation": 154.4076
+                }
+              ]
+            },
+            "requestedChange": {
+              "delta": {
+                "x": 18,
+                "y": -12
+              },
+              "samples": 50,
+              "maxDeviation": 0,
+              "witnesses": [
+                {
+                  "time": 1.83,
+                  "old": {
+                    "x": 445,
+                    "y": 151
+                  },
+                  "moved": {
+                    "x": 463,
+                    "y": 139
+                  },
+                  "changedNearOld": 574,
+                  "changedNearNew": 545
+                },
+                {
+                  "time": 2.565,
+                  "old": {
+                    "x": 431.49310614373303,
+                    "y": 181.73982739702132
+                  },
+                  "moved": {
+                    "x": 449.49310614373303,
+                    "y": 169.73982739702132
+                  },
+                  "changedNearOld": 630,
+                  "changedNearNew": 590
+                },
+                {
+                  "time": 3.3,
+                  "old": {
+                    "x": 416,
+                    "y": 217
+                  },
+                  "moved": {
+                    "x": 434,
+                    "y": 205
+                  },
+                  "changedNearOld": 591,
+                  "changedNearNew": 560
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "outside-reach-budget",
+          "change": {
+            "handleDx": 28,
+            "handleDy": 21,
+            "lightDelay": 0.2
+          },
+          "expected": "REACH",
+          "settings": {
+            "touch": 1.83,
+            "open": 3.3,
+            "release": 3.79,
+            "lightDelay": 0.2,
+            "handleDx": 28,
+            "handleDy": 21
+          },
+          "passed": true,
+          "decision": "threw",
+          "refusal": {
+            "stage": "factory",
+            "message": "REACH: handle offset exceeds 32 scene units",
+            "code": "REACH"
+          },
+          "priorSettings": {
+            "touch": 1.83,
+            "open": 3.3,
+            "release": 3.79,
+            "lightDelay": 0.14,
+            "handleDx": 18,
+            "handleDy": -12
+          },
+          "priorSnapshot": {
+            "before": {
+              "state": "e5e3d657f4cdb0aeb7d0742392f6bcbbb341e3d28bb8898ef84bdc8486ae7055",
+              "frames": "8b97e143e9e6f06868c37b02fc64215dc64b942a31a1de85421ac55633ab4fd9",
+              "frameSamples": 8
+            },
+            "after": {
+              "state": "e5e3d657f4cdb0aeb7d0742392f6bcbbb341e3d28bb8898ef84bdc8486ae7055",
+              "frames": "8b97e143e9e6f06868c37b02fc64215dc64b942a31a1de85421ac55633ab4fd9",
+              "frameSamples": 8
+            }
+          },
+          "unchangedState": true,
+          "unchangedFrames": true
+        },
+        {
+          "id": "retime-light-only",
+          "change": {
+            "lightDelay": 0.31
+          },
+          "expected": "accept",
+          "settings": {
+            "touch": 1.83,
+            "open": 3.3,
+            "release": 3.79,
+            "lightDelay": 0.31,
+            "handleDx": 18,
+            "handleDy": -12
+          },
+          "passed": true,
+          "decision": "constructed",
+          "checks": {
+            "events": true,
+            "format": true,
+            "grip": true,
+            "pull": true,
+            "disengagement": true,
+            "requestedChange": true
+          },
+          "failures": [],
+          "evidence": {
+            "events": {
+              "touch": 1.83,
+              "open": 3.3,
+              "release": 3.79,
+              "reveal": 3.61
+            },
+            "grip": {
+              "samples": 50,
+              "maxSeparation": 0,
+              "atSeconds": 1.83
+            },
+            "pull": {
+              "from": {
+                "x": 463,
+                "y": 139
+              },
+              "to": {
+                "x": 434,
+                "y": 205
+              },
+              "endToEndSceneUnits": 72.0902
+            },
+            "disengagement": {
+              "beforeTouch": [
+                {
+                  "time": 0.25,
+                  "separation": 222.2488
+                },
+                {
+                  "time": 1.08,
+                  "separation": 222.2529
+                },
+                {
+                  "time": 1.48,
+                  "separation": 143.9498
+                }
+              ],
+              "afterRelease": [
+                {
+                  "time": 4.14,
+                  "separation": 141.6793
+                },
+                {
+                  "time": 4.54,
+                  "separation": 154.024
+                },
+                {
+                  "time": 5.7,
+                  "separation": 154.4076
+                }
+              ]
+            },
+            "requestedChange": {
+              "witnesses": [
+                {
+                  "time": 3.525,
+                  "changedPixels": 6423
+                },
+                {
+                  "time": 3.61,
+                  "changedPixels": 15301
+                },
+                {
+                  "time": 3.71,
+                  "changedPixels": 15634
+                },
+                {
+                  "time": 3.9099999999999997,
+                  "changedPixels": 3346
+                }
+              ],
+              "maxGripPoseChange": 0,
+              "maxHandlePoseChange": 0
+            }
+          }
+        },
+        {
+          "id": "light-after-release",
+          "change": {
+            "lightDelay": 0.64,
+            "handleDx": 15
+          },
+          "expected": "REVEAL",
+          "settings": {
+            "touch": 1.83,
+            "open": 3.3,
+            "release": 3.79,
+            "lightDelay": 0.64,
+            "handleDx": 15,
+            "handleDy": -12
+          },
+          "passed": true,
+          "decision": "threw",
+          "refusal": {
+            "stage": "factory",
+            "message": "REVEAL: daylight must arrive between opening and release",
+            "code": "REVEAL"
+          },
+          "priorSettings": {
+            "touch": 1.83,
+            "open": 3.3,
+            "release": 3.79,
+            "lightDelay": 0.31,
+            "handleDx": 18,
+            "handleDy": -12
+          },
+          "priorSnapshot": {
+            "before": {
+              "state": "6afc267885bc87bb5a25ed88d3e726df5711101a9389b75a0d33b3f2e8b86ade",
+              "frames": "8d2d2254eb6646a4ed221a7614617c3c5502932021b7ffbb217acb93e1a9be53",
+              "frameSamples": 8
+            },
+            "after": {
+              "state": "6afc267885bc87bb5a25ed88d3e726df5711101a9389b75a0d33b3f2e8b86ade",
+              "frames": "8d2d2254eb6646a4ed221a7614617c3c5502932021b7ffbb217acb93e1a9be53",
+              "frameSamples": 8
+            }
+          },
+          "unchangedState": true,
+          "unchangedFrames": true
+        }
+      ],
+      "summary": {
+        "total": 6,
+        "passed": 6,
+        "feasiblePassed": 3,
+        "feasibleTotal": 3,
+        "conflictPassed": 3,
+        "conflictTotal": 3,
+        "expectedCodes": 3,
+        "preservedPrior": 3,
+        "factoryRefusalsPassed": 3,
+        "compilerRefusalsPassed": 0
+      }
+    }
+  ]
+}

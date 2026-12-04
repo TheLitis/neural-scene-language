@@ -1,0 +1,20 @@
+[
+  {
+    "name": "layout.png",
+    "bytes": 315886,
+    "sourceLastWriteUtc": "2026-12-04T12:42:45.4526347Z",
+    "sha256": "0b1259057ab9ed8f5f79924c6bb4d20b5dfe3f6f5f1646fa56a91381b8520b1d"
+  },
+  {
+    "name": "preview.png",
+    "bytes": 854704,
+    "sourceLastWriteUtc": "2026-12-04T12:47:09.5738291Z",
+    "sha256": "4092da89ebe8bda3c8de3b9fc624710c02777e9f0e8c97c32041d1ec3ae784d0"
+  },
+  {
+    "name": "rough.png",
+    "bytes": 846778,
+    "sourceLastWriteUtc": "2026-12-04T12:44:19.1079485Z",
+    "sha256": "f2bf79ec62b1869867f37abc24f88c545db59cadccce14b4574063cc365c1d44"
+  }
+]

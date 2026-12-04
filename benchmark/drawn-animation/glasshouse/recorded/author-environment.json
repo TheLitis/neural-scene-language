@@ -1,0 +1,96 @@
+{
+  "benchmark/drawn-animation/glasshouse/author.mjs": "91b5df66a998852e98d6c77ecece8a9af334c3bffd91e6db725d48fa6d832d15",
+  "benchmark/drawn-animation/glasshouse/brief.md": "de7cfde56ccc07e809ca9cb404efea4da38941a721c8a072e9b3972d8a5de2dd",
+  "benchmark/drawn-animation/glasshouse/contract.md": "f4b32405dfcfc3388ad49c9818a747c7c438b14ca6cebf7245aa632461999ce2",
+  "package-lock.json": "923cff99281f20335ac86a657ddd2e0a82bba700b4e6c62da38c418e51338424",
+  "NSL-project.md": "2e39889d370ef7ef6cadbafbafd2270cd49971426b0707e1d7acc4f820e18b3a",
+  "nslRuntime": [
+    {
+      "path": "src/cli.mjs",
+      "sha256": "eae891be98b4df92063dfbcbc4bf01e779ace2c7d7c9b5220f4aff3004e448af"
+    },
+    {
+      "path": "src/compiler.mjs",
+      "sha256": "ebd1b7e3f3ae74c0bb8fd8febed6d5cbd5a991e23d3d578b268fda4214703f3b"
+    },
+    {
+      "path": "src/components.mjs",
+      "sha256": "b4608ca41ea1bfeb6427016d1434fc34619b36a7d26c5671f69fe24560453b66"
+    },
+    {
+      "path": "src/direction.mjs",
+      "sha256": "66bf5e26d54b631abeb933dd352af6c4c90933604e35e26b37339bcfc0d38ed2"
+    },
+    {
+      "path": "src/drawing-brush.mjs",
+      "sha256": "2f5e5a83af43fe25312d6479f935662665fd7b360bfa1b37d4c205be776c968a"
+    },
+    {
+      "path": "src/drawing-morph.mjs",
+      "sha256": "626486acff1c0726492dacf964b19e4ac6453471dc2e93a8e2463e6f25e46cff"
+    },
+    {
+      "path": "src/drawn-art.mjs",
+      "sha256": "e6b843454426f7d9f9f4496e50a29c4300f873c0af819ab78b4c2eb6cb9f0805"
+    },
+    {
+      "path": "src/export.mjs",
+      "sha256": "0b2c9df5cec1ac33c9e6a794eb3bbd2ac78760067b8d88c07ab3411cdfd25688"
+    },
+    {
+      "path": "src/parse.mjs",
+      "sha256": "f22ab67521cd034aeb46ed8e9ac14774f85c38a34b458ddee7bf1b20aa96b81e"
+    },
+    {
+      "path": "src/project-cli.mjs",
+      "sha256": "be4691db1bf78d244fbbb731d0033569a59a3852823d51058ef80e9f821ec08b"
+    },
+    {
+      "path": "src/project-contact.mjs",
+      "sha256": "883f2f107bcdfcefa8624136ce2e5cb6ccf08bdeb7393c6bc9c1480758fa1368"
+    },
+    {
+      "path": "src/project-exposures.mjs",
+      "sha256": "4b19808acdfcacdd59119e481c18a3e6192b6b27d3b38e500274f146ad180f2a"
+    },
+    {
+      "path": "src/project-lighting.mjs",
+      "sha256": "766aa5838a9c447f497196a9357894b7457b0d65ca130e8adc3f855ad08773aa"
+    },
+    {
+      "path": "src/project-paint.mjs",
+      "sha256": "dd8b5dca4ebf3574b38dcc59ecddbc5805f688d0049a8021bd0142cb71ef50e5"
+    },
+    {
+      "path": "src/project-performance.mjs",
+      "sha256": "3741fcbcf7c3b7ed1fbaaaaaab0a27316ea1e08630970ff5be42c9a96f540e60"
+    },
+    {
+      "path": "src/project-review.mjs",
+      "sha256": "890fcb57cfea84a1c0f4618a90e45739f7de49c94e450a5230476476156ab981"
+    },
+    {
+      "path": "src/project-visibility.mjs",
+      "sha256": "8a5c7b64f032bc8e08e3af29fb2a0a94c913c45ad30cd5558be207dc6b7adc0c"
+    },
+    {
+      "path": "src/project.mjs",
+      "sha256": "ea7b9b4929dc104d481d87e3f660901ac5bc6b3118e1e580157c2d2888789780"
+    },
+    {
+      "path": "src/rational.mjs",
+      "sha256": "f98b49cb42b9077a96ea5737ec6eed78ca9743b337738b458c5a8c900cc305cf"
+    },
+    {
+      "path": "src/render.mjs",
+      "sha256": "a669cd49133aab7c2c38517c05a8673c1d4e472f6a21ceb9d66c7de69587fea3"
+    },
+    {
+      "path": "src/shapes.mjs",
+      "sha256": "5fe8c37e70bff1908fc49906905ef671e2607c4adbe0589da499c77f085ea5a2"
+    }
+  ],
+  "repositoryHead": "e8d812922e748268573958b2264ec7b5f213e94f",
+  "codexVersion": "codex-cli 0.171.0-alpha.13.2",
+  "nodeVersion": "v24.20.0"
+}

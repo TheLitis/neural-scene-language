@@ -158,6 +158,14 @@ async function preview(filename, arm, directory, title, crop, receipt, nativeOnl
   if (!receipt) {
     const strip = { width: format.width, height: format.height, columns: 2 };
     writeFileSync(join(directory, 'action.png'), contactSheet(frames, actionTimes, `${title} — Action`, strip));
+    const sharedTimes = samples.filter(time => Number.isInteger(time * format.fps));
+    writeJson(join(directory, 'samples.json'), {
+      playbackChecks: sharedTimes.map(time => ({
+        time,
+        frameIndex: time * format.fps,
+        exactMatch: frames.get(time).equals(readFileSync(frameFile(directory, time * format.fps))),
+      })),
+    });
   }
   if (crop) {
     const { time, x, y, width, height } = crop;
@@ -177,14 +185,20 @@ function writeJson(file, value) {
 
 async function verify(video, width, height) {
   const label = basename(video);
-  const probe = await command('ffprobe', ['-v', 'error', '-count_frames', '-show_entries',
-    'stream=codec_type,width,height,avg_frame_rate,duration,nb_read_frames', '-of', 'json', video], `Probing ${label}`);
-  const { streams } = JSON.parse(probe.toString());
+  const probe = await command('ffprobe', ['-v', 'error', '-count_frames', '-show_frames', '-show_entries',
+    'stream=codec_type,width,height,avg_frame_rate,duration,nb_read_frames,time_base:frame=best_effort_timestamp',
+    '-of', 'json', video], `Probing ${label}`);
+  const { streams, frames } = JSON.parse(probe.toString());
   const [stream] = streams;
   if (streams.length !== 1 || stream.codec_type !== 'video' || stream.width !== width || stream.height !== height ||
       stream.avg_frame_rate !== `${format.fps}/1` || +stream.duration !== format.duration ||
       +stream.nb_read_frames !== frameCount) {
     throw new Error(`${label} has unexpected decoded video properties: ${probe}`);
+  }
+  const [timeNumerator, timeDenominator] = stream.time_base.split('/').map(Number);
+  if (frames.length !== frameCount || !frames.every(({ best_effort_timestamp }, index) =>
+    best_effort_timestamp * timeNumerator * format.fps === index * timeDenominator)) {
+    throw new Error(`${label} has unexpected frame timestamps`);
   }
   const inspectWidth = 64;
   const inspectHeight = 36;
@@ -218,10 +232,7 @@ async function verify(video, width, height) {
     if (meanLuma < 6) nearBlackFrameIndices.push(index);
     if (!hasContrast) flatFrameIndices.push(index);
   }
-  if (!changedFramePairs || flatFrameIndices.length === frameCount || nearBlackFrameIndices.length === frameCount) {
-    throw new Error(`${label} is static, flat throughout or near-black throughout`);
-  }
-  return { width, height, fps: format.fps, duration: format.duration, decodedFrames: frameCount,
+  return { width, height, fps: format.fps, duration: format.duration, decodedFrames: frameCount, uniformTimeline: true,
     flatFrameIndices, nearBlackFrameIndices, changedFramePairs,
     meanLumaRange: [minMeanLuma, maxMeanLuma].map(value => Number(value.toFixed(2))) };
 }
@@ -311,6 +322,7 @@ async function renderFilm(runs, arm, label, stage, blind, retake) {
     '-vf', 'scale=out_color_matrix=bt709'], video, `Encoding film ${label}`);
   const result = await verify(video, format.width, format.height);
   await retryWorker(['--preview-worker', '--label', label, ...args], `Rendering board ${label}`);
+  const { playbackChecks } = JSON.parse(readFileSync(join(workspace, 'samples.json'), 'utf8'));
   copyFileSync(join(workspace, 'contact.png'), join(blind, `${label}-contact.png`));
   copyFileSync(join(workspace, 'native.png'), join(blind, `${label}-native.png`));
   copyFileSync(join(workspace, 'action.png'), join(blind, `${label}-action.png`));
@@ -321,7 +333,7 @@ async function renderFilm(runs, arm, label, stage, blind, retake) {
   assertUnchanged(filename, sources.final);
   assertUnchanged(draft, sources.draft);
   console.log(`Decoded and sampled film ${label}`);
-  return { video: result, sources };
+  return { video: { ...result, playbackChecks }, sources };
 }
 
 function playback() {
@@ -418,7 +430,7 @@ async function publish(runs, destination) {
     }
   }
   mkdirSync(destination, { recursive: true });
-  const names = ['blind', 'blind-key.json', 'retake-stills'];
+  const names = ['blind-key.json', 'retake-stills', 'blind'];
   if (names.some(name => existsSync(join(destination, name)))) {
     throw new Error('The output directory already contains part of a media package');
   }

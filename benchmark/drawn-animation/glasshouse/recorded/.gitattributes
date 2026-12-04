@@ -1,0 +1,3 @@
+# Keep the archived author bytes stable across checkouts.
+* -text whitespace=cr-at-eol
+runs/**/submission/** whitespace=cr-at-eol,-blank-at-eof

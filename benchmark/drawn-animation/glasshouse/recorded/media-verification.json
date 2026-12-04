@@ -1,0 +1,111 @@
+{
+  "format": {
+    "width": 768,
+    "height": 432,
+    "fps": 24,
+    "duration": 6
+  },
+  "settings": {
+    "touch": 1.65,
+    "open": 3.05,
+    "release": 3.45,
+    "lightDelay": 0.14,
+    "handleDx": 0,
+    "handleDy": 0
+  },
+  "films": {
+    "A": {
+      "width": 768,
+      "height": 432,
+      "fps": 24,
+      "duration": 6,
+      "decodedFrames": 144,
+      "uniformTimeline": true,
+      "flatFrameIndices": [],
+      "nearBlackFrameIndices": [],
+      "changedFramePairs": 143,
+      "meanLumaRange": [
+        86.72,
+        91.84
+      ],
+      "playbackChecks": [
+        {
+          "time": 0.25,
+          "frameIndex": 6,
+          "exactMatch": true
+        },
+        {
+          "time": 1.5,
+          "frameIndex": 36,
+          "exactMatch": true
+        }
+      ]
+    },
+    "B": {
+      "width": 768,
+      "height": 432,
+      "fps": 24,
+      "duration": 6,
+      "decodedFrames": 144,
+      "uniformTimeline": true,
+      "flatFrameIndices": [],
+      "nearBlackFrameIndices": [],
+      "changedFramePairs": 142,
+      "meanLumaRange": [
+        77.59,
+        81.16
+      ],
+      "playbackChecks": [
+        {
+          "time": 0.25,
+          "frameIndex": 6,
+          "exactMatch": true
+        },
+        {
+          "time": 1.5,
+          "frameIndex": 36,
+          "exactMatch": true
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "width": 1536,
+    "height": 464,
+    "fps": 24,
+    "duration": 6,
+    "decodedFrames": 144,
+    "uniformTimeline": true,
+    "flatFrameIndices": [],
+    "nearBlackFrameIndices": [],
+    "changedFramePairs": 143,
+    "meanLumaRange": [
+      78.28,
+      82.19
+    ]
+  },
+  "contactTimes": [
+    0.25,
+    0.9,
+    1.5,
+    1.65,
+    2.15,
+    2.6,
+    3.05,
+    3.2,
+    3.45,
+    4.1,
+    4.9,
+    5.7
+  ],
+  "actionTimes": [
+    1.5,
+    1.65,
+    2.6,
+    3.05,
+    3.45,
+    4.1
+  ],
+  "nativeTime": 2.6,
+  "videoTime": "Frame index divided by 24, starting at index 0"
+}
