@@ -370,6 +370,43 @@ When two actors share a moving prop, its path can lead and both hands can solve 
 
 The compiler checks reachability on the output frame lattice and at contact and transition endpoints. An unreachable sample or overlapping use of the same joint subtree rejects the patch. At rendering time the solver evaluates the requested time directly. The compile-time coverage is limited to the sampled times.
 
+### Footfalls
+
+An actor's `footfalls` object schedules a series of plants and swings for each named layer. Each guide starts at `start` and holds that point until the first `lift`. Each step moves to `to` by `land` and holds the destination until the next lift or the end of the project. An empty `steps` array holds `start` throughout. Times accept the same seconds, event names, and event-relative references as tracks. After resolving them, each landing must follow its lift and each subsequent lift must be at or after the previous landing.
+
+Footfalls control the layer's `x` and `y` translation in its parent's coordinates. The compiler interpolates smoothly between plant positions and reduces `y` during the swing. A finite, positive `height` gives the amount of lift above the interpolated position at the middle of the swing. Position and velocity join the holds continuously. Footfalls can be sampled between output frames. A footfall layer reserves its `x` and `y` channels. Ordinary tracks and performance can animate its other transform channels.
+
+Put the target layer on a separate stationary actor with an identity root transform and give it an anchor at the origin. A contact on the moving character can follow the same target during both support and swing. This keeps the target fixed in world coordinates during support as the character's root moves.
+
+```json
+{
+  "assets": {
+    "footGuide": {
+      "layers": [{ "id": "target", "shapes": [] }],
+      "anchors": { "pawTarget": { "layer": "target", "x": 0, "y": 0 } }
+    }
+  },
+  "actors": [
+    {
+      "id": "guide", "asset": "footGuide",
+      "footfalls": {
+        "target": {
+          "start": { "x": 40, "y": 65 },
+          "steps": [
+            { "lift": "step", "land": { "event": "step", "offset": 0.3 },
+              "to": { "x": 52, "y": 65 }, "height": 4 }
+          ]
+        }
+      }
+    }
+  ],
+  "contacts": [
+    { "id": "paw", "actor": "cat", "anchor": "paw", "chain": ["upperLeg", "lowerLeg"],
+      "to": "guide.pawTarget", "start": 0, "end": "finish", "bend": 1 }
+  ]
+}
+```
+
 ## Action visibility
 
 ```json

@@ -2,6 +2,7 @@ import { compileDrawnAsset, DRAWN_TRANSFORM_DEFAULTS, DRAWN_TRANSFORM_FIELDS, dr
 import { compileContactChain, solveContactChain } from './project-contact.mjs';
 import { compileDrawingOverrides, sampleDrawingOverride } from './project-drawing-retake.mjs';
 import { compileExposures, describeDrawing, sampleExposure } from './project-exposures.mjs';
+import { compileFootfalls, sampleFootfall } from './project-footfalls.mjs';
 import { compileLighting } from './project-lighting.mjs';
 import { baseEasings as easings, compileEasing, compilePerformance } from './project-performance.mjs';
 import { checkVisibility, compileVisibility } from './project-visibility.mjs';
@@ -280,6 +281,8 @@ export function compileProject(source) {
       assert(layers.has(part), `Actor ${id} has unknown part ${part}`);
       return [part, transform(values, `${id}.${part}`)];
     });
+    const footfalls = spec.footfalls === undefined ? undefined
+      : compileFootfalls(spec.footfalls, { stamp, layers: asset.art.layerIds }, `Actor ${id} footfalls`);
     const channels = new Map();
     function channel(prop) {
       if (channels.has(prop)) return channels.get(prop);
@@ -288,6 +291,8 @@ export function compileProject(source) {
       const part = path.length === 3 && path[0] === 'parts' ? path[1] : undefined;
       assert(transformKeys.has(key) && (path.length === 1 || layers.has(part)), `Unknown track ${id}.${prop}`);
       assert(!spec.path || part || !['x', 'y'].includes(key), `Actor ${id} cannot combine path and ${prop} track`);
+      assert(!footfalls?.has(part) || (key !== 'x' && key !== 'y'),
+        `Actor ${id} footfalls already control ${prop}`);
       const base = layers.get(part)?.transform?.[key] ?? DRAWN_TRANSFORM_DEFAULTS[key];
       const result = { key, part, base };
       channels.set(prop, result);
@@ -312,7 +317,7 @@ export function compileProject(source) {
       if (frame.anchor !== undefined) link(`${id}.${frame.anchor}`, `${id} path anchor`);
       return { target: destination(frame.to, `${id} path destination`), anchor: frame.anchor };
     });
-    compiled.set(id, { root, parts, tracks, path, asset, channels, performance, exposures, drawingOverrides,
+    compiled.set(id, { root, parts, tracks, footfalls, path, asset, channels, performance, exposures, drawingOverrides,
       attachments: [], contacts: [] });
   }
   const exposureRows = [];
@@ -423,6 +428,14 @@ export function compileProject(source) {
         const [from, to, weight] = interval(timeline, at);
         const properties = part === undefined ? root : parts[part] ??= {};
         properties[key] = mix(from.value, to.value, weight);
+      }
+      if (body.footfalls) {
+        for (const [part, timeline] of body.footfalls) {
+          const { x, y } = sampleFootfall(timeline, at);
+          const properties = parts[part] ??= {};
+          properties.x = x;
+          properties.y = y;
+        }
       }
       if (body.performance) {
         const values = body.performance(at);
