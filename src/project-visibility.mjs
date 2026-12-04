@@ -82,12 +82,17 @@ function screenAperture(viewport, width, height, point, radius) {
     height: rows / scale,
   };
   return { edge, outside: screenX >= width || screenY >= height, centerX: centerX - left,
-    centerY: centerY - top, columns, rows, bounds, radius };
+    centerY: centerY - top, columns, rows, left, top, bounds, radius };
 }
 
-function rasterize(items, { columns, rows, bounds }) {
+function rasterize(items, { columns, rows, bounds, left, top }, viewport, frameWidth, frameHeight) {
   if (!items.length) return undefined;
-  const { x, y, width, height } = bounds;
+  // Cropping before rendering loses paint that can spread into the aperture through blur.
+  const fullFrame = items.some(([, layers]) => layers.some(layer => layer.edgeSoftness > 0));
+  const renderBounds = fullFrame ? { ...viewport, height: viewport.width * (frameHeight / frameWidth) } : bounds;
+  const rasterWidth = fullFrame ? frameWidth : columns;
+  const rasterHeight = fullFrame ? frameHeight : rows;
+  const { x, y, width, height } = renderBounds;
   const render = (markup, columns, rows, viewBox) => new Resvg(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${columns}" height="${rows}" viewBox="${viewBox}">${markup}</svg>`,
     { font: { loadSystemFonts: false } },
@@ -95,15 +100,22 @@ function rasterize(items, { columns, rows, bounds }) {
   // Probe unclipped paint with spare room for edge antialiasing. A clip
   // can only remove paint, and Resvg can abort on a wholly offscreen
   // clip group. Keep the actual visibility raster at its original size.
-  const pixelWidth = width / columns;
-  const pixelHeight = height / rows;
+  const pixelWidth = width / rasterWidth;
+  const pixelHeight = height / rasterHeight;
   const probeViewBox = `${x - pixelWidth} ${y - pixelHeight} ${width + 2 * pixelWidth} ${height + 2 * pixelHeight}`;
-  const clipHasPaint = markup => render(markup, columns + 2, rows + 2, probeViewBox)
+  const clipHasPaint = markup => render(markup, rasterWidth + 2, rasterHeight + 2, probeViewBox)
     .some((value, index) => index % 4 === 3 && value !== 0);
   const shapes = items.map(([pose, layers], i) => drawDrawnAsset({
     ...pose, compiled: { ...pose.compiled, layers },
-  }, `visibility-${i}`, bounds, undefined, { clipHasPaint })).join('');
-  return render(shapes, columns, rows, `${x} ${y} ${width} ${height}`);
+  }, `visibility-${i}`, renderBounds, undefined, { clipHasPaint })).join('');
+  const image = render(shapes, rasterWidth, rasterHeight, `${x} ${y} ${width} ${height}`);
+  if (!fullFrame) return image;
+  const pixels = new Uint8Array(columns * rows * 4);
+  for (let row = 0; row < rows; row++) {
+    const start = ((top + row) * frameWidth + left) * 4;
+    pixels.set(image.subarray(start, start + columns * 4), row * columns * 4);
+  }
+  return pixels;
 }
 
 function measure(aperture, target, foreground) {
@@ -155,8 +167,9 @@ export function checkVisibility(checks, frame, { width, height, fps }) {
       const opacity = pose.opacity * pose.matrices.get(marker.layer).opacity;
       assert(opacity >= check.minOpacity, `${at}: opacity ${opacity.toFixed(3)} is below ${check.minOpacity}`);
       const target = check.minInk === undefined ? undefined
-        : rasterize([[pose, [pose.compiled.layers[layerIndex]]]], view);
-      const cover = check.foreground.size ? rasterize(foregroundPaint(check, drawn, actorIndex, layerIndex), view) : undefined;
+        : rasterize([[pose, [pose.compiled.layers[layerIndex]]]], view, viewport, width, height);
+      const cover = check.foreground.size
+        ? rasterize(foregroundPaint(check, drawn, actorIndex, layerIndex), view, viewport, width, height) : undefined;
       const { coverage, ink } = measure(view, target, cover);
       assert(coverage <= check.maxCoverage, `${at}: foreground coverage ${coverage.toFixed(3)} exceeds ${check.maxCoverage}`);
       if (target) {

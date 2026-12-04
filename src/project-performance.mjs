@@ -114,7 +114,7 @@ export function compilePerformance(spec, { stamp, property, duration, drawingCha
   }
   const oscillations = compileSecondary(secondary, stamp, property, duration, `${label}.secondary`);
 
-  return function at(time) {
+  function at(time) {
     const pose = {};
     const drawings = [];
     for (const [channel, timeline] of channels) {
@@ -125,7 +125,7 @@ export function compilePerformance(spec, { stamp, property, duration, drawingCha
         const from = timeline.at(next === -1 ? -1 : next - 1);
         const to = timeline[next];
         let selection = from.value;
-        if (layer.blendDrawing && to && from.value !== to.value) {
+        if (layer.drawingInterpolation === 'morph' && to && from.value !== to.value) {
           const weight = to.ease((time - from.time) / (to.time - from.time));
           if (weight >= 1) selection = to.value;
           else if (weight > 0) selection = { from: from.value, to: to.value, weight };
@@ -155,5 +155,8 @@ export function compilePerformance(spec, { stamp, property, duration, drawingCha
       secondary[channel] = number((secondary[channel] ?? 0) + offset, `${label} sampled secondary ${channel}`);
     }
     return drawings.length ? { pose, secondary, drawings: Object.fromEntries(drawings) } : { pose, secondary };
-  };
+  }
+  at.drawingLayers = new Set([...channels.keys()].filter(channel => drawingChannels.has(channel))
+    .map(channel => drawingChannels.get(channel).id));
+  return at;
 }

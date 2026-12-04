@@ -12,7 +12,9 @@ export const projectUsage = `node src/cli.mjs project init SOURCE.json PROJECT.j
 node src/cli.mjs project inspect PROJECT.json
 node src/cli.mjs project apply PROJECT.json PATCH.json
 node src/cli.mjs project preview PROJECT.json OUTPUT [--time SEC | --times SEC,SEC,... | --range FROM,TO]
-node src/cli.mjs project review PROJECT.json NEW_DIRECTORY [--time SEC] [--crop X,Y,WIDTH,HEIGHT] [--layer ACTOR.LAYER]`;
+node src/cli.mjs project review PROJECT.json NEW_DIRECTORY [--time SEC] [--crop X,Y,WIDTH,HEIGHT] [--layer ACTOR.LAYER] [--role ROLE] [--neighbors BEFORE,AFTER]
+node src/cli.mjs project exposures PROJECT.json [--time SEC]
+node src/cli.mjs project pencil PROJECT.json OUTPUT [--time SEC | --range FROM,TO] [--role ROLE]`;
 
 const load = path => JSON.parse(readFileSync(path, 'utf8'));
 
@@ -64,6 +66,33 @@ function parseCrop(input) {
   }
   const [x, y, width, height] = coordinates;
   return { x, y, width, height };
+}
+
+function parseTime(input, max) {
+  if (input === undefined) return undefined;
+  const times = parseTimes(input, max);
+  if (times.length !== 1) throw new Error('--time requires a single timestamp');
+  return times[0];
+}
+
+function parseNeighbors(input, max) {
+  if (input === undefined) return undefined;
+  const parts = input.split(',').map(part => part.trim());
+  if (parts.length !== 2 || parts.every(part => !part)) throw new Error('--neighbors requires BEFORE,AFTER');
+  const [before, after] = parts.map(part => parseTime(part || undefined, max));
+  return { before, after };
+}
+
+function pencilFrame(scene, time, role) {
+  const frame = scene.frame(time);
+  if (role !== undefined && !frame.drawn.some(([, pose]) => pose.compiled.layers.some(layer => layer.role === role))) {
+    throw new Error(`Unknown pencil role ${role}`);
+  }
+  const { x, y, width } = frame.viewport;
+  const height = width * scene.height / scene.width;
+  const art = scene.svgFrame(frame, 'pencil', role === undefined ? { pass: 'ink' } : { role });
+  const paper = `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="#f7f1e7"/>`;
+  return art.replace(/^(<svg[^>]*>)/, `$1${paper}`);
 }
 
 function writeReview(output, revision, scene, options) {
@@ -133,16 +162,17 @@ export function runProjectCli(args) {
   const { positionals, values } = parseArgs({
     args, allowPositionals: true,
     options: { help: { type: 'boolean', short: 'h' }, time: { type: 'string' },
-      times: { type: 'string' }, range: { type: 'string' }, crop: { type: 'string' }, layer: { type: 'string' } },
+      times: { type: 'string' }, range: { type: 'string' }, crop: { type: 'string' }, layer: { type: 'string' },
+      role: { type: 'string' }, neighbors: { type: 'string' } },
   });
   if (values.help) return console.log(projectUsage);
   const [action, input, output] = positionals;
   const options = Object.keys(values);
-  const allowed = action === 'preview' ? ['time', 'times', 'range']
-    : action === 'review' ? ['time', 'crop', 'layer'] : [];
-  if (!['init', 'inspect', 'apply', 'preview', 'review'].includes(action) ||
-      positionals.length !== (action === 'inspect' ? 2 : 3) ||
-      options.some(option => !allowed.includes(option)) || (action === 'preview' && options.length > 1)) {
+  const allowed = { init: [], inspect: [], apply: [], preview: ['time', 'times', 'range'],
+    review: ['time', 'crop', 'layer', 'role', 'neighbors'], exposures: ['time'], pencil: ['time', 'range', 'role'] };
+  const timingModes = ['time', 'times', 'range'].filter(key => values[key] !== undefined);
+  if (!Object.hasOwn(allowed, action) || positionals.length !== (['inspect', 'exposures'].includes(action) ? 2 : 3) ||
+      options.some(option => !allowed[action].includes(option)) || timingModes.length > 1) {
     throw new Error(projectUsage);
   }
   if (action === 'init') {
@@ -159,13 +189,18 @@ export function runProjectCli(args) {
   const record = state(input);
   const scene = compileProject(record.project);
   if (action === 'inspect') return console.log(JSON.stringify({ revision: record.revision, ...scene.inspect() }, null, 2));
+  const time = parseTime(values.time, scene.duration);
+  if (action === 'exposures') {
+    return console.log(JSON.stringify({ revision: record.revision, ...(time === undefined ? {} : { time }),
+      exposures: scene.exposureSheet(time) }, null, 2));
+  }
   if (action === 'review') {
-    const times = values.time === undefined ? [0] : parseTimes(values.time, scene.duration);
-    if (times.length !== 1) throw new Error('--time requires a single timestamp');
     return writeReview(output, record.revision, scene, {
-      time: times[0], crop: parseCrop(values.crop), layer: values.layer,
+      time: time ?? 0, crop: parseCrop(values.crop), layer: values.layer, role: values.role,
+      neighbors: parseNeighbors(values.neighbors, scene.duration),
     });
   }
+  const svgAt = action === 'pencil' ? at => pencilFrame(scene, at, values.role) : at => scene.svg(at);
   if (values.times !== undefined) {
     if (!/\.(?:png|svg)$/i.test(output)) throw new Error('Contact sheet output must be .png or .svg');
     const raster = /\.png$/i.test(output);
@@ -180,11 +215,9 @@ export function runProjectCli(args) {
     const start = q.from(from);
     const length = q.sub(q.from(to), start);
     exportScene(output, { ...scene, durationExact: q.format(length) },
-      time => scene.svg(q.toNumber(q.add(start, q.from(time)))));
+      offset => svgAt(q.toNumber(q.add(start, q.from(offset)))));
   } else {
-    const times = values.time === undefined ? [] : parseTimes(values.time, scene.duration);
-    if (times.length > 1) throw new Error('--time requires a single timestamp');
-    exportScene(output, scene, time => scene.svg(time), times[0]);
+    exportScene(output, scene, svgAt, time);
   }
   console.log(output);
 }

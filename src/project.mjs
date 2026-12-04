@@ -1,5 +1,6 @@
 import { compileDrawnAsset, DRAWN_TRANSFORM_DEFAULTS, DRAWN_TRANSFORM_FIELDS, drawDrawnAsset, poseDrawnAsset } from './drawn-art.mjs';
 import { compileContactChain, solveContactChain } from './project-contact.mjs';
+import { compileExposures, describeDrawing, sampleExposure } from './project-exposures.mjs';
 import { compileLighting } from './project-lighting.mjs';
 import { baseEasings as easings, compilePerformance } from './project-performance.mjs';
 import { checkVisibility, compileVisibility } from './project-visibility.mjs';
@@ -23,6 +24,12 @@ function list(value, label) {
 
 function name(value, label) {
   assert(typeof value === 'string' && namePattern.test(value), `${label} must be an identifier`);
+  return value;
+}
+
+function paletteColor(value, label) {
+  assert(typeof value === 'string' && /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(value),
+    `${label} must be a hex color`);
   return value;
 }
 
@@ -242,9 +249,11 @@ export function compileProject(source) {
       `Event ${after} must follow ${before} by at least ${minGap}s`);
   }
   const aspect = height / width;
+  const palette = new Map(project.palette === undefined ? [] : Object.entries(object(project.palette, 'Palette'))
+    .map(([id, value]) => [name(id, 'Palette slot'), paletteColor(value, `Palette slot ${id}`)]));
   const assets = new Map(Object.entries(object(project.assets, 'Assets')).map(([id, asset]) => {
     name(id, 'Asset id');
-    return [id, { art: compileDrawnAsset(asset, id), spec: asset }];
+    return [id, { art: compileDrawnAsset(asset, id, palette), spec: asset }];
   }));
   const actors = named(project.actors, 'actor');
   const compiled = new Map();
@@ -296,12 +305,26 @@ export function compileProject(source) {
       drawingChannels: new Map(asset.art.layers.filter(layer => layer.drawings).map(layer => [`parts.${layer.id}.drawing`, layer])),
       stamp, duration, property: (prop, value, label) => transformValue(channel(prop).key, value, label),
     }, `Actor ${id} performance`);
+    const exposures = spec.exposures === undefined ? undefined : compileExposures(spec.exposures, {
+      stamp, duration, layers: asset.art.layers, performanceLayers: performance?.drawingLayers,
+    }, `Actor ${id} exposures`);
     const path = spec.path === undefined ? undefined : keys(spec.path, stamp, `${id} path`, frame => {
       if (frame.to === undefined) return { x: number(frame.x, `${id} path x`), y: number(frame.y, `${id} path y`) };
       if (frame.anchor !== undefined) link(`${id}.${frame.anchor}`, `${id} path anchor`);
       return { target: destination(frame.to, `${id} path destination`), anchor: frame.anchor };
     });
-    compiled.set(id, { root, parts, tracks, path, asset, channels, performance, attachments: [], contacts: [] });
+    compiled.set(id, { root, parts, tracks, path, asset, channels, performance, exposures, attachments: [], contacts: [] });
+  }
+  const exposureRows = [];
+  for (const [actor, { exposures }] of compiled) {
+    for (const [layer, timeline] of exposures ?? []) exposureRows.push({ actor, layer, ...timeline });
+  }
+  function exposureSheet(time) {
+    assert(time === undefined || (Number.isFinite(time) && time >= 0 && time <= duration),
+      'Exposure sheet time is outside the episode');
+    return exposureRows.map(row => ({ ...structuredClone(row),
+      ...(time === undefined ? {} : { drawing: describeDrawing(sampleExposure(row.intervals, time)) }),
+    }));
   }
   for (const item of list(project.attachments ?? [], 'Attachments')) {
     const { actor, anchor, to, start, end } = object(item, 'Attachment');
@@ -405,6 +428,10 @@ export function compileProject(source) {
           properties[key] = key === 'opacity' ? Math.min(1, Math.max(0, value)) : value;
         }
       }
+      if (body.exposures?.size) {
+        drawings = { ...drawings, ...Object.fromEntries([...body.exposures].map(([id, { intervals }]) =>
+          [id, sampleExposure(intervals, at)])) };
+      }
       return { root, parts, drawings };
     }
     function offset(body, anchor, root, parts) {
@@ -495,14 +522,17 @@ export function compileProject(source) {
   }
   const visibility = checkVisibility(visibilityChecks, evaluateFrame, { width, height, fps });
 
-  function svgFrame({ viewport, drawn, lighting: effects }, prefix = 'frame', { actor: selectedActor, layer, pass } = {}) {
+  function svgFrame({ viewport, drawn, lighting: effects }, prefix = 'frame',
+      { actor: selectedActor, layer, role, pass, guardClips, background: showBackground = true } = {}) {
+    if (role !== undefined) name(role, 'Layer role');
     const boxHeight = viewport.width * aspect;
     const viewBox = `${viewport.x} ${viewport.y} ${viewport.width} ${boxHeight}`;
     const fields = `x="${viewport.x}" y="${viewport.y}" width="${viewport.width}" height="${boxHeight}"`;
     const bounds = { ...viewport, height: boxHeight };
     const artwork = drawn.map(([actor, pose], index) => selectedActor !== undefined && actor !== selectedActor ? ''
-      : drawDrawnAsset(pose, `${prefix}-actor${index}`, bounds, effects?.get(actor), { layer, pass })).join('');
-    const backdrop = selectedActor === undefined && pass === undefined ? `<rect ${fields} fill="${background}"/>` : '';
+      : drawDrawnAsset(pose, `${prefix}-actor${index}`, bounds, effects?.get(actor), { layer, role, pass, guardClips })).join('');
+    const backdrop = showBackground && selectedActor === undefined && role === undefined && pass === undefined
+      ? `<rect ${fields} fill="${background}"/>` : '';
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${viewBox}">${backdrop}${artwork}</svg>`;
   }
 
@@ -511,7 +541,7 @@ export function compileProject(source) {
   }
 
   return {
-    width, height, fps, duration, frame, svg, svgFrame,
+    width, height, fps, duration, frame, svg, svgFrame, exposureSheet,
     inspect: () => ({
       width, height, fps, duration,
       events: Object.fromEntries([...events].map(([id, value]) => [id, q.toNumber(value)])),
@@ -520,6 +550,7 @@ export function compileProject(source) {
       ...(points.size ? { points: Object.fromEntries([...points].map(([id, value]) => [id, { ...value }])) } : {}),
       ...(contactReport.length ? { contacts: structuredClone(contactReport) } : {}),
       ...(visibility.length ? { visibility: structuredClone(visibility) } : {}),
+      ...(exposureRows.length ? { exposures: exposureSheet() } : {}),
     }),
   };
 }
@@ -543,6 +574,10 @@ export function patchProject(current, edit) {
       case 'setPoint':
         assert(project.points && Object.hasOwn(project.points, id), `Unknown point ${id}`);
         project.points[id] = point(value, id);
+        break;
+      case 'setPaletteColor':
+        assert(project.palette && Object.hasOwn(project.palette, id), `Unknown palette slot ${id}`);
+        project.palette[id] = paletteColor(value, `Palette slot ${id}`);
         break;
       case 'setAsset':
         Object.defineProperty(project.assets, id, { value, enumerable: true, configurable: true, writable: true });

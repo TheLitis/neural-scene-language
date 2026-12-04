@@ -131,3 +131,58 @@ test('review validates requested targets and fits even very narrow thumbnails', 
   assert.deepEqual(readPng(images['paint.png']).pixel(10, 0), [255, 0, 0, 255]);
   assert.deepEqual(readPng(images['ink.png']).pixel(10, 0), transparent);
 });
+
+test('onion skins show evaluated drawings and clips registered through the current camera across a cut', () => {
+  const drawing = x => ({ shapes: [rect(x, 0, 4, 4, { fill: '#19724c' })], clip: rect(x, 0, 2, 4) });
+  const scene = compileProject({
+    width: 96, height: 64, fps: 12, duration: 3, background: '#ffffff', events: {},
+    assets: { cel: { layers: [
+      { id: 'rough', role: 'rough', ...drawing(5), drawings: { now: drawing(15), later: drawing(25) } },
+      { id: 'clean', role: 'cleanup', shapes: [rect(0, -6, 48, 32, { fill: '#18024a' })] },
+      { id: 'other', role: '__proto__', shapes: [] },
+    ] } },
+    actors: [{ id: 'hero', asset: 'cel', transform: { y: 12 },
+      tracks: { x: [{ at: 0, value: 10 }, { at: 2, value: 10 }, { at: 3, value: 1000 }] }, exposures: {
+      rough: [{ at: 1, drawing: 'now' }, { at: 2, drawing: 'later' }],
+    } }],
+    shots: [{ id: 'before', start: 0, camera: { x: 48, y: 6, width: 48 } },
+      { id: 'close', start: 1, camera: { x: 10, y: 6, width: 48 } }],
+  });
+  const { images, view } = renderProjectReview(scene, { time: 1, layer: 'hero.rough', role: 'rough', neighbors: { before: 0, after: 2 } });
+  const onion = readPng(images['onion.png']);
+  const rough = readPng(images['role.png']);
+  assert.deepEqual([onion.width, onion.height], [96, 64]);
+  assert.deepEqual(onion.pixel(31, 14), [25, 114, 76, 255]);
+  assert.deepEqual(rough.pixel(31, 14), onion.pixel(31, 14));
+  for (const [x, color] of [[11, [226, 83, 98, 115]], [51, [66, 159, 202, 115]]]) {
+    // Resvg presents premultiplied pixel samples.
+    const premultiplied = color.map((channel, index) => index < 3 ? channel * color[3] / 255 : channel);
+    assert.ok(onion.pixel(x, 14).every((channel, index) => Math.abs(channel - premultiplied[index]) <= 2), onion.pixel(x, 14));
+    assert.deepEqual(rough.pixel(x, 14), transparent);
+    assert.deepEqual(onion.pixel(x + 4, 14), transparent, 'onion silhouettes are clipped like the original drawings');
+  }
+  assert.deepEqual(onion.pixel(0, 0), transparent);
+  assert.equal(view.role, 'rough');
+  assert.equal(view.layer.role, 'rough');
+  assert.deepEqual(view.roles, { rough: ['hero.rough'], cleanup: ['hero.clean'], ['__proto__']: ['hero.other'] });
+  assert.equal(view.onion.registration, 'current-camera');
+  assert.deepEqual([view.onion.before.time, view.onion.before.shot, view.onion.before.layer.drawing.id], [0, 'before', 'default']);
+  assert.deepEqual([view.onion.after.time, view.onion.after.shot, view.onion.after.layer.drawing.id], [2, 'close', 'later']);
+  assert.deepEqual(view.onion.before.layer.localToPixel, view.layer.localToPixel);
+
+  const unscoped = renderProjectReview(scene, { time: 1, role: 'rough', neighbors: { after: 2 } });
+  assert.deepEqual(unscoped.images['role.png'], images['role.png']);
+  assert.deepEqual(readPng(unscoped.images['onion.png']).pixel(11, 14), transparent);
+  const offscreen = renderProjectReview(scene, { time: 1, role: 'rough', neighbors: { after: 3 } });
+  assert.deepEqual(offscreen.images['onion.png'], offscreen.images['role.png']);
+  assert.throws(() => renderProjectReview(scene, { time: 1, layer: 'hero.rough', role: 'cleanup' }), /unknown review role/i);
+});
+
+test('onion skin review requires ordered, finite neighbors within the episode', () => {
+  const scene = compileProject(fixture());
+  for (const neighbors of [null, [0, 2], { left: 0 }, { before: -1 }, { before: 1 }, { after: 0 },
+    { after: Infinity }, { after: 4 }, { after: '2' }]) {
+    assert.throws(() => renderProjectReview(scene, { time: 1, neighbors }), /review (neighbors|before|after)/i);
+  }
+  assert.ok(!Object.hasOwn(renderProjectReview(scene, { time: 1, neighbors: {} }).images, 'onion.png'));
+});

@@ -7,6 +7,8 @@ node src/cli.mjs project init source.json project.json
 node src/cli.mjs project inspect project.json
 node src/cli.mjs project preview project.json draft.png --times 3,9,15,20
 node src/cli.mjs project review project.json review --time 3 --crop 120,80,200,160 --layer keeper.hand
+node src/cli.mjs project exposures project.json --time 3
+node src/cli.mjs project pencil project.json pencil.mp4
 node src/cli.mjs project apply project.json patch.json
 node src/cli.mjs project preview project.json final.mp4
 ```
@@ -20,6 +22,10 @@ node src/cli.mjs project preview project.json final.mp4
 The ink view selects explicit strokes and variable-width brushes. The paint view selects ordinary fills and procedural marks. A colored shape drawn as a fill remains a fill in the paint view, even when it represents a contour or shadow. Use the complete frame to judge how the layers combine, and use the separate views to find which marks to change.
 
 `manifest.json` identifies the project revision, shot, time, sizes, and the selected drawing. The selected layer's `localToPixel` matrix maps its drawing coordinates to screen coordinates. For `[a,b,c,d,e,f]`, a local point `(x,y)` appears at `(a*x + c*y + e, b*x + d*y + f)`. A layer can use a base drawing, a named substitution, or a blend between two authored drawings.
+
+Use `--neighbors BEFORE,AFTER` to add `onion.png`. Leave either entry empty to use a single neighbor. The earlier, later, and current poses are rendered through the current camera. The earlier pose is red and the later pose is cyan, both at reduced opacity. The current pose is drawn above them. Use `--layer` to compare a limb or prop in isolation. Use `--role ROLE` to save `role.png`, a transparent view of layers with that role. A review with both options restricts the role and onion views to their intersection.
+
+`project pencil` makes a still or playable line test on a warm paper background. It uses the ink pass by default. `--role ROLE` shows the full authored artwork for that role. Use `--time` for a still or `--range FROM,TO` for a segment of a GIF or MP4.
 
 When using a model as the author, attach the actual `frame.png` and `crop.png` alongside the manifest and the relevant layer source. Ask for a single localized change, apply its revisioned patch, and export a second review at the same time and crop. The new images can be attached for the next inspection. A generated path in a tool message is a reference to the file. The host needs to provide its pixels as image input.
 
@@ -58,6 +64,7 @@ All instances of that asset receive the edit. The compiler checks the complete p
 | `conditions` | Optional precedence constraints with a minimum gap in seconds |
 | `visibility` | Optional screen-space and foreground checks for named action anchors |
 | `lighting` | Optional point lights, receiving layers, and shadow outlines |
+| `palette` | Optional named solid colors shared by drawings and paint recipes |
 | `minShotDuration` | Minimum time between adjacent cuts, default 0.25 seconds |
 
 An asset has `layers`, optional `paints`, and optional `anchors`. A layer has an `id`, a list of `shapes`, and optional `parent` and `transform`. Layer declaration order sets the paint order. Parent links supply transform and opacity inheritance. An anchor such as `{ "layer": "hand", "x": 7, "y": 2 }` gives a named local point. Drawing primitives use SVG geometry for paths, rectangles, ellipses, circles, lines, polylines, and polygons. A shape may reference a linear or radial paint with `"fill": "@paintName"`.
@@ -96,6 +103,14 @@ A `brush` shape describes a pressure-varying stroke along `[x, y, width]` knots.
 ```
 
 The renderer expands the stroke into a filled outline, so it travels with the layer and works with its mask, lighting, and visibility. Held drawings may use any authored brush strokes. A morph requires corresponding knots and matching `closed`, `fill`, and `opacity` settings across drawings. It interpolates the knots and widths before expanding the outline.
+
+### Palette roles and edges
+
+Use `$slot` in shape colors, gradient stops, and brush or procedural mark colors to refer to the project `palette`. A palette contains named solid hex colors. Gradients keep using `@paintName` when referenced from shapes. The patch `{ "op": "setPaletteColor", "id": "coatMid", "value": "#b6654b" }` updates that existing palette slot across all assets and drawings in the accepted revision.
+
+A layer can declare a `role` identifier such as `shadow`, `contact`, or `effects`. Roles label authored artwork for inspection and pencil tests. Several layers can share a role. `edgeSoftness` specifies Gaussian softness in world units after the drawing clip and before layer opacity. Zero gives a crisp edge. Use it on the layers whose edge treatment should soften, so an adjacent hard contour or a contact accent stays independently controllable.
+
+Use `detailTransform` on a layer or a drawing to move its procedural marks in layer-local coordinates. It takes the geometry transform fields, including position, scale, rotation, and pivot. A named drawing inherits omitted values from the layer. The marks move within the current clip. When compatible drawings morph, their detail transforms interpolate along with the drawn contours, while the seed keeps individual marks consistent.
 
 ## Scene lighting
 
@@ -193,6 +208,27 @@ Set `"drawingInterpolation": "morph"` on a layer to interpolate contours between
 Each named drawing must match the base drawing's shape count, order, primitive types, and authored paint properties. Include the same geometry fields in each drawing, even when an optional field equals its SVG default. Paths use corresponding SVG commands with the same case and arc flags, and polygons and polylines use matching point counts. Draw corresponding landmarks in the same order so features travel along the intended arcs. If the base drawing has a clip, named drawings can supply matching clip geometry. Detail marks retain their local positions and are clipped by the interpolated shape when a clip is present.
 
 Key `parts.scarf.drawing` from `default` to `gust` to animate the example. Shape coordinates blend in layer space. The rig still determines the layer transform and its contact anchors. This keeps the geometry under the same camera, attachment, and visibility rules when a cue is edited. Use a held drawing layer for changes that need a different shape layout, such as a hand opening to reveal separate fingers.
+
+### Drawing exposures
+
+Use `exposures` on an actor to schedule individual drawings independently of rig keys. The keys of the object are layer IDs. Times may be seconds, event names, or event-relative expressions accepted elsewhere in the project.
+
+```json
+{
+  "exposures": {
+    "hand": [
+      { "at": 0, "drawing": "default" },
+      { "at": "reach", "drawing": "stretch" },
+      { "at": { "between": ["reach", "catch"], "fraction": 0.6 }, "drawing": "breakdown" },
+      { "at": "catch", "drawing": "closed", "interpolation": "morph", "ease": "out" }
+    ]
+  }
+}
+```
+
+An exposure defaults to a hold. A morph on the destination key blends from its predecessor, with `linear`, `smooth`, `in`, or `out` easing. The first key holds its drawing. The base drawing holds before the first key. Held neighbors may use different geometry. A morph segment checks correspondence only for the drawings that it blends. A layer scheduled by exposures uses those keys for drawing selection. Numeric performance channels can still animate its transform.
+
+`project exposures` returns the resolved key times and intervals. `--time SEC` also reports the evaluated drawing or blend at that time. Intervals use their start time and exclude the following key time. The final drawing is available at the project endpoint. Cue edits compile the exposure schedule, pose, contact and visibility checks as one revision.
 
 ## Editing an event
 

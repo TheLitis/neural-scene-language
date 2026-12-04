@@ -35,15 +35,17 @@ test('project review publishes a framed visual brief and a local patch produces 
   const next = join(directory, 'next');
   const invalid = join(directory, 'invalid');
   const patch = join(directory, 'patch.json');
+  const pencil = join(directory, 'pencil.png');
   writeFileSync(source, JSON.stringify({
     width: 48, height: 32, fps: 24, duration: 1, events: {},
-    assets: { drawing: { layers: [{ id: 'mug', shapes: [
+    assets: { drawing: { layers: [{ id: 'mug', role: 'tone', shapes: [
       { type: 'rect', x: 8, y: 8, width: 20, height: 12, fill: '#f0d7b5', stroke: '#5d4a39', strokeWidth: 2 },
-    ] }] } },
-    actors: [{ id: 'prop', asset: 'drawing' }],
+    ], drawings: { turn: { shapes: [{ type: 'ellipse', cx: 18, cy: 12, rx: 5, ry: 3, fill: '#a66e52' }] } } }] } },
+    actors: [{ id: 'prop', asset: 'drawing', exposures: { mug: [{ at: 0.75, drawing: 'turn' }] } }],
     shots: [{ id: 'wide', start: 0 }],
   }));
-  const review = ['--time', '0.5', '--crop', '8,6,16,14', '--layer', 'prop.mug'];
+  const review = ['--time', '0.5', '--crop', '8,6,16,14', '--layer', 'prop.mug',
+    '--neighbors', '0.25,0.75', '--role', 'tone'];
   succeed('init', source, project);
   const accepted = readFileSync(project);
   succeed('preview', project, preview, '--time', '0.5');
@@ -55,7 +57,12 @@ test('project review publishes a framed visual brief and a local patch produces 
   assert.deepEqual([crop.readUInt32BE(16), crop.readUInt32BE(20)], [16, 14]);
   assert.equal(firstManifest.revision, 0);
   assert.equal(firstManifest.time, 0.5);
-  assert.ok(firstManifest.images.includes('layer.png'));
+  for (const filename of ['layer.png', 'role.png', 'onion.png']) assert.ok(firstManifest.images.includes(filename));
+  const exposure = run('exposures', project, '--time', '0.8');
+  assert.equal(exposure.status, 0, exposure.stderr);
+  assert.equal(JSON.parse(exposure.stdout).exposures[0].drawing.id, 'turn');
+  succeed('pencil', project, pencil, '--time', '0.8', '--role', 'tone');
+  assert.deepEqual([...readFileSync(pencil).subarray(0, 4)], [137, 80, 78, 71]);
   assert.deepEqual(readFileSync(project), accepted);
   assert.notEqual(run('review', project, first, ...review).status, 0);
   assert.deepEqual(readFileSync(join(first, 'frame.png')), frame);

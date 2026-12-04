@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { compilePaintDetails } from './project-paint.mjs';
 import { assertMorphCompatible, compileMorphShape, mixMorphShape } from './drawing-morph.mjs';
 import { compileBrushPath } from './drawing-brush.mjs';
@@ -12,6 +13,7 @@ const paintMarker = '__NSL_PAINT__';
 export const DRAWN_TRANSFORM_FIELDS = Object.freeze([
   'x', 'y', 'rotation', 'scaleX', 'scaleY', 'pivotX', 'pivotY', 'opacity',
 ]);
+const detailTransformFields = DRAWN_TRANSFORM_FIELDS.filter(field => field !== 'opacity');
 
 const transformDefaults = Object.freeze({
   x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, pivotX: 0, pivotY: 0, opacity: 1,
@@ -68,8 +70,8 @@ function number(value, location, minimum = -Infinity, maximum = Infinity) {
   return value;
 }
 
-function transform(value, location) {
-  fields(value, DRAWN_TRANSFORM_FIELDS, location);
+function transform(value, location, allowed = DRAWN_TRANSFORM_FIELDS) {
+  fields(value, allowed, location);
   return Object.fromEntries(Object.entries(value).map(([field, amount]) => [
     field, field === 'opacity' ? number(amount, `${location}.${field}`, 0, 1)
       : number(amount, `${location}.${field}`),
@@ -97,7 +99,7 @@ function attribute(name, value) {
   return ` ${name}="${value}"`;
 }
 
-function compilePaints(source, location) {
+function compilePaints(source, location, resolveColor) {
   const tags = { linear: 'linearGradient', radial: 'radialGradient' };
   const axes = { linear: ['x1', 'y1', 'x2', 'y2'], radial: ['cx', 'cy', 'r', 'fx', 'fy'] };
   const paints = new Map();
@@ -124,7 +126,7 @@ function compilePaints(source, location) {
       const stopAt = `${here}.stops[${index}]`;
       fields(stop, ['offset', 'color', 'opacity'], stopAt);
       offset = number(stop.offset, `${stopAt}.offset`, offset, 1);
-      markup += `<stop offset="${offset}" stop-color="${solidColor(stop.color, `${stopAt}.color`)}"`;
+      markup += `<stop offset="${offset}" stop-color="${resolveColor(stop.color, `${stopAt}.color`)}"`;
       if (stop.opacity !== undefined) markup += attribute('stop-opacity', number(stop.opacity, `${stopAt}.opacity`, 0, 1));
       markup += '/>';
     }
@@ -194,7 +196,7 @@ function points(value, location, minimum) {
   return values.join(' ');
 }
 
-function shapeStyle(field, value, paints, location) {
+function shapeStyle(field, value, { paints, resolveColor }, location) {
   switch (field) {
     case 'fill':
     case 'stroke':
@@ -203,7 +205,7 @@ function shapeStyle(field, value, paints, location) {
         assert(paints.has(name), location, `unknown paint "${name}"`);
         return `url(#${paintMarker}${name})`;
       }
-      return solidColor(value, location);
+      return resolveColor(value, location);
     case 'strokeWidth': return number(value, location, 0);
     case 'strokeLinecap': return choice(value, ['butt', 'round', 'square'], location);
     case 'strokeLinejoin': return choice(value, ['miter', 'round', 'bevel'], location);
@@ -218,13 +220,13 @@ function shapeStyle(field, value, paints, location) {
   }
 }
 
-function compileShape(shape, paints, location, clipping = false) {
+function compileShape(shape, materials, location, clipping = false) {
   const { type } = record(shape, location);
   if (type === 'brush') {
     fields(shape, clipping ? ['type', 'points', 'closed'] : ['type', 'points', 'closed', 'fill', 'opacity'], location);
     const d = compileBrushPath(shape.points, shape.closed, location);
     const paint = clipping ? {} : { fill: shape.fill, opacity: shape.opacity };
-    const { markup, opacity, fill } = compileShape({ type: 'path', d, fillRule: 'nonzero', ...paint }, paints, location, clipping);
+    const { markup, opacity, fill } = compileShape({ type: 'path', d, fillRule: 'nonzero', ...paint }, materials, location, clipping);
     return { markup, opacity, ink: fill };
   }
   choice(type, Object.keys(geometry), `${location}.type`);
@@ -244,7 +246,7 @@ function compileShape(shape, paints, location, clipping = false) {
   for (const field of styles) {
     if (field !== 'opacity' && shape[field] !== undefined) {
       const name = clipping ? 'clip-rule' : styleAttributes[field];
-      attributes.push([field, attribute(name, shapeStyle(field, shape[field], paints, `${location}.${field}`))]);
+      attributes.push([field, attribute(name, shapeStyle(field, shape[field], materials, `${location}.${field}`))]);
     }
   }
   const full = `${markup}${attributes.map(([, value]) => value).join('')}/>`;
@@ -268,20 +270,27 @@ function addRun(runs, markup, opacity) {
   else runs.push({ markup, opacity });
 }
 
-function compileDrawing(shapes, details, clip, paints, location) {
+function compileDrawing(shapes, details, detailTransform, clip, materials, location) {
   assert(Array.isArray(shapes), `${location}.shapes`, 'expected an array of shapes');
   const runs = [];
   const ink = [];
   const paint = [];
   for (const [index, shape] of shapes.entries()) {
-    const { markup, opacity, fill, ink: stroke } = compileShape(shape, paints, `${location}.shapes[${index}]`);
+    const { markup, opacity, fill, ink: stroke } = compileShape(shape, materials, `${location}.shapes[${index}]`);
     addRun(runs, markup, opacity);
     addRun(ink, stroke, opacity);
     addRun(paint, fill, opacity);
   }
-  addRun(runs, details, 1);
-  addRun(paint, details, 1);
-  return { runs, passes: { ink, paint }, shapeCount: shapes.length, clip };
+  let marks = details;
+  if (marks && detailTransformFields.some(field => detailTransform[field] !== transformDefaults[field])) {
+    const matrix = localMatrix(detailTransform);
+    const { a, b, c, d, x, y } = matrix;
+    assert([a, b, c, d, x, y].every(Number.isFinite), `${location}.detailTransform`, 'transform overflow');
+    marks = `<g transform="matrix(${a} ${b} ${c} ${d} ${x} ${y})">${marks}</g>`;
+  }
+  addRun(runs, marks, 1);
+  addRun(paint, marks, 1);
+  return { runs, passes: { ink, paint }, shapeCount: shapes.length, clip: clip?.id, clipMarkup: clip?.markup };
 }
 
 function morphTopology(shapes, clip, label) {
@@ -301,76 +310,113 @@ function validateDrawingMorph(base, variant, label) {
   }
 }
 
-export function compileDrawnAsset(asset, name = 'drawn') {
+export function compileDrawnAsset(asset, name = 'drawn', palette = new Map()) {
   const location = `asset ${id(name, 'asset name')}`;
   fields(asset, ['layers', 'anchors', 'paints'], location);
-  const paints = compilePaints(asset.paints ?? {}, `${location}.paints`);
+  function resolveColor(value, at) {
+    if (typeof value !== 'string' || !value.startsWith('$')) return solidColor(value, at);
+    const slot = id(value.slice(1), at);
+    assert(palette.has(slot), at, `unknown palette slot "${slot}"`);
+    return solidColor(palette.get(slot), at);
+  }
+  const paints = compilePaints(asset.paints ?? {}, `${location}.paints`, resolveColor);
+  const materials = { paints, resolveColor };
   const definitions = [...paints.values()];
   function addClip(shape, suffix, here) {
-    const { markup } = compileShape(shape, paints, here, true);
+    const { markup } = compileShape(shape, materials, here, true);
     const clip = `${paintMarker}-${suffix}`;
     definitions.push(`<clipPath id="${clip}" clipPathUnits="userSpaceOnUse">${markup}</clipPath>`);
-    return clip;
+    return { id: clip, markup };
   }
   assert(Array.isArray(asset.layers) && asset.layers.length > 0, `${location}.layers`, 'expected at least one layer');
   const byId = new Map();
   const layers = asset.layers.map((entry, index) => {
     const here = `${location}.layers[${index}]`;
-    fields(entry, ['id', 'parent', 'transform', 'shapes', 'clip', 'details', 'drawings', 'drawingInterpolation'], here);
+    fields(entry, ['id', 'parent', 'role', 'edgeSoftness', 'transform', 'shapes', 'clip', 'details', 'detailTransform',
+      'drawings', 'drawingInterpolation'], here);
     const layerId = id(entry.id, `${here}.id`);
     assert(!byId.has(layerId), here, `duplicate layer "${layerId}"`);
     const clip = entry.clip === undefined ? undefined : addClip(entry.clip, `clip-${layerId}`, `${here}.clip`);
-    const details = entry.details === undefined ? '' : compilePaintDetails(entry.details, `${here}.details`, solidColor);
-    const base = compileDrawing(entry.shapes, details, clip, paints, here);
+    const details = entry.details === undefined ? '' : compilePaintDetails(entry.details, `${here}.details`, resolveColor);
+    const detailTransform = entry.detailTransform === undefined ? transformDefaults : {
+      ...transformDefaults, ...transform(entry.detailTransform, `${here}.detailTransform`, detailTransformFields),
+    };
+    const base = compileDrawing(entry.shapes, details, detailTransform, clip, materials, here);
     const interpolation = choice(entry.drawingInterpolation === undefined ? 'hold' : entry.drawingInterpolation,
       ['hold', 'morph'], `${here}.drawingInterpolation`);
-    const morph = interpolation === 'morph' ? new Map([['default', morphTopology(entry.shapes, entry.clip, here)]]) : undefined;
     const layer = {
       id: layerId,
       parent: entry.parent === undefined ? undefined : id(entry.parent, `${here}.parent`),
+      ...(entry.role === undefined ? {} : { role: id(entry.role, `${here}.role`) }),
+      ...(entry.edgeSoftness === undefined ? {} : { edgeSoftness: number(entry.edgeSoftness, `${here}.edgeSoftness`, 0) }),
       transform: transform(entry.transform ?? {}, `${here}.transform`),
+      drawingInterpolation: interpolation,
       ...base,
     };
     if (entry.drawings !== undefined) {
       const drawings = Object.entries(record(entry.drawings, `${here}.drawings`));
       layer.drawings = new Map([['default', base]]);
+      const detailRecipes = entry.details ?? [];
+      const sources = new Map([['default', { shapes: entry.shapes, clip: entry.clip, details, detailRecipes, detailTransform, label: here }]]);
+      const topologies = new Map();
+      function topology(drawingId) {
+        if (!topologies.has(drawingId)) {
+          const { shapes, clip, label } = sources.get(drawingId);
+          topologies.set(drawingId, morphTopology(shapes, clip, label));
+        }
+        return topologies.get(drawingId);
+      }
       for (const [drawingId, drawing] of drawings) {
         const label = `${here}.drawings.${id(drawingId, `${here}.drawings`)}`;
         const morphLabel = `${label} (layer ${layerId})`;
         assert(drawingId !== 'default', label, 'default is reserved for the base drawing');
-        fields(drawing, ['shapes', 'clip', 'details'], label);
-        assert(!morph || drawing.details === undefined, `${morphLabel}.details`, 'morph drawings inherit the layer details');
+        fields(drawing, ['shapes', 'clip', 'details', 'detailTransform'], label);
+        assert(interpolation !== 'morph' || drawing.details === undefined, `${morphLabel}.details`, 'morph drawings inherit the layer details');
         let drawingClip = clip;
         if (drawing.clip === null) drawingClip = undefined;
         else if (drawing.clip !== undefined) {
           drawingClip = addClip(drawing.clip, `drawing-clip-${layerId.length}-${layerId}-${drawingId}`, `${label}.clip`);
         }
         const drawingDetails = drawing.details === undefined ? details
-          : compilePaintDetails(drawing.details, `${label}.details`, solidColor);
-        layer.drawings.set(drawingId, compileDrawing(drawing.shapes, drawingDetails, drawingClip, paints, label));
-        if (morph) {
-          const topology = morphTopology(drawing.shapes, drawing.clip === undefined ? entry.clip : drawing.clip, morphLabel);
-          validateDrawingMorph(morph.get('default'), topology, morphLabel);
-          morph.set(drawingId, topology);
+          : compilePaintDetails(drawing.details, `${label}.details`, resolveColor);
+        const drawingDetailTransform = drawing.detailTransform === undefined ? detailTransform : {
+          ...detailTransform, ...transform(drawing.detailTransform, `${label}.detailTransform`, detailTransformFields),
+        };
+        layer.drawings.set(drawingId, compileDrawing(drawing.shapes, drawingDetails, drawingDetailTransform,
+          drawingClip, materials, label));
+        sources.set(drawingId, { shapes: drawing.shapes, clip: drawing.clip === undefined ? entry.clip : drawing.clip,
+          details: drawingDetails, detailRecipes: drawing.details ?? detailRecipes, detailTransform: drawingDetailTransform, label: morphLabel });
+        if (interpolation === 'morph') {
+          validateDrawingMorph(topology('default'), topology(drawingId), morphLabel);
         }
       }
-    }
-    if (morph) {
-      assert(morph.size > 1, here, 'morph interpolation needs at least one named drawing');
+      layer.prepareDrawingMorph = (from, to, label) => {
+        assert(isDeepStrictEqual(sources.get(from).detailRecipes, sources.get(to).detailRecipes),
+          label, 'morph drawings must have matching details');
+        validateDrawingMorph(topology(from), topology(to), label);
+      };
       layer.blendDrawing = ({ from, to, weight }) => {
-        const start = morph.get(from);
-        const end = morph.get(to);
+        const start = topology(from);
+        const end = topology(to);
         const shapes = start.shapes.map((shape, index) => mixMorphShape(shape, end.shapes[index], weight));
         const activeClip = start.clip && mixMorphShape(start.clip, end.clip, weight);
         const clipId = activeClip && `${paintMarker}-morph-clip-${layerId}`;
-        const drawing = compileDrawing(shapes, details, clipId, paints, here);
-        if (activeClip) {
-          const { markup } = compileShape(activeClip, paints, `${here}.clip`, true);
-          drawing.definition = `<clipPath id="${clipId}" clipPathUnits="userSpaceOnUse">${markup}</clipPath>`;
-        }
+        const activeClipMarkup = activeClip && compileShape(activeClip, materials, `${here}.clip`, true).markup;
+        const clip = activeClip && { id: clipId, markup: activeClipMarkup };
+        const fromSource = sources.get(from);
+        const toSource = sources.get(to);
+        const detailPose = fromSource.detailTransform === toSource.detailTransform ? fromSource.detailTransform
+          : Object.fromEntries(detailTransformFields.map(field => {
+            const start = fromSource.detailTransform[field];
+            const end = toSource.detailTransform[field];
+            return [field, start === end ? start : start * (1 - weight) + end * weight];
+          }));
+        const drawing = compileDrawing(shapes, fromSource.details, detailPose, clip, materials, here);
+        if (clip) drawing.definition = `<clipPath id="${clip.id}" clipPathUnits="userSpaceOnUse">${clip.markup}</clipPath>`;
         return drawing;
       };
     }
+    assert(interpolation !== 'morph' || layer.drawings?.size > 1, here, 'morph interpolation needs at least one named drawing');
     byId.set(layerId, layer);
     return layer;
   });
@@ -485,7 +531,7 @@ function illuminateLayer(paint, lights, viewport, prefix, definitions) {
 }
 
 export function drawDrawnAsset({ compiled, matrices, opacity, drawings }, prefix = compiled.id, viewport, lighting,
-    { layer: selectedLayer, pass, clipHasPaint } = {}) {
+    { layer: selectedLayer, role, pass, clipHasPaint, guardClips } = {}) {
   id(prefix, 'drawing prefix');
   if (opacity === 0) return '';
   const paintPrefix = `p${prefix.length}-${prefix}-`;
@@ -493,28 +539,52 @@ export function drawDrawnAsset({ compiled, matrices, opacity, drawings }, prefix
   // Resvg 2.6.2 aborts when an isolated opacity group's bounds do not
   // intersect its raster buffer. A transparent in-view rect contributes
   // bounds while leaving the group's compositing and output pixels intact.
-  const bounds = viewport ? `<rect x="${viewport.x}" y="${viewport.y}" width="${viewport.width}" height="${viewport.height}" fill="#000" fill-opacity="0"/>` : '';
+  const area = viewport ? `x="${viewport.x}" y="${viewport.y}" width="${viewport.width}" height="${viewport.height}"`
+    : 'x="0%" y="0%" width="100%" height="100%"';
+  const guard = `<rect ${area} fill="#000" fill-opacity="0"/>`;
+  const bounds = viewport ? guard : '';
   const fade = (content, amount) => amount < 1 ? `<g opacity="${amount}">${bounds}${content}</g>` : content;
   const dynamicDefinitions = [];
   const markup = compiled.layers.map(layer => {
     if (selectedLayer !== undefined && layer.id !== selectedLayer) return '';
+    if (role !== undefined && layer.role !== role) return '';
     const { a, b, c, d, x, y, opacity } = matrices.get(layer.id);
     if (opacity === 0) return '';
-    const selection = drawings?.[layer.id];
+    const selection = drawings && Object.hasOwn(drawings, layer.id) ? drawings[layer.id] : undefined;
     const drawing = typeof selection === 'object' && layer.blendDrawing
       ? layer.blendDrawing(selection) : layer.drawings?.get(selection) ?? layer;
     const runs = pass === undefined ? drawing.runs : drawing.passes[pass];
     if (!runs.length) return '';
-    if (drawing.definition) dynamicDefinitions.push(drawing.definition.replaceAll(paintMarker, paintPrefix));
     const matrix = `matrix(${a} ${b} ${c} ${d} ${x} ${y})`;
-    const clip = drawing.clip ? ` clip-path="url(#${drawing.clip.replaceAll(paintMarker, paintPrefix)})"` : '';
+    const filter = layer.edgeSoftness > 0 ? `${paintPrefix}-soft-${layer.id.length}-${layer.id}` : undefined;
+    let clip = drawing.clip?.replaceAll(paintMarker, paintPrefix);
+    const guardedClip = clip && (filter || guardClips);
+    if (guardedClip) {
+      // Apply the world-space clip to an in-view guard so off-camera drawings still have raster bounds.
+      clip = filter ? `${filter}-clip` : `${paintPrefix}-onion-guard-${layer.id}`;
+      dynamicDefinitions.push(`<clipPath id="${clip}" clipPathUnits="userSpaceOnUse" transform="${matrix}">${drawing.clipMarkup}</clipPath>`);
+    } else if (drawing.definition) {
+      dynamicDefinitions.push(drawing.definition.replaceAll(paintMarker, paintPrefix));
+    }
     const content = runs.map(run => {
       const paint = run.markup.replaceAll(paintMarker, paintPrefix);
-      if (clip && clipHasPaint && !clipHasPaint(`${paintDefinitions}<g transform="${matrix}">${paint}</g>`)) return '';
-      return fade(`<g transform="${matrix}"${clip}>${paint}</g>`, run.opacity);
+      const art = `<g transform="${matrix}">${paint}</g>`;
+      if (!clip) return fade(art, run.opacity);
+      if (guardedClip) return fade(`<g clip-path="url(#${clip})">${guard}${art}</g>`, run.opacity);
+      if (clipHasPaint && !clipHasPaint(`${paintDefinitions}${art}`)) return '';
+      return fade(`<g transform="${matrix}" clip-path="url(#${clip})">${paint}</g>`, run.opacity);
     }).join('');
+    const softened = filter ? `<g filter="url(#${filter})">${guard}${content}</g>` : content;
+    if (filter) {
+      // Beyond 32 frame widths or heights, even an opaque viewport blurs below 8-bit alpha precision.
+      // Bound the SVG number so Resvg does not discard the blur on a single-precision overflow.
+      const visibleLimit = viewport ? 32 * Math.max(viewport.width, viewport.height) : Infinity;
+      const deviation = Math.min(layer.edgeSoftness, visibleLimit, 3.4e38);
+      dynamicDefinitions.push(`<filter id="${filter}" ${area} filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">` +
+        `<feGaussianBlur stdDeviation="${deviation}"/></filter>`);
+    }
     const effects = lighting?.get(layer.id);
-    const lit = illuminateLayer(content, effects, viewport, `${paintPrefix}-light-${layer.id.length}-${layer.id}`, dynamicDefinitions);
+    const lit = illuminateLayer(softened, effects, viewport, `${paintPrefix}-light-${layer.id.length}-${layer.id}`, dynamicDefinitions);
     return fade(lit, opacity);
   }).join('');
   const dynamic = dynamicDefinitions.length ? `<defs>${dynamicDefinitions.join('')}</defs>` : '';
