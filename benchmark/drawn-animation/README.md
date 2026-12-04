@@ -6,6 +6,7 @@ NSL can preserve the timing and geometry of an action while its drawings change.
 - [How Luna and Sol use the current tools](model-authoring.md)
 - [Visual retake with Luna and Sol](retake/README.md)
 - [The Lantern Seed production study](production/README.md)
+- [The Glasshouse Light authoring and retake study](glasshouse/README.md)
 
 ## The work of making a shot
 

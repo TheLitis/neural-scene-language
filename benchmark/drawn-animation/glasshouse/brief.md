@@ -1,0 +1,7 @@
+# The Glasshouse Light
+
+Make an original six-second, silent, single-shot 2D short at 768 × 432 and 24 frames per second. Invent and draw everything in code. The scene takes place at dawn inside an old glasshouse during a frost. A young keeper in a rust coat notices a blue flower drooping in the cold. The keeper reaches for a brass handle and pulls it to open the overhead shutter. A narrow, warm patch of daylight enters and reaches the flower. The keeper relaxes and gives a small, relieved smile.
+
+Establish the face, the flower, and the handle before the reach. Show the keeper's attention change, a hand that clearly closes on the handle, weight during the pull, and a visible change in light followed by the reaction. Put a readable gap between the face, hand, and flower. Use distinct edges, tones, and materials for glass, wool, brass, and petals. Aim for a drawn animation frame with appealing shapes and deliberate lighting. Choose your own designs, staging, poses, drawing technique, and palette. A polished frame should still read as a thumbnail. Include the approach, firm grip, weight shift, and release at normal playback speed. Keep the shot silent and free of text, logos, and title cards.
+
+Work from an empty submission. Use programmatic drawing only, no stock, imported art, photos, generated images, or external fonts. The common machine contract defines timing and edit controls. Save a working draft before polishing. The evaluator will render your draft and provide the actual pixels in a second turn for a visual revision.
