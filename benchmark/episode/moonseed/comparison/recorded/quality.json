@@ -1,0 +1,33 @@
+{
+  "reviewers": 3,
+  "source": "16 equal, time-aligned decoded frames per 16-second film",
+  "blinded": true,
+  "presentationOrder": "rotated across reviewers before revealing the key",
+  "scoreDimensions": ["composition", "actionClarity", "posingAndActing"],
+  "scoreScale": [1, 5],
+  "reviews": [
+    {
+      "first": "js-api",
+      "remaining": ["svg-js", "nsl"],
+      "remainingTied": true,
+      "topMargin": "slight",
+      "scores": { "nsl": [5, 4, 3], "svg-js": [4, 4, 4], "js-api": [5, 4, 4] },
+      "finding": "The shared-operation JavaScript film underscored the gust with low wind arcs, an isolated seed, and a visible change of body lean."
+    },
+    {
+      "first": "svg-js",
+      "remaining": ["nsl", "js-api"],
+      "topMargin": "slight",
+      "scores": { "nsl": [5, 4, 3], "svg-js": [4, 4, 5], "js-api": [4, 3, 3] },
+      "finding": "The low-level SVG + JavaScript film changed its eye expression most clearly through inspection and looked up at the reveal, with a top petal cropped in one frame."
+    },
+    {
+      "first": "nsl",
+      "remaining": ["svg-js", "js-api"],
+      "topMargin": "slight",
+      "scores": { "nsl": [5, 5, 4], "svg-js": [4, 4, 5], "js-api": [4, 3, 3] },
+      "finding": "NSL kept the seed distinct during the gust, showed it over visible soil in the planting sample, and kept the whole flower inside the final framing."
+    }
+  ],
+  "sharedLimit": "The exact release falls between samples in all three films. The frame review does not score playback cadence."
+}

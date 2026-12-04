@@ -1,0 +1,16 @@
+{
+  "usage": {
+    "input_tokens": 29916,
+    "cached_input_tokens": 13952,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 538,
+    "reasoning_output_tokens": 257
+  },
+  "tools": [],
+  "elapsedMs": 18144,
+  "budget": {
+    "timeoutMs": 240000,
+    "outputLimit": 4000
+  },
+  "promptSha256": "2f74e56bfca49c0b7b165940886f479d3569b90384b4c98288632a823e167072"
+}

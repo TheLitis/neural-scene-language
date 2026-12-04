@@ -1,0 +1,22 @@
+{
+  "kind": "edit",
+  "changes": [
+    {
+      "old": "const events = { gust: 5.62, shelter: 6.62, plant: 10.91, bloom: 12.95 };",
+      "next": "const events = { gust: 5.62, shelter: 6.62, plant: 10.91, bloom: 13.43 };"
+    },
+    {
+      "old": "function framing(t) {\n    const { gust: g, shelter: s, plant: p, bloom: b } = events;",
+      "next": "function framing(t) {\n    const { gust: g, shelter: s, plant: p } = events;"
+    },
+    {
+      "old": "if (t < b - 1.03) {",
+      "next": "if (t < 11.92) {"
+    },
+    {
+      "old": "const u = ramp(t, b + 0.09, b + 1.70);",
+      "next": "const u = ramp(t, 13.04, 14.65);"
+    }
+  ],
+  "reason": "The bloom, warm light, and gardener’s reaction now follow the 13.43 s cue. The final camera cut and pullback retain their original timing. The 16 s film leaves 2.57 s after bloom."
+}

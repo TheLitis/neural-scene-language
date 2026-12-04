@@ -1,0 +1,313 @@
+{
+  "events": {
+    "gust": 5.62,
+    "shelter": 6.62,
+    "plant": 10.91,
+    "bloom": 12.95
+  },
+  "points": {
+    "discovery": { "x": 705, "y": 610 },
+    "catch": { "x": 784, "y": 608 },
+    "overSoil": { "x": 943, "y": 505 },
+    "inSoil": { "x": 946, "y": 539 }
+  },
+  "actors": [
+    {
+      "id": "greenhouse",
+      "asset": "greenhouse"
+    },
+    {
+      "id": "rainBehindGlass",
+      "asset": "distantRain",
+      "transform": { "opacity": 0.58 },
+      "path": [
+        { "at": 0, "x": 0, "y": -35 },
+        { "at": 16, "x": 48, "y": 24 }
+      ]
+    },
+    {
+      "id": "sky",
+      "asset": "stormLight",
+      "tracks": {
+        "opacity": [
+          { "at": 0, "value": 0.22, "ease": "smooth" },
+          { "at": 2.4, "value": 0.08 },
+          { "at": { "event": "gust", "offset": -0.22 }, "value": 0.08, "ease": "out" },
+          { "at": "gust", "value": 0.47, "ease": "smooth" },
+          { "at": "shelter", "value": 0.14 },
+          { "at": "plant", "value": 0.14, "ease": "smooth" },
+          { "at": "bloom", "value": 0.05 }
+        ]
+      }
+    },
+    {
+      "id": "wind",
+      "asset": "squall",
+      "path": [
+        { "at": { "event": "gust", "offset": -0.18 }, "x": -175, "y": 12, "ease": "in" },
+        { "at": { "event": "gust", "offset": 0.36 }, "x": 30, "y": 5, "ease": "out" },
+        { "at": { "event": "shelter", "offset": 0.17 }, "x": 264, "y": -8 }
+      ],
+      "tracks": {
+        "opacity": [
+          { "at": 0, "value": 0 },
+          { "at": { "event": "gust", "offset": -0.14 }, "value": 0, "ease": "in" },
+          { "at": { "event": "gust", "offset": 0.13 }, "value": 0.85, "ease": "out" },
+          { "at": { "event": "gust", "offset": 0.53 }, "value": 0.54, "ease": "smooth" },
+          { "at": { "event": "shelter", "offset": 0.17 }, "value": 0 }
+        ]
+      }
+    },
+    {
+      "id": "warmth",
+      "asset": "warmth",
+      "transform": { "x": 0, "y": 0, "opacity": 0 },
+      "tracks": {
+        "opacity": [
+          { "at": 0, "value": 0 },
+          { "at": "bloom", "value": 0, "ease": "out" },
+          { "at": { "event": "bloom", "offset": 0.24 }, "value": 0.35, "ease": "smooth" },
+          { "at": { "event": "bloom", "offset": 0.84 }, "value": 0.79, "ease": "smooth" },
+          { "at": { "event": "bloom", "offset": 1.5 }, "value": 0.69, "ease": "smooth" },
+          { "at": 16, "value": 0.75 }
+        ]
+      }
+    },
+    {
+      "id": "sunflower",
+      "asset": "sunflower",
+      "transform": { "x": 946, "y": 540 },
+      "tracks": {
+        "opacity": [
+          { "at": 0, "value": 0 },
+          { "at": "bloom", "value": 0, "ease": "out" },
+          { "at": { "event": "bloom", "offset": 0.12 }, "value": 1 }
+        ],
+        "parts.stem.scaleY": [
+          { "at": 0, "value": 0.03 },
+          { "at": "bloom", "value": 0.03, "ease": "out" },
+          { "at": { "event": "bloom", "offset": 0.49 }, "value": 1.035, "ease": "smooth" },
+          { "at": { "event": "bloom", "offset": 0.81 }, "value": 1 }
+        ],
+        "parts.stem.rotation": [
+          { "at": 0, "value": 0 },
+          { "at": { "event": "bloom", "offset": 0.68 }, "value": 0, "ease": "smooth" },
+          { "at": { "event": "bloom", "offset": 1.52 }, "value": -6, "ease": "smooth" },
+          { "at": { "event": "bloom", "offset": 2.2 }, "value": -4 }
+        ],
+        "parts.crown.scaleX": [
+          { "at": 0, "value": 0.06 },
+          { "at": { "event": "bloom", "offset": 0.09 }, "value": 0.06, "ease": "smooth" },
+          { "at": { "event": "bloom", "offset": 0.65 }, "value": 1.06, "ease": "smooth" },
+          { "at": { "event": "bloom", "offset": 0.88 }, "value": 1 }
+        ],
+        "parts.crown.scaleY": [
+          { "at": 0, "value": 0.09 },
+          { "at": "bloom", "value": 0.09, "ease": "smooth" },
+          { "at": { "event": "bloom", "offset": 0.48 }, "value": 0.83, "ease": "out" },
+          { "at": { "event": "bloom", "offset": 0.8 }, "value": 1 }
+        ],
+        "parts.crown.rotation": [
+          { "at": "bloom", "value": -19, "ease": "out" },
+          { "at": { "event": "bloom", "offset": 0.73 }, "value": 5, "ease": "smooth" },
+          { "at": { "event": "bloom", "offset": 1.52 }, "value": -8, "ease": "smooth" },
+          { "at": { "event": "bloom", "offset": 2.2 }, "value": -5 }
+        ],
+        "parts.leafLeft.rotation": [
+          { "at": "bloom", "value": 27, "ease": "smooth" },
+          { "at": { "event": "bloom", "offset": 0.72 }, "value": -4, "ease": "smooth" },
+          { "at": { "event": "bloom", "offset": 1.15 }, "value": 0 }
+        ]
+      }
+    },
+    {
+      "id": "planter",
+      "asset": "planter",
+      "transform": { "x": 952, "y": 636, "scaleX": 0.84, "scaleY": 0.84 }
+    },
+    {
+      "id": "gardener",
+      "asset": "gardener",
+      "path": [
+        { "at": 0, "x": 476, "y": 613, "ease": "smooth" },
+        { "at": 1.21, "x": 531, "y": 608, "ease": "smooth" },
+        { "at": 2.42, "x": 594, "y": 614, "ease": "out" },
+        { "at": 3.17, "x": 610, "y": 613 },
+        { "at": "gust", "x": 610, "y": 613, "ease": "in" },
+        { "at": { "event": "gust", "offset": 0.19 }, "x": 603, "y": 616, "ease": "in" },
+        { "at": { "between": ["gust", "shelter"], "fraction": 0.66 }, "x": 680, "y": 598, "ease": "out" },
+        { "at": "shelter", "to": "catch", "anchor": "grasp", "ease": "smooth" },
+        { "at": { "between": ["shelter", "plant"], "fraction": 0.12 }, "to": "catch", "anchor": "grasp", "ease": "smooth" },
+        { "at": { "between": ["shelter", "plant"], "fraction": 0.35 }, "x": 766, "y": 607, "ease": "smooth" },
+        { "at": { "between": ["shelter", "plant"], "fraction": 0.53 }, "x": 803, "y": 614, "ease": "smooth" },
+        { "at": { "between": ["shelter", "plant"], "fraction": 0.73 }, "x": 837, "y": 609, "ease": "smooth" },
+        { "at": { "between": ["shelter", "plant"], "fraction": 0.94 }, "to": "overSoil", "anchor": "grasp" },
+        { "at": "plant", "to": "overSoil", "anchor": "grasp" },
+        { "at": { "event": "plant", "offset": 0.12 }, "to": "overSoil", "anchor": "grasp", "ease": "smooth" },
+        { "at": { "between": ["plant", "bloom"], "fraction": 0.31 }, "x": 865, "y": 611, "ease": "smooth" },
+        { "at": { "between": ["plant", "bloom"], "fraction": 0.62 }, "x": 832, "y": 614 },
+        { "at": "bloom", "x": 832, "y": 614, "ease": "out" },
+        { "at": { "event": "bloom", "offset": 0.52 }, "x": 822, "y": 616, "ease": "smooth" },
+        { "at": { "event": "bloom", "offset": 1.61 }, "x": 829, "y": 612 }
+      ],
+      "performance": {
+        "poses": {
+          "walk": { "parts.head.rotation": -4, "parts.arm.rotation": 30, "parts.tallAntenna.rotation": -9 },
+          "notice": { "parts.head.rotation": 7, "parts.arm.rotation": 38, "parts.tallAntenna.rotation": 4, "parts.iris.x": 4, "parts.iris.y": 3 },
+          "peer": { "parts.head.rotation": 22, "parts.arm.rotation": 49, "parts.iris.x": 3, "parts.iris.y": 3 },
+          "flinch": { "parts.head.rotation": -13, "parts.arm.rotation": 68, "parts.tallAntenna.rotation": 30, "parts.shortAntenna.rotation": 20 },
+          "cover": { "parts.head.rotation": 20, "parts.shell.rotation": 10, "parts.arm.rotation": 44, "parts.farArm.rotation": 58, "parts.tallAntenna.rotation": 17 },
+          "cradle": { "parts.head.rotation": 14, "parts.shell.rotation": 0, "parts.arm.rotation": -8, "parts.farArm.rotation": -3, "parts.shortAntenna.rotation": 0, "parts.tallAntenna.rotation": -6 },
+          "lookAhead": { "parts.head.rotation": -6, "parts.arm.rotation": -13, "parts.iris.x": 4, "parts.iris.y": -1 },
+          "offer": { "parts.head.rotation": -12, "parts.iris.x": 4, "parts.iris.y": 1, "parts.arm.rotation": -36, "parts.farArm.rotation": 28, "parts.tallAntenna.rotation": 7 },
+          "letGo": { "parts.head.rotation": -12, "parts.iris.x": 4, "parts.iris.y": 4, "parts.arm.rotation": -36 },
+          "follow": { "parts.head.rotation": 10, "parts.iris.y": 4, "parts.arm.rotation": -52, "parts.farArm.rotation": 35 },
+          "wait": { "parts.head.rotation": 3, "parts.arm.rotation": 28, "parts.farArm.rotation": 32, "parts.tallAntenna.rotation": 12 },
+          "droop": { "parts.head.rotation": 12, "parts.iris.y": 3, "parts.tallAntenna.rotation": 21 },
+          "rise": { "parts.head.rotation": -26, "parts.iris.x": 2, "parts.iris.y": -4, "parts.arm.rotation": 9, "parts.tallAntenna.rotation": -16 },
+          "listen": { "parts.head.rotation": -24, "parts.arm.rotation": 9, "parts.tallAntenna.rotation": -12 },
+          "answer": { "parts.head.rotation": -8, "parts.arm.rotation": -16, "parts.tallAntenna.rotation": 11, "parts.shortAntenna.rotation": 7 },
+          "rest": { "parts.head.rotation": -18, "parts.arm.rotation": -9, "parts.tallAntenna.rotation": -2, "parts.shortAntenna.rotation": 1 }
+        },
+        "beats": [
+          { "at": 0, "pose": "walk" },
+          { "at": 2.42, "pose": "notice" },
+          { "at": 3.88, "pose": "peer" },
+          { "at": "gust", "pose": "peer" },
+          { "at": { "event": "gust", "offset": 0.18 }, "pose": "flinch", "ease": "out" },
+          { "at": "shelter", "pose": "cover", "ease": "out" },
+          { "at": { "between": ["shelter", "plant"], "fraction": 0.12 }, "pose": "cover" },
+          { "at": { "between": ["shelter", "plant"], "fraction": 0.29 }, "pose": "cradle" },
+          { "at": { "between": ["shelter", "plant"], "fraction": 0.67 }, "pose": "lookAhead" },
+          { "at": { "between": ["shelter", "plant"], "fraction": 0.94 }, "pose": "offer" },
+          { "at": "plant", "pose": "offer" },
+          { "at": { "event": "plant", "offset": 0.12 }, "pose": "letGo" },
+          { "at": { "event": "plant", "offset": 0.36 }, "pose": "follow", "ease": "out" },
+          { "at": { "between": ["plant", "bloom"], "fraction": 0.62 }, "pose": "wait" },
+          { "at": "bloom", "pose": "droop" },
+          { "at": { "event": "bloom", "offset": 0.55 }, "pose": "rise", "ease": "out" },
+          { "at": { "event": "bloom", "offset": 1.34 }, "pose": "listen" },
+          { "at": { "event": "bloom", "offset": 1.92 }, "pose": "answer" },
+          { "at": { "event": "bloom", "offset": 2.58 }, "pose": "rest" }
+        ],
+        "secondary": [
+          { "channel": "parts.footF.rotation", "amplitude": 12, "period": 0.61, "start": 0, "end": 2.6, "fadeOut": 0.25 },
+          { "channel": "parts.footB.rotation", "amplitude": 11, "period": 0.61, "phase": 0.5, "start": 0, "end": 2.6, "fadeOut": 0.25 },
+          { "channel": "parts.footM.rotation", "amplitude": 9, "period": 0.7, "start": { "between": ["shelter", "plant"], "fraction": 0.16 }, "end": { "between": ["shelter", "plant"], "fraction": 0.94 }, "fadeIn": 0.25, "fadeOut": 0.3 },
+          { "channel": "parts.footF.rotation", "amplitude": 10, "period": 0.7, "phase": 0.5, "start": { "between": ["shelter", "plant"], "fraction": 0.16 }, "end": { "between": ["shelter", "plant"], "fraction": 0.94 }, "fadeIn": 0.25, "fadeOut": 0.3 }
+        ]
+      }
+    },
+    {
+      "id": "seed",
+      "asset": "seed",
+      "path": [
+        { "at": 0, "to": "discovery", "anchor": "point" },
+        { "at": "gust", "to": "discovery", "anchor": "point", "ease": "in" },
+        { "at": { "event": "gust", "offset": 0.22 }, "x": 730, "y": 594, "ease": "out" },
+        { "at": { "event": "gust", "offset": 0.48 }, "x": 765, "y": 602, "ease": "in" },
+        { "at": { "between": ["gust", "shelter"], "fraction": 0.68 }, "x": 776, "y": 610, "ease": "out" },
+        { "at": "shelter", "to": "gardener.grasp", "anchor": "point" },
+        { "at": "plant", "to": "gardener.grasp", "anchor": "point", "ease": "in" },
+        { "at": { "event": "plant", "offset": 0.12 }, "x": 944, "y": 513, "ease": "in" },
+        { "at": { "event": "plant", "offset": 0.31 }, "to": "inSoil", "anchor": "point" },
+        { "at": { "event": "plant", "offset": 0.41 }, "x": 946, "y": 544 }
+      ],
+      "tracks": {
+        "rotation": [
+          { "at": 0, "value": -9 },
+          { "at": "gust", "value": -9, "ease": "in" },
+          { "at": { "event": "gust", "offset": 0.48 }, "value": 150, "ease": "out" },
+          { "at": "shelter", "value": 211, "ease": "smooth" },
+          { "at": "plant", "value": 248, "ease": "in" },
+          { "at": { "event": "plant", "offset": 0.31 }, "value": 286 }
+        ],
+        "opacity": [
+          { "at": 0, "value": 1 },
+          { "at": { "event": "plant", "offset": 0.31 }, "value": 1, "ease": "smooth" },
+          { "at": { "event": "plant", "offset": 0.41 }, "value": 0 }
+        ],
+        "scaleY": [
+          { "at": 0, "value": 1 },
+          { "at": { "event": "plant", "offset": 0.31 }, "value": 1, "ease": "in" },
+          { "at": { "event": "plant", "offset": 0.41 }, "value": 0.45 }
+        ]
+      }
+    }
+  ],
+  "shots": [
+    {
+      "id": "crossing-the-wet-flags",
+      "start": 0,
+      "camera": { "x": -95, "y": 0, "width": 1310 },
+      "moveTo": { "x": 48, "y": 95, "width": 1090 }
+    },
+    {
+      "id": "the-eye-finds-gold",
+      "start": 2.42,
+      "camera": { "x": 474, "y": 431, "width": 408 },
+      "moveTo": { "x": 526, "y": 465, "width": 309 }
+    },
+    {
+      "id": "the-shell-breaks-the-wind",
+      "start": { "event": "gust", "offset": -0.51 },
+      "camera": { "x": 425, "y": 307, "width": 665 },
+      "moveTo": { "x": 510, "y": 337, "width": 598 },
+      "cues": [
+        { "event": "gust", "before": 0.35, "after": 0.5 },
+        { "event": "shelter", "before": 0.12, "after": 0.36 }
+      ]
+    },
+    {
+      "id": "the-hand-stays-up",
+      "start": { "between": ["shelter", "plant"], "fraction": 0.74 },
+      "camera": { "x": 723, "y": 417, "width": 411 },
+      "moveTo": { "x": 756, "y": 439, "width": 352 },
+      "cues": [
+        { "event": "plant", "before": 0.55, "after": 0.47 }
+      ]
+    },
+    {
+      "id": "a-small-hand-answers",
+      "start": { "between": ["plant", "bloom"], "fraction": 0.64 },
+      "camera": { "x": 393, "y": 181, "width": 921 },
+      "moveTo": { "x": 472, "y": 218, "width": 812 },
+      "cues": [
+        { "event": "bloom", "before": 0.15, "after": 1.65 }
+      ]
+    }
+  ],
+  "contacts": [],
+  "attachments": [
+    { "actor": "seed", "anchor": "point", "to": "gardener.grasp", "start": "shelter", "end": "plant" }
+  ],
+  "visibility": [
+    {
+      "id": "gold-on-the-flagstone",
+      "target": "seed.point",
+      "start": { "event": "gust", "offset": -0.35 },
+      "end": { "event": "gust", "offset": 0.5 },
+      "margin": 12,
+      "radius": 11,
+      "minInk": 0.05,
+      "maxCoverage": 0.5,
+      "occluders": []
+    },
+    {
+      "id": "gold-in-free-fall",
+      "target": "seed.point",
+      "start": { "event": "plant", "offset": 0.06 },
+      "end": { "event": "plant", "offset": 0.3 },
+      "margin": 10,
+      "radius": 11,
+      "minInk": 0.05,
+      "maxCoverage": 0.5,
+      "occluders": []
+    }
+  ],
+  "conditions": [
+    { "before": "gust", "after": "shelter", "minGap": 0.78 },
+    { "before": "shelter", "after": "plant", "minGap": 2.3 },
+    { "before": "plant", "after": "bloom", "minGap": 1.2 }
+  ]
+}

@@ -14,6 +14,24 @@ The oracle samples final poses and frame composition on the same timeline for ev
 
 The original films are shuffled behind A/B/C labels after the source freeze. Reviewers see the same 16 timestamps from the encoded originals. Full-motion playback is also available for independent human viewing.
 
+## Recorded costs and edits
+
+| Arm | Authoring reasoning | Edit reasoning | Total reasoning | Output tokens | Input + output | Edit checks |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| NSL | 3,264 | 508 | 3,772 | 14,730 | 170,252 | 2/3 |
+| SVG + JavaScript | 2,314 | 423 | 2,737 | 11,315 | 159,116 | 3/3 |
+| JavaScript with NSL operations | 1,514 | 338 | 1,852 | 9,602 | 157,806 | 3/3 |
+
+All fifteen model turns reported token usage. All three final submissions passed the nine initial checks. The JavaScript API draft initially used `transform.opacity` as a track channel. Its revision corrected the channel and passed.
+
+All methods delayed the bloom and rejected the incompatible 15.40-second bloom with the 1.65-second hold. Both JavaScript versions also retimed the gust while preserving the catch. The NSL author treated its own 0.78-second minimum between gust and shelter as a conflict. The requested interval was 0.76 seconds. An independent diagnosis on a copy confirms that updating the event and relaxing the author-added minimum to 0.76 seconds passes all nine checks. The submission retained its last accepted source, and the diagnostic retry received no benchmark credit.
+
+[Frozen source and turn receipts](recorded/) · [Numeric summary](recorded/summary.json)
+
+## Blind visual pilot
+
+Each method ranked first for one of three reviewers. All leads were slight. NSL received the highest composition scores and kept the planted seed position and full flower readable. The ordinary SVG + JavaScript film had the most expressive eye poses in the reviewer scores. One reviewer preferred the shared-operation JavaScript film for its staging of the gust. All three reviews inferred the seed's release from adjacent frames. [Recorded observations](recorded/quality.json)
+
 ## Reproduce
 
 ```sh

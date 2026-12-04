@@ -1,0 +1,1 @@
+{"kind":"conflict","changes":[],"reason":"A bloom at 15.40 s leaves only 0.60 s before the 16.00 s end. The latest bloom that allows the required 1.65 s is 14.35 s."}

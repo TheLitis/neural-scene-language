@@ -1,0 +1,14 @@
+{
+  "kind": "edit",
+  "changes": [
+    {
+      "old": "d.event(\"gust\", 5.62);",
+      "next": "d.event(\"gust\", 5.86);"
+    },
+    {
+      "old": "d.shot(\"under-the-shell\", gust(-0.45),",
+      "next": "d.shot(\"under-the-shell\", gust(-0.69),"
+    }
+  ],
+  "reason": ""
+}

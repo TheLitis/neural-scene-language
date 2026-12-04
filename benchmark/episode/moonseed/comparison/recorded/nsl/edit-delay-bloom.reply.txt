@@ -1,0 +1,18 @@
+{
+  "kind": "edit",
+  "changes": [
+    {
+      "old": "\"bloom\": 12.95",
+      "next": "\"bloom\": 13.43"
+    },
+    {
+      "old": "\"start\": { \"between\": [\"plant\", \"bloom\"], \"fraction\": 0.64 }",
+      "next": "\"start\": { \"event\": \"plant\", \"offset\": 1.3056 }"
+    },
+    {
+      "old": "{ \"at\": { \"event\": \"bloom\", \"offset\": 2.58 }, \"pose\": \"rest\" }",
+      "next": "{ \"at\": { \"event\": \"bloom\", \"offset\": 2.52 }, \"pose\": \"rest\" }"
+    }
+  ],
+  "reason": "The flower and warm light follow the bloom cue to 13.43 s, leaving 2.57 s in the final shot. The final cut stays at 12.2156 s, preserving the camera timing. The gardener reaches its resting pose at 15.95 s, in time for the last frame."
+}

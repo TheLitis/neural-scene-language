@@ -20,3 +20,5 @@ node benchmark/episode/moonseed/render.mjs moonseed-media
 ```
 
 The output includes the silent 1280 × 720 MP4, storyboard, reveal still, and JSON audit. Pass `--stills-only` for preview images or `--audit-only` for the structural and timing audit. MP4 export requires FFmpeg.
+
+The [three-arm comparison](comparison/README.md) gives the artwork to independent NSL, SVG + JavaScript, and shared-operation JavaScript authors and tests their staging, costs, and edits.

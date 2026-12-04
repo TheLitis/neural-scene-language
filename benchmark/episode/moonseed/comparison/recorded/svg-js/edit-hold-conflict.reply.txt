@@ -1,0 +1,1 @@
+{"kind":"conflict","changes":[],"reason":"A bloom at 15.40 s leaves only 0.60 s before the 16.00 s ending. The required 1.65 s hold makes 14.35 s the latest possible bloom cue."}

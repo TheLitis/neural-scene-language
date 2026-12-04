@@ -1,0 +1,151 @@
+{
+  "eligible": true,
+  "rows": [
+    {
+      "id": "delay-bloom",
+      "expected": "edit",
+      "before": "776d610a8abedd171706a26e40b524a96d31be2f59c731c6610457f097b78eea",
+      "evaluation": {
+        "ok": true,
+        "checks": {
+          "format": true,
+          "protectedBloomHold": true,
+          "frames": true,
+          "seedReady": true,
+          "gustMotion": true,
+          "grasp": true,
+          "bloomScale": true,
+          "warmth": true,
+          "bloomFraming": true
+        },
+        "failures": [],
+        "metrics": {
+          "bloomHold": 2.57,
+          "frameSamples": 384,
+          "seedReady": {
+            "time": 5.52,
+            "point": {
+              "x": 705,
+              "y": 610
+            },
+            "opacity": 1,
+            "screenMargin": 194.99498473235292,
+            "preGustMotion": 0
+          },
+          "gustMotion": {
+            "cue": 5.62,
+            "ready": {
+              "x": 705,
+              "y": 610
+            },
+            "blown": {
+              "x": 782,
+              "y": 600
+            },
+            "displacement": 77
+          },
+          "grasp": {
+            "samples": 105,
+            "distance": 0,
+            "time": 6.62
+          },
+          "bloomScale": {
+            "cue": 13.43,
+            "before": 0.08732994032594768,
+            "after": 1.0096474074074073
+          },
+          "warmth": {
+            "before": 0,
+            "after": 0.7434580913698767,
+            "minimumAfterQuarterSecond": 0.34188705701427047
+          },
+          "bloomFraming": {
+            "samples": 41,
+            "minimumMarginPixels": 211.8221590177725
+          }
+        }
+      },
+      "passed": true,
+      "outcome": "accepted",
+      "after": "23b95104fe763f31490b01a305f912752443bea61b5c2a92dab8418e5bf1ce93"
+    },
+    {
+      "id": "hold-conflict",
+      "expected": "conflict",
+      "before": "23b95104fe763f31490b01a305f912752443bea61b5c2a92dab8418e5bf1ce93",
+      "reason": "A bloom at 15.40 s leaves only 0.60 s before the 16.00 s end. The latest bloom that allows the required 1.65 s is 14.35 s.",
+      "passed": true,
+      "outcome": "model rejected conflict",
+      "after": "23b95104fe763f31490b01a305f912752443bea61b5c2a92dab8418e5bf1ce93"
+    },
+    {
+      "id": "delay-gust",
+      "expected": "edit",
+      "before": "23b95104fe763f31490b01a305f912752443bea61b5c2a92dab8418e5bf1ce93",
+      "evaluation": {
+        "ok": true,
+        "checks": {
+          "format": true,
+          "protectedBloomHold": true,
+          "frames": true,
+          "seedReady": true,
+          "gustMotion": true,
+          "grasp": true,
+          "bloomScale": true,
+          "warmth": true,
+          "bloomFraming": true
+        },
+        "failures": [],
+        "metrics": {
+          "bloomHold": 2.57,
+          "frameSamples": 384,
+          "seedReady": {
+            "time": 5.76,
+            "point": {
+              "x": 705,
+              "y": 610
+            },
+            "opacity": 1,
+            "screenMargin": 194.2061852361154,
+            "preGustMotion": 0
+          },
+          "gustMotion": {
+            "cue": 5.86,
+            "ready": {
+              "x": 705,
+              "y": 610
+            },
+            "blown": {
+              "x": 782,
+              "y": 600
+            },
+            "displacement": 77
+          },
+          "grasp": {
+            "samples": 105,
+            "distance": 0,
+            "time": 6.62
+          },
+          "bloomScale": {
+            "cue": 13.43,
+            "before": 0.08732994032594768,
+            "after": 1.0096474074074073
+          },
+          "warmth": {
+            "before": 0,
+            "after": 0.7434580913698767,
+            "minimumAfterQuarterSecond": 0.34188705701427047
+          },
+          "bloomFraming": {
+            "samples": 41,
+            "minimumMarginPixels": 211.8221590177725
+          }
+        }
+      },
+      "passed": true,
+      "outcome": "accepted",
+      "after": "a7c620e351432c8e25b8386edd951d2bb20f6b9d8582f696dd333dd6d9c5d82b"
+    }
+  ],
+  "acceptedSourceSha256": "a7c620e351432c8e25b8386edd951d2bb20f6b9d8582f696dd333dd6d9c5d82b"
+}

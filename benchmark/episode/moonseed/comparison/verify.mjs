@@ -46,5 +46,12 @@ for (const method of methods) {
   assert.equal(createHash('sha256').update(final).digest('hex'), edits.acceptedSourceSha256);
   const last = edits.rows.filter(row => row.passed && row.expected === 'edit').at(-1);
   assert.ok(evaluateSubmission(compileSubmission(method, final), rounds.find(round => round.id === last?.id)?.target).ok);
+  if (method === 'nsl' && edits.rows.find(row => row.id === 'delay-gust')?.outcome === 'wrong refusal') {
+    const diagnosis = JSON.parse(final);
+    diagnosis.events.gust = 5.86;
+    assert.throws(() => compileSubmission(method, expr(diagnosis)), /at least 0\.78s/);
+    diagnosis.conditions.find(rule => rule.before === 'gust' && rule.after === 'shelter').minGap = 0.76;
+    assert.ok(evaluateSubmission(compileSubmission(method, expr(diagnosis)), rounds.at(-1).target).ok);
+  }
 }
 console.log('Shared operations match on Moonseed; real edits pass and no-op edits are rejected.');

@@ -1,0 +1,289 @@
+api => {
+  const events = { gust: 5.86, shelter: 6.62, plant: 10.91, bloom: 13.43 };
+  const pot = { x: 952, y: 619 };
+  const soil = { x: 952, y: 503 };
+  const ready = { x: 705, y: 610 };
+  const catchPoint = { x: 790, y: 608 };
+  const release = { x: soil.x - 27, y: soil.y - 46 };
+  const landing = { x: release.x + 5, y: soil.y + 1 };
+  const size = 1.22;
+  const tau = 2 * Math.PI;
+
+  const unit = x => Math.max(0, Math.min(1, x));
+  const mix = (a, b, u) => a + (b - a) * u;
+  const ease = u => u * u * (3 - 2 * u);
+  const ramp = (t, a, b) => ease(unit((t - a) / (b - a)));
+  const pulse = (t, a, peak, b) => ramp(t, a, peak) - ramp(t, peak, b);
+
+  function keys(t, stops) {
+    for (let i = 1; i < stops.length; i++) {
+      const [end, value] = stops[i];
+      if (t <= end) {
+        const [start, previous] = stops[i - 1];
+        return mix(previous, value, ramp(t, start, end));
+      }
+    }
+    return stops[stops.length - 1][1];
+  }
+
+  function actor(id, asset, transform, parts) {
+    return { id, asset, transform, parts };
+  }
+
+  function root(x, y) {
+    return { x, y, scaleX: size, scaleY: size };
+  }
+
+  // Pick the forward-reaching solution when two arm angles reach the same height.
+  function stance(target, lean, reach) {
+    let best;
+    function tryAngle(angle) {
+      const grip = api.anchor("gardener", "grasp", root(0, pot.y), {
+        body: { rotation: lean },
+        arm: { rotation: angle, scaleX: reach }
+      });
+      const score = Math.abs(grip.y - target.y) - 0.0001 * grip.x;
+      if (!best || score < best.score) best = { angle, grip, score };
+    }
+    for (let angle = -91; angle <= 89; angle += 3) tryAngle(angle);
+    const coarse = best.angle;
+    for (let i = -15; i <= 15; i++) tryAngle(coarse + i / 5);
+    return {
+      x: target.x - best.grip.x,
+      y: pot.y + target.y - best.grip.y,
+      arm: best.angle
+    };
+  }
+
+  const low = stance(catchPoint, 10, 1);
+  const high = stance(release, -5, 1.09);
+  const lookout = low.x - 107;
+
+  function gardenerAt(t) {
+    const { gust: g, shelter: s, plant: p, bloom: b } = events;
+    const round = ramp(t, 0.10, 2.38);
+    const dash = ramp(t, mix(g, s, 0.18), s);
+    const carry = ramp(t, s + 0.82, p - 0.52);
+    const retreat = ramp(t, p + 0.54, p + 1.22);
+    const startle = pulse(t, g + 0.02, mix(g, s, 0.17), mix(g, s, 0.47));
+    const cover = pulse(t, mix(g, s, 0.64), s + 0.16, s + 0.80);
+    const flinch = pulse(t, b + 0.09, b + 0.28, b + 0.68);
+    const bow = pulse(t, b + 1.37, b + 1.90, b + 2.57);
+
+    const gait = 2 * round + 1.5 * dash + 2.5 * carry - retreat;
+    const step = Math.sin(tau * gait);
+    const walking = [round, dash, carry, retreat]
+      .reduce((sum, u) => sum + Math.sin(Math.PI * u), 0);
+    const x = mix(lookout - 95, lookout, round)
+      + (low.x - lookout) * dash + (high.x - low.x) * carry - 49 * retreat;
+    const y = mix(pot.y, low.y, dash) + (high.y - low.y) * carry
+      + (pot.y - high.y) * retreat - 3.1 * step * step * walking;
+
+    const lean = keys(t, [
+      [0, -3], [2.28, 1], [3.48, 7], [g, 7], [s, 10],
+      [s + 0.22, 14], [s + 0.82, 2], [p - 0.58, -5],
+      [p + 0.29, -5], [p + 1.17, 3], [b + 0.79, -5]
+    ]) - 9 * startle - 4 * flinch + 3 * bow;
+
+    const arm = keys(t, [
+      [0, 29], [2.34, 39], [3.74, 52], [g, 52], [s, low.arm],
+      [s + 0.22, low.arm], [s + 0.84, 5],
+      [mix(s + 0.84, p - 0.52, 0.50), -7],
+      [p - 0.53, high.arm], [p + 0.055, high.arm],
+      [p + 0.39, high.arm - 16], [p + 1.12, 31],
+      [b + 0.13, 31], [b + 0.70, 19], [b + 1.53, 29]
+    ]);
+    const reach = 1 + 0.09 * (
+      ramp(t, s + 0.84, p - 0.53) - ramp(t, p + 0.055, p + 0.40)
+    );
+
+    const head = keys(t, [
+      [0, -4], [1.50, -4], [1.91, 10], [2.56, 10],
+      [3.46, 22], [g, 22], [s, 16], [s + 0.30, 27],
+      [s + 0.95, 8], [p - 0.55, -12], [p + 0.07, -12],
+      [p + 0.46, 18], [b - 0.08, 18], [b + 0.76, -27],
+      [b + 1.31, -22]
+    ]) - 22 * startle - 7 * flinch + 9 * bow;
+
+    const blink = Math.max(
+      pulse(t, 2.85, 2.92, 3.03),
+      pulse(t, g + 0.03, g + 0.10, g + 0.23),
+      pulse(t, b + 0.13, b + 0.24, b + 0.48),
+      0.88 * pulse(t, b + 1.61, b + 1.87, b + 2.16)
+    );
+    const feeler = 2.4 * Math.sin(t * 3.1)
+      + 32 * pulse(t, g, mix(g, s, 0.23), s + 0.09)
+      - 11 * pulse(t, s + 0.09, s + 0.27, s + 0.53)
+      - 9 * ramp(t, b + 0.29, b + 0.92) + 10 * bow;
+
+    return actor("gardener", "gardener", root(x, y), {
+      body: { rotation: lean },
+      arm: { rotation: arm, scaleX: reach },
+      farArm: { rotation: 30 + 33 * cover - 23 * carry + 20 * retreat },
+      head: { rotation: head },
+      tallAntenna: { rotation: feeler + 3 * step * walking },
+      shortAntenna: { rotation: 0.62 * feeler - 5 * bow },
+      footF: { rotation: 14 * step * walking },
+      footM: { rotation: -12 * step * walking },
+      footB: { rotation: 10 * step * walking },
+      lids: { opacity: blink },
+      eyeLight: { opacity: 0.68 + 0.32 * ramp(t, b + 0.25, b + 0.83) }
+    });
+  }
+
+  function grasp(gardener) {
+    return api.anchor("gardener", "grasp", gardener.transform, gardener.parts);
+  }
+
+  function kernelAt(t, gardener) {
+    const { gust: g, shelter: s, plant: p } = events;
+    let point;
+    let rotation;
+    let opacity = 1;
+
+    if (t < s) {
+      const u = unit((t - g) / (s - g));
+      const hop = Math.sin(Math.PI * unit(u / 0.63));
+      const skip = Math.sin(Math.PI * unit((u - 0.63) / 0.37));
+      point = {
+        x: mix(ready.x, catchPoint.x, 1 - (1 - u) ** 2),
+        y: mix(ready.y, catchPoint.y, u) - 29 * hop - 7 * skip
+      };
+      rotation = -18 + 194 * ease(u);
+    } else if (t <= p) {
+      point = grasp(gardener);
+      rotation = 176 - 104 * ramp(t, s + 0.22, s + 0.85)
+        - 36 * ramp(t, p - 1.10, p - 0.48);
+    } else {
+      const from = grasp(gardenerAt(p));
+      const fall = unit((t - p) / 0.43);
+      point = {
+        x: mix(from.x, landing.x, fall),
+        y: mix(from.y, landing.y, fall * fall)
+      };
+      rotation = 36 + 62 * fall;
+      opacity = 1 - ramp(t, p + 0.42, p + 0.53);
+    }
+
+    const transform = { x: 0, y: 0, rotation, opacity };
+    const offset = api.anchor("seed", "point", transform);
+    transform.x = point.x - offset.x;
+    transform.y = point.y - offset.y;
+    return actor("seed", "seed", transform);
+  }
+
+  function flowerAt(t) {
+    const b = events.bloom;
+    const rise = ramp(t, b - 0.075, b + 0.77);
+    const open = ramp(t, b + 0.035, b + 0.79);
+    const sway = pulse(t, b + 0.37, b + 0.73, b + 1.10)
+      - 0.38 * pulse(t, b + 0.98, b + 1.24, b + 1.63);
+    const parts = {
+      stem: { rotation: -4.5 * sway },
+      crown: {
+        scaleX: mix(0.13, 1, open) + 0.045 * sway,
+        scaleY: mix(0.15, 1, open),
+        rotation: 2 * sway
+      },
+      leafLeft: { rotation: 35 * (1 - open) - 7 * sway },
+      leafRight: { rotation: -31 * (1 - open) + 5 * sway }
+    };
+    for (let i = 0; i < 6; i++) {
+      const spread = ramp(t, b + i * 0.033, b + 0.54 + i * 0.046);
+      parts["petals" + i] = {
+        scaleX: mix(0.52, 1, spread),
+        scaleY: mix(0.43, 1, spread),
+        rotation: (i % 2 ? 11 : -11) * (1 - spread)
+      };
+    }
+    return actor("sunflower", "sunflower", {
+      x: landing.x, y: soil.y + 2,
+      scaleX: mix(0.57, 1, rise), scaleY: mix(0.035, 1, rise),
+      opacity: ramp(t, b - 0.09, b + 0.12)
+    }, parts);
+  }
+
+  function framing(t) {
+    const { shelter: s, plant: p } = events;
+    if (t < 2.54) {
+      const u = ramp(t, 0, 2.54);
+      return ["Closing rounds", {
+        x: mix(84, 119, u), y: mix(84, 105, u), width: mix(1072, 1024, u)
+      }];
+    }
+    if (t < 5.22) {
+      const u = ramp(t, 2.54, 4.52);
+      return ["Something on the stone", {
+        x: mix(471, 492, u), y: mix(431, 448, u), width: mix(374, 342, u)
+      }];
+    }
+    if (t < s + 0.90) {
+      const u = ramp(t, 5.77, s + 0.16);
+      return ["The second skip", { x: mix(422, 446, u), y: 333, width: 596 }];
+    }
+    if (t < 11.92) {
+      const u = ramp(t, s + 0.90, p - 0.54);
+      return ["The drop", {
+        x: mix(532, 648, u), y: mix(369, 366, u), width: mix(505, 489, u)
+      }];
+    }
+    const u = ramp(t, 13.04, 14.65);
+    return ["A light left on", {
+      x: mix(538, 453, u), y: mix(273, 164, u), width: mix(696, 879, u)
+    }];
+  }
+
+  function rain(t, id, asset, speed, phase, drift, drop, opacity) {
+    const u = (t * speed + phase) % 1;
+    const visible = ramp(u, 0, 0.14) * (1 - ramp(u, 0.86, 1));
+    return actor(id, asset, {
+      x: (u - 0.5) * drift, y: (u - 0.5) * drop, opacity: opacity * visible
+    });
+  }
+
+  return {
+    inspect() {
+      return { events: { ...events }, points: { ready, catchPoint, release, landing, soil } };
+    },
+    frame(t) {
+      const { gust: g, shelter: s, plant: p, bloom: b } = events;
+      const wind = pulse(t, g - 0.055, mix(g, s, 0.23), s + 0.38);
+      const touch = mix(g, s, 0.63);
+      const ripple = ramp(t, touch, touch + 0.35);
+      const impact = ramp(t, p + 0.43, p + 0.77);
+      const light = keys(t, [
+        [0, 0], [b - 0.15, 0], [b, 0.04], [b + 0.24, 0.34],
+        [b + 0.80, 0.75], [b + 1.45, 0.60], [b + 2.28, 0.65]
+      ]);
+      const gardener = gardenerAt(t);
+      const [shot, camera] = framing(t);
+      const actors = [
+        actor("greenhouse", "greenhouse", { x: 0, y: 0 }),
+        actor("weatherLight", "stormLight", {
+          x: 0, y: 0, opacity: 0.13 + 0.055 * Math.cos(t * 1.8) + 0.16 * wind
+        }),
+        rain(t, "outsideRain", "distantRain", 0.68, 0.31, 16, 29, 0.47),
+        actor("crosswind", "squall", {
+          x: mix(-155, 190, ramp(t, g - 0.10, s + 0.37)), y: 0, opacity: 0.75 * wind
+        }),
+        actor("stoneRipple", "splashRing", {
+          x: mix(ready.x, catchPoint.x, 1 - 0.37 ** 2), y: mix(ready.y, catchPoint.y, 0.63) + 2,
+          scaleX: 0.14 + ripple, scaleY: 0.14 + 0.76 * ripple,
+          opacity: 0.52 * pulse(t, touch, touch + 0.065, touch + 0.35)
+        }),
+        flowerAt(t),
+        actor("planter", "planter", pot),
+        gardener,
+        kernelAt(t, gardener),
+        actor("soilRipple", "splashRing", {
+          x: landing.x, y: landing.y,
+          scaleX: 0.08 + 0.49 * impact, scaleY: 0.06 + 0.21 * impact,
+          opacity: 0.41 * pulse(t, p + 0.43, p + 0.49, p + 0.77)
+        }),
+        rain(t, "paneRain", "nearRain", 0.94, 0.76, 25 + 32 * wind, 47, 0.13 + 0.21 * wind - 0.05 * light),
+        actor("warmth", "warmth", { x: 0, y: 0, opacity: light })
+      ];
+      return api.frame(t, camera, actors, shot);
+    }
+  };
+}

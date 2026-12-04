@@ -1,0 +1,14 @@
+{
+  "kind": "edit",
+  "changes": [
+    {
+      "old": "d.event(\"bloom\", 12.95);",
+      "next": "d.event(\"bloom\", 13.43);"
+    },
+    {
+      "old": "d.shot(\"an-answer-through-the-glass\", wait(0.53),",
+      "next": "d.shot(\"an-answer-through-the-glass\", plant(1.0812),"
+    }
+  ],
+  "reason": "The flower and warm light follow the bloom cue to 13.43 s. Keeping the final cut at its original 11.9912 s preserves both camera moves and leaves 2.57 s after bloom before the film ends at 16 s."
+}

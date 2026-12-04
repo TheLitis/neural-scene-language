@@ -1,0 +1,5 @@
+{
+  "kind": "conflict",
+  "changes": [],
+  "reason": "A bloom at 15.40 s leaves only 0.60 s before the film ends at 16.00 s. The required 1.65 s after bloom places the latest possible cue at 14.35 s."
+}

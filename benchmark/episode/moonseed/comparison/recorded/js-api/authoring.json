@@ -1,0 +1,141 @@
+{
+  "drafts": [
+    {
+      "stage": "draft",
+      "error": "Unknown track paneLight.transform.opacity",
+      "scored": {
+        "ok": false,
+        "failures": [
+          "Unknown track paneLight.transform.opacity"
+        ]
+      }
+    },
+    {
+      "stage": "revision",
+      "scored": {
+        "ok": true,
+        "checks": {
+          "format": true,
+          "protectedBloomHold": true,
+          "frames": true,
+          "seedReady": true,
+          "gustMotion": true,
+          "grasp": true,
+          "bloomScale": true,
+          "warmth": true,
+          "bloomFraming": true
+        },
+        "failures": [],
+        "metrics": {
+          "bloomHold": 3.05,
+          "frameSamples": 384,
+          "seedReady": {
+            "time": 5.52,
+            "point": {
+              "x": 705,
+              "y": 610
+            },
+            "opacity": 1,
+            "screenMargin": 194.99498473235292,
+            "preGustMotion": 0
+          },
+          "gustMotion": {
+            "cue": 5.62,
+            "ready": {
+              "x": 705,
+              "y": 610
+            },
+            "blown": {
+              "x": 782,
+              "y": 600
+            },
+            "displacement": 77
+          },
+          "grasp": {
+            "samples": 105,
+            "distance": 0,
+            "time": 6.62
+          },
+          "bloomScale": {
+            "cue": 12.95,
+            "before": 0.08732994032594768,
+            "after": 1.0096474074074075
+          },
+          "warmth": {
+            "before": 0,
+            "after": 0.743458091369877,
+            "minimumAfterQuarterSecond": 0.34188705701427047
+          },
+          "bloomFraming": {
+            "samples": 52,
+            "minimumMarginPixels": 211.8221590177725
+          }
+        }
+      }
+    }
+  ],
+  "selected": {
+    "stage": "revision",
+    "checks": {
+      "ok": true,
+      "checks": {
+        "format": true,
+        "protectedBloomHold": true,
+        "frames": true,
+        "seedReady": true,
+        "gustMotion": true,
+        "grasp": true,
+        "bloomScale": true,
+        "warmth": true,
+        "bloomFraming": true
+      },
+      "failures": [],
+      "metrics": {
+        "bloomHold": 3.05,
+        "frameSamples": 384,
+        "seedReady": {
+          "time": 5.52,
+          "point": {
+            "x": 705,
+            "y": 610
+          },
+          "opacity": 1,
+          "screenMargin": 194.99498473235292,
+          "preGustMotion": 0
+        },
+        "gustMotion": {
+          "cue": 5.62,
+          "ready": {
+            "x": 705,
+            "y": 610
+          },
+          "blown": {
+            "x": 782,
+            "y": 600
+          },
+          "displacement": 77
+        },
+        "grasp": {
+          "samples": 105,
+          "distance": 0,
+          "time": 6.62
+        },
+        "bloomScale": {
+          "cue": 12.95,
+          "before": 0.08732994032594768,
+          "after": 1.0096474074074075
+        },
+        "warmth": {
+          "before": 0,
+          "after": 0.743458091369877,
+          "minimumAfterQuarterSecond": 0.34188705701427047
+        },
+        "bloomFraming": {
+          "samples": 52,
+          "minimumMarginPixels": 211.8221590177725
+        }
+      }
+    },
+    "sourceSha256": "776d610a8abedd171706a26e40b524a96d31be2f59c731c6610457f097b78eea"
+  }
+}
