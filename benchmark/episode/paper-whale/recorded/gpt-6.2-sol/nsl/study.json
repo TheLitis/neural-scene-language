@@ -1,0 +1,27 @@
+{
+  "model": "gpt-6.2-sol",
+  "arm": "nsl",
+  "effort": "medium",
+  "deadlineMs": 480000,
+  "briefSha256": "37cd9104c2c467c7d83e52c5261f958459fdf542afae9e9fd85f49ababace235",
+  "promptSha256": "85438e155be2235c9bf183f7ae281a719cd875b8dcd9e2483cb2a502a99e1730",
+  "startedAt": "2026-12-04T10:36:16.994Z",
+  "endedAt": "2026-12-04T10:44:17.553Z",
+  "elapsedMs": 480559,
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": true,
+  "unavailable": false,
+  "turnFailed": false,
+  "malformedLines": 0,
+  "usage": null,
+  "toolCalls": {
+    "command_execution": 12
+  },
+  "files": {
+    "draw.mjs": "37b47b42bcce198e05c122d07ab30a751d150ae9076c231895e8ba2112fab965",
+    "film.mjs": "5c7f62dc3d143c2ac5fbf9165b0f9119e720400765418ba875e079ce68e747b7",
+    "motion-art.mjs": "b13fe60d1a8b745326a53bfd5c234c844f43da09be55dd1a9b621888ca46b650",
+    "set.mjs": "276a0f85cb34012bdd2afce2e5060cc817a0753f28ab26d2da22c0e6508b1dc7"
+  }
+}

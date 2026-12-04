@@ -1,0 +1,30 @@
+{
+  "model": "gpt-6-luna",
+  "arm": "nsl",
+  "effort": "medium",
+  "deadlineMs": 480000,
+  "briefSha256": "37cd9104c2c467c7d83e52c5261f958459fdf542afae9e9fd85f49ababace235",
+  "promptSha256": "85438e155be2235c9bf183f7ae281a719cd875b8dcd9e2483cb2a502a99e1730",
+  "startedAt": "2026-12-04T10:36:16.964Z",
+  "endedAt": "2026-12-04T10:39:27.297Z",
+  "elapsedMs": 190333,
+  "exitCode": 0,
+  "signal": null,
+  "timedOut": false,
+  "unavailable": false,
+  "turnFailed": false,
+  "malformedLines": 0,
+  "usage": {
+    "input_tokens": 696450,
+    "cached_input_tokens": 628480,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 8556,
+    "reasoning_output_tokens": 2761
+  },
+  "toolCalls": {
+    "command_execution": 18
+  },
+  "files": {
+    "film.mjs": "5167c8b195019638f74e5e8642b8317dc5dddf902ee383a716fe48e5e9d919f5"
+  }
+}
