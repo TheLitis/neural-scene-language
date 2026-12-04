@@ -55,6 +55,18 @@ A layer can clip its own drawing and generate repeatable texture in local coordi
 
 `grain` paints irregularly oriented ellipses, `stipple` paints dots, and `dash` paints strokes. The optional `angle` specifies a degree or degree range. Bounds place mark centers. The layer's own figures and marks share the same optional clip, which follows the layer transform. A seed reproduces the same texture on every frame. Up to 3,000 marks can be requested per recipe and 12,000 per layer.
 
+A `brush` shape describes a pressure-varying stroke along `[x, y, width]` knots. Width is the full stroke width in layer coordinates. A zero width tapers to a point. Open strokes need at least two knots and have rounded ends where the width is positive. Use `"closed": true` and at least three knots for a continuous contour. A stroke can define up to 1,024 knots. `fill` accepts the same solid colors and named paints as paths, and `opacity` controls the stroke as a whole.
+
+```json
+{
+  "type": "brush",
+  "points": [[0, 0, 0], [12, -6, 2.5], [28, 1, 4], [41, 12, 0.6]],
+  "fill": "#292633"
+}
+```
+
+The renderer expands the stroke into a filled outline, so it travels with the layer and works with its mask, lighting, and visibility. Held drawings may use any authored brush strokes. A morph requires corresponding knots and matching `closed`, `fill`, and `opacity` settings across drawings. It interpolates the knots and widths before expanding the outline.
+
 ## Scene lighting
 
 An event can light the layers around a moving prop. A source's `position` is a named project point or a posed `actor.anchor`. Its radius is measured in world units. Intensity and receiver strength are between zero and one and default to one. Intensity keys accept ordinary event references and easing. They clamp to the first and last key values outside the keyed span.

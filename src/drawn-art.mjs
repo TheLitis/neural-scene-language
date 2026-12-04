@@ -1,5 +1,6 @@
 import { compilePaintDetails } from './project-paint.mjs';
 import { assertMorphCompatible, compileMorphShape, mixMorphShape } from './drawing-morph.mjs';
+import { compileBrushPath } from './drawing-brush.mjs';
 
 const identifier = /^[A-Za-z_][A-Za-z0-9_-]*$/;
 const numberText = '[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?';
@@ -19,6 +20,7 @@ export { transformDefaults as DRAWN_TRANSFORM_DEFAULTS };
 
 const geometry = {
   path: { d: 'path' },
+  brush: { points: 'brushPoints' },
   rect: { x: 'coordinate?', y: 'coordinate?', width: 'size', height: 'size', rx: 'size?', ry: 'size?' },
   circle: { cx: 'coordinate?', cy: 'coordinate?', r: 'size' },
   ellipse: { cx: 'coordinate?', cy: 'coordinate?', rx: 'size', ry: 'size' },
@@ -218,6 +220,12 @@ function shapeStyle(field, value, paints, location) {
 
 function compileShape(shape, paints, location, clipping = false) {
   const { type } = record(shape, location);
+  if (type === 'brush') {
+    fields(shape, clipping ? ['type', 'points', 'closed'] : ['type', 'points', 'closed', 'fill', 'opacity'], location);
+    const d = compileBrushPath(shape.points, shape.closed, location);
+    const paint = clipping ? {} : { fill: shape.fill, opacity: shape.opacity };
+    return compileShape({ type: 'path', d, fillRule: 'nonzero', ...paint }, paints, location, clipping);
+  }
   choice(type, Object.keys(geometry), `${location}.type`);
   const properties = geometry[type];
   const styles = clipping ? ['fillRule'] : Object.keys(styleAttributes);
