@@ -98,6 +98,8 @@ Keys, cuts, and attachment endpoints accept a number, an event name, or `{ "even
 
 ### Authored spacing
 
+When importing timed drawings or authoring a sequence in JavaScript, `cueSheet` converts pencil-test timestamps into these event references. Declare the original cue times once. For example, `const at = cueSheet({ opening: 0, touch: 3, end: 6 })` makes `at(3)` the event `"touch"` and `at(4.5)` the midpoint of the touch-to-end interval. Import the helper from `src/project-timing.mjs`, declare the named events in the project, and use the returned stamps in tracks, exposures or footfalls. A later `setEvent` patch updates the compiled motion from the serialized project.
+
 Paths, numeric tracks, camera and light keys, and performance beats accept a piecewise `ease` curve such as `[[0,0],[0.2,0],[0.55,0.72],[0.85,0.97],[1,1]]`. Each pair gives a fraction of segment time and a fraction of the change to the next value. The pairs start at `[0,0]` and end at `[1,1]`, with strictly increasing times and nondecreasing progress. Equal adjacent progress values create a hold. The compiler interpolates linearly between pairs and keeps their proportions when an event moves.
 
 Put the curve on the **outgoing** key for paths, numeric tracks, camera, and lighting. On a performance beat it describes the **arrival**, just like the named easing. For a held prop followed by a lift, put another key at the same prop position at the start of the lift and put its spacing curve there. An outgoing named `hold` retains the old value until the next key, which can create a jump if that key has a different position. Use separate position keys to author a reversal or settling motion.
