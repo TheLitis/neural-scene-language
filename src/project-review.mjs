@@ -31,11 +31,15 @@ function layerView(layer, { drawn }, viewport, width) {
   const drawing = describeDrawing(selection);
   // Morph topology validation requires the endpoints to have matching shape counts and clips.
   const authored = source.drawings?.get(drawing.kind === 'morph' ? drawing.from : drawing.id) ?? source;
+  const pigments = new Set(authored.runs.flatMap(run => run.pigments ? [...run.pigments] : []));
+  const edgeZones = source.edgeZones?.map(({ id, radius, feather }) => ({ id, radius, feather }));
   const scale = width / viewport.width;
   const { a, b, c, d, x, y, opacity } = pose.matrices.get(id);
   const localToPixel = [a * scale, b * scale, c * scale, d * scale, (x - viewport.x) * scale, (y - viewport.y) * scale];
   return { actor, asset: pose.compiled.id, id, source: layer, parent: source.parent ?? null,
     ...(source.role === undefined ? {} : { role: source.role }),
+    ...(pigments.size ? { pigments: [...pigments] } : {}),
+    ...(edgeZones?.length ? { edgeZones } : {}),
     opacity: pose.opacity * opacity, drawing, shapeCount: authored.shapeCount, clipped: Boolean(authored.clip), localToPixel };
 }
 

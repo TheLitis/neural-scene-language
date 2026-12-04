@@ -108,8 +108,9 @@ function screenAperture(viewport, width, height, point, radius) {
 
 function rasterize(items, { columns, rows, bounds, left, top }, viewport, frameWidth, frameHeight) {
   if (!items.length) return undefined;
-  // Cropping before rendering loses paint that can spread into the aperture through blur.
-  const fullFrame = items.some(([, layers]) => layers.some(layer => layer.edgeSoftness > 0));
+  // Blur can spread into the aperture. Resvg can also drop nested pigment clips in small, pre-cropped rasters.
+  const fullFrame = items.some(([, layers]) => layers.some(layer =>
+    layer.edgeSoftness > 0 || layer.edgeZones?.length || layer.hasPigment));
   const renderBounds = fullFrame ? { ...viewport, height: viewport.width * (frameHeight / frameWidth) } : bounds;
   const rasterWidth = fullFrame ? frameWidth : columns;
   const rasterHeight = fullFrame ? frameHeight : rows;

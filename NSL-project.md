@@ -22,7 +22,7 @@ node src/cli.mjs project preview project.json final.mp4
 
 The ink view selects explicit strokes and variable-width brushes. The paint view selects ordinary fills and procedural marks. A colored shape drawn as a fill remains a fill in the paint view, even when it represents a contour or shadow. Use the complete frame to judge how the layers combine, and use the separate views to find which marks to change.
 
-`manifest.json` identifies the project revision, shot, time, sizes, and the selected drawing. The selected layer's `localToPixel` matrix maps its drawing coordinates to screen coordinates. For `[a,b,c,d,e,f]`, a local point `(x,y)` appears at `(a*x + c*y + e, b*x + d*y + f)`. A layer can use a base drawing, a named substitution, or a blend between two authored drawings.
+`manifest.json` identifies the project revision, shot, time, sizes, and the selected drawing. The selected layer's `localToPixel` matrix maps its drawing coordinates to screen coordinates. For `[a,b,c,d,e,f]`, a local point `(x,y)` appears at `(a*x + c*y + e, b*x + d*y + f)`. A layer can use a base drawing, a named substitution, or a blend between two authored drawings. Layer reviews also list the active pigment fills and their edge zones when present.
 
 Use `--neighbors BEFORE,AFTER` to add `onion.png`. Leave either entry empty to use a single neighbor. The earlier, later, and current poses are rendered through the current camera. The earlier pose is red and the later pose is cyan, both at reduced opacity. The current pose is drawn above them. Use `--layer` to compare a limb or prop in isolation. Use `--role ROLE` to save `role.png`, a transparent view of layers with that role. A review with both options restricts the role and onion views to their intersection. The manifest's `roles` inventory lists the named actor layers available for inspection.
 
@@ -90,7 +90,7 @@ Use an actor's `drawingOverrides` to select an alternate drawing for one layer d
 | `palette` | Optional named solid colors shared by drawings and paint recipes |
 | `minShotDuration` | Minimum time between adjacent cuts, default 0.25 seconds |
 
-An asset has `layers`, optional `paints`, and optional `anchors`. A layer has an `id`, a list of `shapes`, and optional `parent` and `transform`. Layer declaration order sets the paint order. Parent links supply transform and opacity inheritance. An anchor such as `{ "layer": "hand", "x": 7, "y": 2 }` gives a named local point. Drawing primitives use SVG geometry for paths, rectangles, ellipses, circles, lines, polylines, and polygons. A shape may reference a linear or radial paint with `"fill": "@paintName"`.
+An asset has `layers`, optional `paints`, and optional `anchors`. A layer has an `id`, a list of `shapes`, and optional `parent` and `transform`. Layer declaration order sets the paint order. Parent links supply transform and opacity inheritance. An anchor such as `{ "layer": "hand", "x": 7, "y": 2 }` gives a named local point. Drawing primitives use SVG geometry for paths, rectangles, ellipses, circles, lines, polylines, and polygons. A shape may reference a linear, radial, or pigment paint with `"fill": "@paintName"`.
 
 An actor has an `id`, an `asset`, an optional root `transform`, and optional named `parts` overrides. Transform fields are `x`, `y`, `rotation` in degrees, `scaleX`, `scaleY`, `pivotX`, `pivotY`, and `opacity`. Root opacity fades the composite actor. A layer's opacity multiplies into its descendants' rendered layers. A `tracks` entry such as `"parts.arm.rotation"` supplies ordered keys `{ "at": 3.5, "value": 20, "ease": "smooth" }`. Omitted easing is linear. `smooth`, `in`, `out`, and `hold` apply to the segment after a key.
 
@@ -127,11 +127,35 @@ A `brush` shape describes a pressure-varying stroke along `[x, y, width]` knots.
 
 The renderer expands the stroke into a filled outline, so it travels with the layer and works with its mask, lighting, and visibility. Held drawings may use any authored brush strokes. A morph requires corresponding knots and matching `closed`, `fill`, and `opacity` settings across drawings. It interpolates the knots and widths before expanding the outline.
 
+### Pigment fills
+
+An asset can use `type: "pigment"` in its named paints. This bakes a raster surface with broad tonal variation, directional marks, and fine paper grain. Shapes use it with `fill: "@coatWool"` and retain their vector outlines, holes, and strokes. The bounded surface follows the layer. The same seed and parameters reproduce the surface through movement, morphing and cue edits.
+
+```json
+{
+  "coatWool": {
+    "type": "pigment",
+    "colors": ["#263940", "$coatMid", "#78918a"],
+    "bounds": { "x": -24, "y": -36, "width": 128, "height": 92 },
+    "seed": "heavy-wool",
+    "angle": 27,
+    "scale": 1.4,
+    "variation": 0.8,
+    "grain": 0.16,
+    "streak": 0.65
+  }
+}
+```
+
+Specify 2 to 8 hex colors in tonal order. The middle of the palette is the resting tone. `bounds` is the painted rectangle in drawing-layer coordinates. Give it enough room for the full outline and any morphs. Areas outside that rectangle are transparent. `scale` controls the size of the color pools from 0.25 to 4, `variation` sets their contrast from 0 to 2, and `angle` directs the streaks clockwise from the positive x-axis. `grain` and `streak` are independent strengths from 0 to 1. The bake limits its texel dimensions and area and embeds the named surface in SVG. Very large extents trade raster detail for coverage. Use separate painted shapes for deliberate highlights and shadows inside those materials.
+
 ### Palette roles and edges
 
 Use `$slot` in shape colors, gradient stops, and brush or procedural mark colors to refer to the project `palette`. A palette contains named solid hex colors. Gradients keep using `@paintName` when referenced from shapes. The patch `{ "op": "setPaletteColor", "id": "coatMid", "value": "#b6654b" }` updates that existing palette slot across all assets and drawings in the accepted revision.
 
 A layer can declare a `role` identifier such as `shadow`, `contact`, or `effects`. Roles label authored artwork for inspection and pencil tests. Several layers can share a role. `edgeSoftness` specifies Gaussian softness in world units after the drawing clip and before layer opacity. Zero gives a crisp edge. Use it on the layers whose edge treatment should soften, so an adjacent hard contour or a contact accent stays independently controllable.
+
+A layer can also declare up to eight `edgeZones` to soften selected portions of its paint and contour. Each has an `id`, a layer-local `mask` with clip geometry, a positive blur `radius`, and an optional `feather` for the boundary of the zone. Radius and feather use world units. The renderer applies the zones in declaration order, after the drawing clip and whole-layer softness and before lighting and layer opacity. For example, soften the shaded jaw with `{ "id": "jaw", "mask": { "type": "ellipse", "cx": 12, "cy": 21, "rx": 15, "ry": 9 }, "radius": 2.2, "feather": 4 }` while retaining a sharp nose or eyelid outside it. Visibility samples include the resulting softened paint.
 
 Use `detailTransform` on a layer or a drawing to move its procedural marks in layer-local coordinates. It takes the geometry transform fields, including position, scale, rotation, and pivot. A named drawing inherits omitted values from the layer. The marks move within the current clip. When compatible drawings morph, their detail transforms interpolate along with the drawn contours, while the seed keeps individual marks consistent.
 
