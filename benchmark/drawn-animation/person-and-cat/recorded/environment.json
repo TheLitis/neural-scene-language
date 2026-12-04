@@ -1,0 +1,12 @@
+{
+  "runtimeCommit": "2cbeb2896325cf46da0823debd893b67f1ad8a29",
+  "runtimeTree": "47ec2a0433b9fcaa851093d96744420420223d6f",
+  "codexVersion": "codex-cli 0.171.0-alpha.13.2",
+  "nodeVersion": "v24.20.0",
+  "models": [
+    "gpt-6.2-sol",
+    "gpt-6-luna"
+  ],
+  "effort": "high",
+  "authoringDeadlineMs": null
+}

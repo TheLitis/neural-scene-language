@@ -1,0 +1,17 @@
+# The Shop Awning
+
+Make an original six-second, silent, hand-drawn-style 2D story shot at 960 × 540 and 24 fps. One adult and one domestic cat shelter under the awning of a closed flower shop after a rain shower. A pool of warm window light gives the encounter a focal point against the wet street. Use one uninterrupted shot. Frame the whole person and cat, with their feet, paws, and interaction readable at the same time. Design the characters, clothing, setting, composition, and palette yourself. All art must be original and made from scratch using code. No supplied or downloaded art, image generation, or video generation.
+
+- 0–1.5 s. The standing adult notices the wary cat. Show the cat's attention before it moves.
+- 1.5–3.3 s. The adult lowers into a supported crouch and offers one low, open palm. The cat takes at least two readable steps, slows, and pauses just short of the hand.
+- 3.3–4.8 s. The cat closes the gap and deliberately rubs its cheek along the hand. The adult gently responds with one short stroke. Show the moment of contact and a distinct change in the cat's pose.
+- 4.8–6.0 s. Hold a quiet ending with a small, meaningful settling action such as a blink, ear flick, tail curl, or relaxed change in the person's expression.
+
+Prioritize readable poses, weight transfer through the adult's feet, shoulder-to-wrist anatomy, feline shoulder and hip movement with distinct paw contacts, and a clean silhouette at the hand-to-cheek interaction. Use keys, pauses and follow-through to bring out intention and weight. Develop the shot to the level of finish you can achieve with the given renderer, with considered line, tone, and lighting. Keep both characters recognizable and avoid titles or interface elements in the frame.
+
+
+Use NSL for the scene, timeline, animation, drawing, camera, contact and rendering. JavaScript may construct the serializable project object and vector assets. Read NSL-project.md in this directory. The runtime snapshot lives in src. Export named function makeProject() from submission/film.mjs. The editor will compile this project with compileProject(makeProject()) and render through its svg(t) method.
+
+The source snapshot is the current NSL runtime. Look for art, rigPath, drawing exposures, pose beats, contacts and visibility in NSL-project.md. The recent rigPath primitive supports M, L, Q, C and Z commands with points in named joint layers. You can blend a point between layers with {a, b, mix} so a sleeve or body contour deforms across adjacent bones after the contact solve. Keep limb anchors separate from the artwork, and use deliberate poses or held drawings for meaningful shape changes. For a contact or visibility assertion, use the actual point on the visible drawing. Use the features that serve this shot. Author both figures and all artwork from scratch.
+
+Write all deliverable files under submission/. Use only local files supplied in this working directory. Work offline. Do not inspect other directories, sessions or prior examples. Write original art from scratch and devote time to visual refinement. You may run node draft.mjs locally to generate a contact sheet in preview.png and inspect it. Keep the source readable and use seeded procedural detail only where it supports the illustration. This is one authoring turn with no authoring time limit. Save the working film early, then test and refine it. End with a short report of what you validated.

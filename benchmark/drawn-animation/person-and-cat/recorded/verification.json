@@ -1,0 +1,63 @@
+{
+  "films": {
+    "A": {
+      "width": 960,
+      "height": 540,
+      "fps": 24,
+      "duration": 6,
+      "decodedFrames": 144,
+      "flatFrameIndices": [],
+      "changedFramePairs": 143
+    },
+    "B": {
+      "width": 960,
+      "height": 540,
+      "fps": 24,
+      "duration": 6,
+      "decodedFrames": 144,
+      "flatFrameIndices": [],
+      "changedFramePairs": 143
+    },
+    "C": {
+      "width": 960,
+      "height": 540,
+      "fps": 24,
+      "duration": 6,
+      "decodedFrames": 144,
+      "flatFrameIndices": [],
+      "changedFramePairs": 143
+    },
+    "D": {
+      "width": 960,
+      "height": 540,
+      "fps": 24,
+      "duration": 6,
+      "decodedFrames": 144,
+      "flatFrameIndices": [],
+      "changedFramePairs": 106
+    }
+  },
+  "comparison": {
+    "width": 1920,
+    "height": 1144,
+    "fps": 24,
+    "duration": 6,
+    "decodedFrames": 144,
+    "flatFrameIndices": [],
+    "changedFramePairs": 143
+  },
+  "contactFrameIndices": [
+    4,
+    17,
+    29,
+    38,
+    48,
+    57,
+    67,
+    76,
+    85,
+    94,
+    109,
+    139
+  ]
+}

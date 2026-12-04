@@ -1,0 +1,18 @@
+{
+  "A": {
+    "model": "gpt-6-luna",
+    "method": "nsl"
+  },
+  "B": {
+    "model": "gpt-6.2-sol",
+    "method": "nsl"
+  },
+  "C": {
+    "model": "gpt-6.2-sol",
+    "method": "svg-js"
+  },
+  "D": {
+    "model": "gpt-6-luna",
+    "method": "svg-js"
+  }
+}
