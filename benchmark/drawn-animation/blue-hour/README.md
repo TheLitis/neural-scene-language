@@ -30,6 +30,19 @@ Two GPT-6.2 Sol authors at high reasoning effort developed and revised the chara
 
 For visual reference, the official *Whisper of the Heart* still gallery is useful for judging silhouette, character scale in an environment and where the viewer's attention falls. Disney's description of hand-drawn production distinguishes rough acting poses and final cleaned-up drawings. The shot and all geometry here are original. [Studio Ghibli gallery](https://www.ghibli.jp/works/mimi/) · [Walt Disney Animation Studios](https://disneyanimation.com/process/hand-drawn-animation/)
 
+## Blind retrospective
+
+A separate GPT-6.2 Sol reviewer received anonymized copies of two six-second exports, with no source or identity key. A was Sol's plain SVG + JavaScript *Shop Awning* film and B was *Blue Hour*. The reviewer inspected chronological frame sheets sampled at 4 Hz, enlarged crops at half-second intervals and adjacent frames around the cut. This was a model judgment from sampled footage. The setting, framing and production budgets differ between films.
+
+| Criterion | Preference | Observation |
+| --- | --- | --- |
+| Drawing and anatomy | A | The earlier cat's torso and paws and the adult's forearm form more coherent silhouettes. The new cat has a large head, rounded chest and thin bent lower legs. |
+| Character acting | B, narrowly | The eyelids and head respond to the touch, the hand withdraws, and the tail settles. The closer framing contributes to readability. |
+| Environment and composition | A | The bright window in the blue street draws the eye to the encounter. The waterfront separates the characters less clearly. |
+| Overall | A | The reviewer preferred the earlier film's figures and composition. |
+
+SHA-256 of the reviewed MP4s: A `fd3bdb41facfa0a2e43e53024be72d7197b1766d10f1d27b562a9028b2a182f8`, B `d3e0bd6d1e78d7cf7370545a3270e320e5f2877ec8e4c4f7de2ebaedd893c5d6`.
+
 ## Replay
 
 With the project's locked dependencies, FFmpeg and ffprobe installed, run the following from the repository root.
