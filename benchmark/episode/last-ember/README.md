@@ -10,6 +10,8 @@ The [performance retake](performance/README.md) revises the moth's weight shift 
 
 The [staging and lighting study](staging/README.md) uses that retake to test camera and lighting changes independently and together.
 
+The [drawn release study](drawn/README.md) keeps the improved camera and lighting while revising the drawings and acting in the release close-up.
+
 ## Authoring record
 
 All four turns reached the time limit. NSL saved a working character and scene before its first interruption and completed the illustration during the retake. The SVG build saved no source. Its second turn recovered a complete standalone film. Codex CLI emitted no final token usage for any of the four turns, so the token ceiling and relative token costs remain unverified. [NSL receipt](nsl/study.json) · [SVG + JavaScript receipt](svg-js/study.json)
