@@ -282,6 +282,7 @@ export function compileProject(source) {
         ({ value: transformValue(key, frame.value, `${id}.${prop}`) })) };
     });
     const performance = spec.performance === undefined ? undefined : compilePerformance(spec.performance, {
+      drawingChannels: new Map(asset.art.layers.filter(layer => layer.drawings).map(layer => [`parts.${layer.id}.drawing`, layer])),
       stamp, duration, property: (prop, value, label) => transformValue(channel(prop).key, value, label),
     }, `Actor ${id} performance`);
     const path = spec.path === undefined ? undefined : keys(spec.path, stamp, `${id} path`, frame => {
@@ -372,6 +373,7 @@ export function compileProject(source) {
     function transforms(body, at) {
       const root = { ...body.root };
       const parts = Object.assign(Object.create(null), Object.fromEntries(body.parts.map(([id, base]) => [id, { ...base }])));
+      let drawings;
       for (const { key, part, timeline } of body.tracks) {
         const [from, to, weight] = interval(timeline, at);
         const properties = part === undefined ? root : parts[part] ??= {};
@@ -379,6 +381,7 @@ export function compileProject(source) {
       }
       if (body.performance) {
         const values = body.performance(at);
+        drawings = values.drawings;
         for (const [prop, value] of Object.entries(values.pose)) {
           const { key, part } = body.channels.get(prop);
           const properties = part === undefined ? root : parts[part] ??= {};
@@ -391,7 +394,7 @@ export function compileProject(source) {
           properties[key] = key === 'opacity' ? Math.min(1, Math.max(0, value)) : value;
         }
       }
-      return { root, parts };
+      return { root, parts, drawings };
     }
     function offset(body, anchor, root, parts) {
       if (anchor === undefined) return { x: 0, y: 0 };
@@ -416,7 +419,8 @@ export function compileProject(source) {
       const cacheKey = `${id}:${at}`;
       if (poses.has(cacheKey)) return poses.get(cacheKey);
       const body = compiled.get(id);
-      let { root, parts } = transforms(body, at);
+      const { root, drawings, parts: authored } = transforms(body, at);
+      let parts = authored;
       const attachment = body.attachments.find(hold => at >= hold.from && at <= hold.until);
       if (attachment) {
         const target = atAnchor(attachment.target, at);
@@ -450,6 +454,7 @@ export function compileProject(source) {
         parts = solved;
       }
       const result = poseDrawnAsset(body.asset.art, root, parts);
+      if (drawings) result.drawings = drawings;
       poses.set(cacheKey, result);
       return result;
     }

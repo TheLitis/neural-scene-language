@@ -75,6 +75,37 @@ An actor can declare reusable sparse poses, event-relative beats, and secondary 
 
 The optional beat easing describes the transition **into** that pose. It defaults to `smooth` and also accepts `anticipate` and `overshoot`. Each channel interpolates between the beats that name it. Before its first beat it uses the authored transform or conventional track, so the first pose should match that baseline for a seamless start. A delay moves only that channel's pose beats in seconds. Secondary motion adds a sinusoidal offset atop the resolved pose or track. Its `phase` is measured in cycles, and optional `fadeIn` and `fadeOut` are seconds. Contact constraints then solve the posed limbs against their targets.
 
+### Drawn poses
+
+Give a layer named `drawings` to change its silhouette at a pose beat. Each drawing supplies its own shapes in the layer's local coordinates. For example, a layer can use a closed hand as its base and provide an open hand as a named drawing.
+
+```json
+{
+  "id": "hand",
+  "parent": "forearm",
+  "shapes": [{ "type": "ellipse", "cx": 8, "cy": 0, "rx": 8, "ry": 6, "fill": "#ad693e" }],
+  "drawings": {
+    "open": { "shapes": [{ "type": "path", "d": "M 0 -4 Q 10 -3 19 -10 L 22 -6 Q 14 2 7 6 L 0 4 Z", "fill": "#ad693e" }] }
+  }
+}
+```
+
+In the actor's `performance`, a pose can combine drawing names and transforms.
+
+```json
+{
+  "poses": {
+    "closed": { "parts.hand.drawing": "default", "parts.forearm.rotation": -7 },
+    "release": { "parts.hand.drawing": "open", "parts.forearm.rotation": 3 }
+  },
+  "beats": [{ "at": 0, "pose": "closed" }, { "at": "release", "pose": "release" }]
+}
+```
+
+The selected drawing takes effect at its beat, stays until the next beat that selects a drawing for that layer, and follows any channel delay. The layer shows its base drawing before the first selection and whenever the selection is `default`. Supply another named drawing at an intermediate beat to control the intermediate silhouette. Easing applies to the numeric channels, while drawing selections change instantly. The compiler rejects unknown names and delayed drawing beats outside the episode.
+
+Layers retain their transform hierarchy, anchors, paint order, and asset paints through a drawing change. A drawing inherits the layer's `clip` and `details` by default. Override either for a different silhouette, or use `clip: null` and `details: []` to clear them. Visibility checks sample the selected drawing. Drawing selections belong to performance poses. Ordinary tracks and secondary offsets operate on numeric transforms.
+
 ## Editing an event
 
 ```json

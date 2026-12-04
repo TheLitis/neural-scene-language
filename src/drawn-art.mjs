@@ -233,42 +233,65 @@ function compileShape(shape, paints, location, clipping = false) {
   return { markup: `${markup}/>`, opacity: number(shape.opacity ?? 1, `${location}.opacity`, 0, 1) };
 }
 
+function compileDrawing(shapes, details, clip, paints, location) {
+  assert(Array.isArray(shapes), `${location}.shapes`, 'expected an array of shapes');
+  const runs = [];
+  for (const [index, shape] of shapes.entries()) {
+    const compiled = compileShape(shape, paints, `${location}.shapes[${index}]`);
+    const previous = runs.at(-1);
+    if (compiled.opacity === 0) continue;
+    if (compiled.opacity === 1 && previous?.opacity === 1) previous.markup += compiled.markup;
+    else runs.push(compiled);
+  }
+  const previous = runs.at(-1);
+  if (details && previous?.opacity === 1) previous.markup += details;
+  else if (details) runs.push({ markup: details, opacity: 1 });
+  return { runs, clip };
+}
+
 export function compileDrawnAsset(asset, name = 'drawn') {
   const location = `asset ${id(name, 'asset name')}`;
   fields(asset, ['layers', 'anchors', 'paints'], location);
   const paints = compilePaints(asset.paints ?? {}, `${location}.paints`);
   const definitions = [...paints.values()];
+  function addClip(shape, suffix, here) {
+    const { markup } = compileShape(shape, paints, here, true);
+    const clip = `${paintMarker}-${suffix}`;
+    definitions.push(`<clipPath id="${clip}" clipPathUnits="userSpaceOnUse">${markup}</clipPath>`);
+    return clip;
+  }
   assert(Array.isArray(asset.layers) && asset.layers.length > 0, `${location}.layers`, 'expected at least one layer');
   const byId = new Map();
   const layers = asset.layers.map((entry, index) => {
     const here = `${location}.layers[${index}]`;
-    fields(entry, ['id', 'parent', 'transform', 'shapes', 'clip', 'details'], here);
+    fields(entry, ['id', 'parent', 'transform', 'shapes', 'clip', 'details', 'drawings'], here);
     const layerId = id(entry.id, `${here}.id`);
     assert(!byId.has(layerId), here, `duplicate layer "${layerId}"`);
-    assert(Array.isArray(entry.shapes), `${here}.shapes`, 'expected an array of shapes');
+    const clip = entry.clip === undefined ? undefined : addClip(entry.clip, `clip-${layerId}`, `${here}.clip`);
+    const details = entry.details === undefined ? '' : compilePaintDetails(entry.details, `${here}.details`, solidColor);
+    const base = compileDrawing(entry.shapes, details, clip, paints, here);
     const layer = {
       id: layerId,
       parent: entry.parent === undefined ? undefined : id(entry.parent, `${here}.parent`),
       transform: transform(entry.transform ?? {}, `${here}.transform`),
-      runs: [],
+      ...base,
     };
-    if (entry.clip !== undefined) {
-      const clip = compileShape(entry.clip, paints, `${here}.clip`, true);
-      layer.clip = `${paintMarker}-clip-${layerId}`;
-      definitions.push(`<clipPath id="${layer.clip}" clipPathUnits="userSpaceOnUse">${clip.markup}</clipPath>`);
-    }
-    for (const [shapeIndex, shape] of entry.shapes.entries()) {
-      const compiled = compileShape(shape, paints, `${here}.shapes[${shapeIndex}]`);
-      const previous = layer.runs.at(-1);
-      if (compiled.opacity === 0) continue;
-      if (compiled.opacity === 1 && previous?.opacity === 1) previous.markup += compiled.markup;
-      else layer.runs.push(compiled);
-    }
-    if (entry.details !== undefined) {
-      const markup = compilePaintDetails(entry.details, `${here}.details`, solidColor);
-      const previous = layer.runs.at(-1);
-      if (markup && previous?.opacity === 1) previous.markup += markup;
-      else if (markup) layer.runs.push({ markup, opacity: 1 });
+    if (entry.drawings !== undefined) {
+      const drawings = Object.entries(record(entry.drawings, `${here}.drawings`));
+      layer.drawings = new Map([['default', base]]);
+      for (const [drawingId, drawing] of drawings) {
+        const label = `${here}.drawings.${id(drawingId, `${here}.drawings`)}`;
+        assert(drawingId !== 'default', label, 'default is reserved for the base drawing');
+        fields(drawing, ['shapes', 'clip', 'details'], label);
+        let drawingClip = clip;
+        if (drawing.clip === null) drawingClip = undefined;
+        else if (drawing.clip !== undefined) {
+          drawingClip = addClip(drawing.clip, `drawing-clip-${layerId.length}-${layerId}-${drawingId}`, `${label}.clip`);
+        }
+        const drawingDetails = drawing.details === undefined ? details
+          : compilePaintDetails(drawing.details, `${label}.details`, solidColor);
+        layer.drawings.set(drawingId, compileDrawing(drawing.shapes, drawingDetails, drawingClip, paints, label));
+      }
     }
     byId.set(layerId, layer);
     return layer;
@@ -351,7 +374,7 @@ export function poseDrawnAsset(compiled, root = {}, parts = {}) {
   return { compiled, rootMatrix: rootPose, matrices, anchors, opacity };
 }
 
-export function drawDrawnAsset({ compiled, matrices, opacity }, prefix = compiled.id, viewport) {
+export function drawDrawnAsset({ compiled, matrices, opacity, drawings }, prefix = compiled.id, viewport) {
   id(prefix, 'drawing prefix');
   if (opacity === 0) return '';
   const paintPrefix = `p${prefix.length}-${prefix}-`;
@@ -362,10 +385,11 @@ export function drawDrawnAsset({ compiled, matrices, opacity }, prefix = compile
   const fade = (content, amount) => amount < 1 ? `<g opacity="${amount}">${bounds}${content}</g>` : content;
   const markup = compiled.layers.map(layer => {
     const { a, b, c, d, x, y, opacity } = matrices.get(layer.id);
-    if (!layer.runs.length || opacity === 0) return '';
+    const drawing = layer.drawings?.get(drawings?.[layer.id]) ?? layer;
+    if (!drawing.runs.length || opacity === 0) return '';
     const matrix = `matrix(${a} ${b} ${c} ${d} ${x} ${y})`;
-    const clip = layer.clip ? ` clip-path="url(#${layer.clip.replaceAll(paintMarker, paintPrefix)})"` : '';
-    const content = layer.runs.map(run => fade(
+    const clip = drawing.clip ? ` clip-path="url(#${drawing.clip.replaceAll(paintMarker, paintPrefix)})"` : '';
+    const content = drawing.runs.map(run => fade(
       `<g transform="${matrix}"${clip}>${run.markup.replaceAll(paintMarker, paintPrefix)}</g>`, run.opacity)).join('');
     return fade(content, opacity);
   }).join('');

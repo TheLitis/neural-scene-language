@@ -63,19 +63,27 @@ function compileSecondary(items, stamp, property, duration, label) {
   });
 }
 
-export function compilePerformance(spec, { stamp, property, duration }, label = 'Performance') {
+export function compilePerformance(spec, { stamp, property, duration, drawingChannels = new Map() }, label = 'Performance') {
   const { poses = {}, beats = [], delays = {}, secondary = [] } = object(spec, label);
+  const end = q.from(duration);
   const library = new Map(Object.entries(object(poses, `${label}.poses`)).map(([name, pose]) => {
     const location = `${label}.poses.${name}`;
     assert(/^[A-Za-z_][\w-]*$/.test(name), `${location} must have an identifier`);
     const entries = Object.entries(object(pose, location));
-    assert(entries.length > 0, `${location} needs a transform property`);
-    for (const [channel, value] of entries) property(channel, number(value, location), location);
+    assert(entries.length > 0, `${location} needs a transform property or drawing`);
+    for (const [channel, value] of entries) {
+      const layer = drawingChannels.get(channel);
+      if (channel.endsWith('.drawing')) {
+        assert(layer, `${location} has unknown drawing channel ${channel}`);
+        assert(typeof value === 'string', `${location} drawing ${channel} must name a drawing`);
+        assert(layer.drawings.has(value), `${location} has unknown drawing ${value} for ${channel}`);
+      } else property(channel, number(value, location), location);
+    }
     return [name, entries];
   }));
   const channelDelays = new Map(Object.entries(object(delays, `${label}.delays`)).map(([channel, delay]) => {
     const location = `${label}.delays.${channel}`;
-    property(channel, 0, location);
+    if (!drawingChannels.has(channel)) property(channel, 0, location);
     return [channel, q.from(nonnegative(delay, location))];
   }));
   const channels = new Map();
@@ -89,7 +97,11 @@ export function compilePerformance(spec, { stamp, property, duration }, label = 
     assert(Object.hasOwn(easings, ease), `${location} has unknown easing ${ease}`);
     previous = exact;
     for (const [channel, value] of library.get(pose)) {
-      const time = q.toNumber(q.add(exact, channelDelays.get(channel) ?? q.zero));
+      const delayed = q.add(exact, channelDelays.get(channel) ?? q.zero);
+      if (drawingChannels.has(channel)) {
+        assert(q.cmp(delayed, end) <= 0, `${location} delayed drawing ${channel} is outside the episode`);
+      }
+      const time = q.toNumber(delayed);
       const timeline = channels.get(channel) ?? [];
       assert(Number.isFinite(time) && (!timeline.length || time > timeline.at(-1).time),
         `${location} time exceeds sampling precision for ${channel}`);
@@ -104,9 +116,15 @@ export function compilePerformance(spec, { stamp, property, duration }, label = 
 
   return function at(time) {
     const pose = {};
+    const drawings = [];
     for (const [channel, timeline] of channels) {
       if (time < timeline[0].time) continue;
       const next = timeline.findIndex(key => key.time > time);
+      const layer = drawingChannels.get(channel);
+      if (layer) {
+        drawings.push([layer.id, timeline.at(next === -1 ? -1 : next - 1).value]);
+        continue;
+      }
       if (next === -1) {
         pose[channel] = timeline.at(-1).value;
         continue;
@@ -128,6 +146,6 @@ export function compilePerformance(spec, { stamp, property, duration }, label = 
       const offset = amplitude * enter * leave * Math.sin(2 * Math.PI * cycles);
       secondary[channel] = number((secondary[channel] ?? 0) + offset, `${label} sampled secondary ${channel}`);
     }
-    return { pose, secondary };
+    return drawings.length ? { pose, secondary, drawings: Object.fromEntries(drawings) } : { pose, secondary };
   };
 }
