@@ -7,7 +7,6 @@ export const methods = Object.freeze(['nsl', 'svg-js', 'js-api']);
 export const sharedAssets = nightLock.assets;
 export const format = Object.freeze({ width: 960, height: 540, fps: 24, duration: 12, background: '#101b2c' });
 
-const art = new Map(Object.entries(sharedAssets).map(([id, asset]) => [id, compileDrawnAsset(asset, id)]));
 const identifier = /^[A-Za-z_][\w-]*$/;
 const contextOptions = { codeGeneration: { strings: false, wasm: false } };
 const frameCall = new Script('submission.frame(sampleTime)');
@@ -17,11 +16,11 @@ function assert(ok, message) {
   if (!ok) throw new RangeError(message);
 }
 
-function validTime(time) {
-  assert(Number.isFinite(time) && time >= 0 && time <= format.duration, 'Frame time is outside the episode');
+function validTime(time, duration) {
+  assert(Number.isFinite(time) && time >= 0 && time <= duration, 'Frame time is outside the episode');
 }
 
-function sharedProject(project) {
+function sharedProject(project, sharedAssets, format) {
   assert(project && typeof project === 'object' && !Array.isArray(project), 'Expected a project object');
   assert(!Object.hasOwn(project, 'assets'), 'Use the shared assets by name');
   for (const [field, value] of Object.entries(format)) {
@@ -67,19 +66,19 @@ function createDirector() {
   };
 }
 
-function viewOf(value) {
-  const { x = 0, y = 0, width = format.width } = value ?? {};
+function viewOf(value, worldWidth) {
+  const { x = 0, y = 0, width = worldWidth } = value ?? {};
   assert([x, y, width].every(Number.isFinite) && width > 0, 'Invalid camera');
   return { x, y, width };
 }
 
-function sharedPose(assetId, transform, parts) {
+function sharedPose(art, assetId, transform, parts) {
   const asset = art.get(assetId);
   assert(asset, `Unknown shared asset ${assetId}`);
   return poseDrawnAsset(asset, transform, parts);
 }
 
-function svgFromFrame({ viewport, drawn }, prefix = 'frame') {
+function svgFromFrame({ viewport, drawn }, format, prefix = 'frame') {
   const { x, y, width } = viewport;
   const height = width * (format.height / format.width);
   const bounds = { x, y, width, height };
@@ -88,9 +87,9 @@ function svgFromFrame({ viewport, drawn }, prefix = 'frame') {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${format.width}" height="${format.height}" viewBox="${x} ${y} ${width} ${height}">${background}${artwork}</svg>`;
 }
 
-function plainScene(context) {
+function plainScene(context, art, format) {
   const frame = time => {
-    validTime(time);
+    validTime(time, format.duration);
     context.sampleTime = time;
     const raw = structuredClone(frameCall.runInContext(context, { timeout: 1000 }));
     assert(raw?.time === time && Array.isArray(raw.actors), 'Return the result of api.frame(t, camera, actors)');
@@ -98,24 +97,24 @@ function plainScene(context) {
     const drawn = raw.actors.map(({ id, asset, transform, parts }) => {
       assert(typeof id === 'string' && identifier.test(id) && !actorIds.has(id), `Invalid or duplicated actor id ${id}`);
       actorIds.add(id);
-      return [id, sharedPose(asset, transform, parts)];
+      return [id, sharedPose(art, asset, transform, parts)];
     });
-    return { time, shot: raw.shot, viewport: viewOf(raw.viewport), drawn };
+    return { time, shot: raw.shot, viewport: viewOf(raw.viewport, format.width), drawn };
   };
   return {
     ...format,
     frame,
-    svg: (time, prefix) => svgFromFrame(frame(time), prefix),
+    svg: (time, prefix) => svgFromFrame(frame(time), format, prefix),
     inspect: () => structuredClone(inspectCall.runInContext(context, { timeout: 1000 })),
   };
 }
 
-function compileJavaScript(method, source) {
+function compileJavaScript(method, source, art, format, compileScene) {
   const director = method === 'js-api' ? createDirector() : undefined;
   const api = director ? { direct: () => director.api } : {
     frame: (time, viewport, actors, shot) => ({ time, viewport, actors, shot }),
     anchor: (asset, name, transform, parts) => {
-      const anchor = sharedPose(asset, transform, parts).anchors;
+      const anchor = sharedPose(art, asset, transform, parts).anchors;
       assert(Object.hasOwn(anchor, name), `Unknown anchor ${asset}.${name}`);
       return { ...anchor[name] };
     },
@@ -128,18 +127,26 @@ function compileJavaScript(method, source) {
   const submission = script.runInContext(context, { timeout: 3000 });
   if (director) {
     assert(submission === director.token, 'Return d.finish() from the JavaScript director');
-    return sharedProject(structuredClone(director.project));
+    return compileScene(structuredClone(director.project));
   }
   assert(submission && typeof submission.frame === 'function', 'Return an object with frame(t)');
-  return plainScene(context);
+  return plainScene(context, art, format);
 }
 
-export function compileSubmission(method, source) {
-  assert(methods.includes(method), `Unknown comparison method ${method}`);
-  assert(typeof source === 'string' && source.trim(), 'Missing submission source');
-  const input = source.trim();
-  return method === 'nsl' ? sharedProject(JSON.parse(input)) : compileJavaScript(method, input);
+export function createStudyAdapters(sharedAssets, format) {
+  const fixedFormat = Object.freeze({ ...format });
+  const art = new Map(Object.entries(sharedAssets).map(([id, asset]) => [id, compileDrawnAsset(asset, id)]));
+  const compileScene = project => sharedProject(project, sharedAssets, fixedFormat);
+  function compileSubmission(method, source) {
+    assert(methods.includes(method), `Unknown comparison method ${method}`);
+    assert(typeof source === 'string' && source.trim(), 'Missing submission source');
+    const input = source.trim();
+    return method === 'nsl' ? compileScene(JSON.parse(input)) : compileJavaScript(method, input, art, fixedFormat, compileScene);
+  }
+  return { compileSubmission, methods, sharedAssets, format: fixedFormat };
 }
+
+export const { compileSubmission } = createStudyAdapters(sharedAssets, format);
 
 const sharedOperations = `Time is seconds, an event name, or {event:"eventName",offset:delta}. A path is ordered keys {at,x,y,ease?} or {at,to,anchor?,ease?}. The destination 'to' is a world point name or actor.anchor; optional local 'anchor' aligns that anchor there. An actor accepts transform (x,y,rotation,scaleX,scaleY,opacity), parts (named rig layer overrides) and tracks like {"parts.head.rotation":[{at:0,value:0},{at:5,value:10}]}. Ease is linear, smooth, in, out or hold, set on the outgoing key. Path controls root position; do not also track root x/y.
 Camera is {x,y,width} in world units, with the top-left at x,y. Shots are ordered by start; 'moveTo' optionally interpolates the camera. A shot cue is {event,before,after}. Contact {id,actor,anchor,chain:[upperLayer,lowerLayer],to,start,end,approach?,release?,bend?} rotates a two-segment limb. 'to' is a named world point or actor.anchor. Optional approach and release are smooth blend durations in seconds. 'bend' can be 1 or -1. Attachment {actor,anchor,to,start,end} fixes a prop to actor.anchor; matching path keys are required at start and end. Visibility {id,target:"actor.anchor",start,end,margin,radius,minInk,maxCoverage,occluders:["actor","actor.layer"]} checks actual shared art in the camera at the protected frames. Multiple non-overlapping contacts can drive one limb.`;

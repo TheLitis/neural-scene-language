@@ -70,12 +70,12 @@ function aggregate(turns) {
   };
 }
 
-function largestContactGap(evaluation) {
+function largestContactGap(evaluation, contacts) {
   const gaps = contacts.map(id => evaluation?.metrics?.[id]?.distance).filter(Number.isFinite);
   return gaps.length ? Math.max(...gaps) : null;
 }
 
-function editResult(round, row) {
+function editResult(round, row, contacts) {
   return {
     id: round.id,
     expected: round.expected,
@@ -83,22 +83,22 @@ function editResult(round, row) {
     passed: row?.passed ?? null,
     outcome: row?.outcome ?? null,
     acceptedSourceUnchanged: row?.before && row?.after ? row.before === row.after : null,
-    maxContactGap: largestContactGap(row?.evaluation),
+    maxContactGap: largestContactGap(row?.evaluation, contacts),
   };
 }
 
-function summarizeMethod(dir) {
+function summarizeMethod(dir, rounds, contacts) {
   const authoring = readJson(join(dir, 'authoring.json'));
   const edits = readJson(join(dir, 'edits.json'));
   const authorTurns = ['draft', 'revision'].map(stage => turn(dir, stage));
   const editTurns = rounds.map(round => turn(dir, `edit-${round.id}`, edits?.eligible !== false));
-  const editResults = rounds.map(round => editResult(round, edits?.rows?.find(row => row.id === round.id)));
+  const editResults = rounds.map(round => editResult(round, edits?.rows?.find(row => row.id === round.id), contacts));
   const attempted = editResults.filter(row => row.attempted);
   const feasible = attempted.filter(row => row.expected === 'edit');
   const conflict = editResults.find(row => row.expected === 'conflict');
   const initial = authoring?.selected?.checks;
   const initialChecks = initial?.checks ? Object.values(initial.checks) : null;
-  const initialGap = largestContactGap(initial);
+  const initialGap = largestContactGap(initial, contacts);
   const acceptedGaps = feasible.filter(row => row.passed).map(row => row.maxContactGap).filter(Number.isFinite);
   const observedGaps = [initialGap, ...acceptedGaps].filter(Number.isFinite);
   return {
@@ -148,10 +148,10 @@ function reasoningComparison(nsl, baseline) {
   };
 }
 
-export function summarizeStudy(directory) {
+export function summarizeStudy(directory, { rounds: cases = rounds, contacts: metrics = contacts } = {}) {
   const out = resolve(directory);
   const protocol = readJson(join(out, 'protocol.json'), true);
-  const byMethod = Object.fromEntries(methods.map(method => [method, summarizeMethod(join(out, method))]));
+  const byMethod = Object.fromEntries(methods.map(method => [method, summarizeMethod(join(out, method), cases, metrics)]));
   const phases = ['authoring', 'edits', 'wholeRun'];
   const reasoningComparisons = Object.fromEntries(methods.slice(1).map(method => [
     method,
@@ -162,10 +162,8 @@ export function summarizeStudy(directory) {
   return { protocol, methods: byMethod, reasoningComparisons };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
-  if (process.argv.length !== 3) throw new Error('Usage: node summary.mjs OUTPUT_DIR');
-  const directory = resolve(process.argv[2]);
-  const summary = summarizeStudy(directory);
+export function writeSummary(directory, options) {
+  const summary = summarizeStudy(directory, options);
   writeFileSync(join(directory, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
   console.table(Object.entries(summary.methods).map(([method, { tokens, reliability }]) => ({
     method,
@@ -178,4 +176,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
       ? 'ineligible'
       : `${reliability.testsPassed}/${reliability.testsAttempted}`,
   })));
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  if (process.argv.length !== 3) throw new Error('Usage: node summary.mjs OUTPUT_DIR');
+  writeSummary(resolve(process.argv[2]));
 }

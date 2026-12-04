@@ -38,3 +38,4 @@ jobs:
       - run: node benchmark/episode/night-lock/audit.mjs night-lock-check.json
       - run: node benchmark/episode/night-lock/comparison/verify.mjs
       - run: node benchmark/episode/moonseed/render.mjs moonseed-check --audit-only
+      - run: node benchmark/episode/moonseed/comparison/verify.mjs
