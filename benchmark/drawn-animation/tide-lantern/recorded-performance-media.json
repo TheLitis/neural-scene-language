@@ -1,0 +1,42 @@
+{
+  "original": {
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "frames": 126,
+    "uniformTimestamps": true,
+    "sha256": "86bcedaf9a43fc94141368fde16bbc2f85d84e7222928401fc6270f1146034ad"
+  },
+  "revised": {
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "frames": 126,
+    "uniformTimestamps": true
+  },
+  "comparison": {
+    "width": 1920,
+    "height": 540,
+    "fps": 24,
+    "frames": 126,
+    "uniformTimestamps": true
+  },
+  "poseStrip": [
+    {
+      "frame": 21,
+      "time": 0.875
+    },
+    {
+      "frame": 53,
+      "time": 2.2083333333333335
+    },
+    {
+      "frame": 58,
+      "time": 2.4166666666666665
+    },
+    {
+      "frame": 64,
+      "time": 2.6666666666666665
+    }
+  ]
+}

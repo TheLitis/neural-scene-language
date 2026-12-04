@@ -27,3 +27,16 @@ Artists and models can inspect one surface with the native review command. It ex
 ```sh
 node src/cli.mjs project review tide-lantern-output/project.json face-review --time 3.64 --layer sailor.face --crop 280,116,194,163 --neighbors 3.45,3.83
 ```
+
+## Anatomy and motion pass
+
+The matched motion pass keeps the camera, harbor plate, colors, and duration. The original stationed the lantern on the ledge until a single-frame displacement of 82.64 scene units. The revised path holds the lantern on the ledge while the keeper reaches, closes the fingers, and shifts her shoulder forward. A timed lift starts from a duplicate contact position and spreads the lift over eight adjacent frame intervals. The largest displacement is 21.91 scene units. The ring stops at the raised position while the lamp swings about it. The head and scarf follow on separate timings.
+
+The new drawn arm uses a tapered wrist and different silhouettes for the open hand, the half-curled reach, and the closed grasp. Its mount follows the actor's shoulder. The frame audit samples the viewport, shoulder, two arm links, grip and lamp landmarks at 24 fps and at exact events. The original, revised, and retimed projects each retain the grip within `1.28e-13` scene units at the checked times. The revised mount has zero sampled shoulder separation. [Motion audit](recorded-performance.json) · [Decoded video checks](recorded-performance-media.json)
+
+```sh
+node benchmark/drawn-animation/tide-lantern/render-performance.mjs tide-lantern-output/film.mp4 tide-lantern-performance
+node src/cli.mjs project review tide-lantern-performance/performance.json lift-review --range 2.3333333333333335,2.625 --anchor lamp.grip --samples 3
+```
+
+`revised.mp4` is the full performance. In `comparison.mp4`, the original is on the left and the revised shot on the right. The motion review's manifest locates the largest adjacent-frame step by frame index, time, and shot.

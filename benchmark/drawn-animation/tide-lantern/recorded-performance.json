@@ -1,0 +1,981 @@
+{
+  "sampling": {
+    "fps": 24,
+    "firstFrame": 0,
+    "lastFrame": 125,
+    "includesExactEventTimesAndEnd": true,
+    "matchingViewportSamples": 131,
+    "distanceUnits": "scene units",
+    "projectedDistanceUnits": "output pixels",
+    "velocityUnits": "scene units per second",
+    "velocityColumns": [
+      "endFrame",
+      "ringVx",
+      "ringVy",
+      "baseVx",
+      "baseVy"
+    ],
+    "ledgeTolerance": 1e-8
+  },
+  "retime": {
+    "liftSeconds": 0.27,
+    "igniteSeconds": 0.3,
+    "raisedRingOffset": {
+      "x": 10,
+      "y": -7
+    }
+  },
+  "original": {
+    "landmarks": {
+      "ready": {
+        "time": 0.47,
+        "ring": {
+          "x": 620,
+          "y": 318
+        },
+        "ringInFrame": {
+          "x": 620,
+          "y": 318
+        },
+        "base": {
+          "x": 623,
+          "y": 466
+        },
+        "shoulder": {
+          "x": 411,
+          "y": 354
+        },
+        "elbow": {
+          "x": 486.01982,
+          "y": 434.448907
+        },
+        "eye": {
+          "x": 403.121324,
+          "y": 191.360456
+        },
+        "flameOpacity": 0
+      },
+      "grip": {
+        "time": 1.06,
+        "ring": {
+          "x": 620,
+          "y": 318
+        },
+        "ringInFrame": {
+          "x": 620,
+          "y": 318
+        },
+        "base": {
+          "x": 623,
+          "y": 466
+        },
+        "shoulder": {
+          "x": 411,
+          "y": 354
+        },
+        "elbow": {
+          "x": 519.536935,
+          "y": 371.881097
+        },
+        "eye": {
+          "x": 405.044463,
+          "y": 193.197812
+        },
+        "flameOpacity": 0
+      },
+      "lastOnLedgeFrame": {
+        "time": 2.5416666666666665,
+        "ring": {
+          "x": 620,
+          "y": 318
+        },
+        "ringInFrame": {
+          "x": 620,
+          "y": 318
+        },
+        "base": {
+          "x": 623,
+          "y": 466
+        },
+        "shoulder": {
+          "x": 411,
+          "y": 354
+        },
+        "elbow": {
+          "x": 519.536935,
+          "y": 371.881097
+        },
+        "eye": {
+          "x": 397.919867,
+          "y": 187.231097
+        },
+        "flameOpacity": 0
+      },
+      "lift": {
+        "time": 2.56,
+        "ring": {
+          "x": 590,
+          "y": 241
+        },
+        "ringInFrame": {
+          "x": 590,
+          "y": 241
+        },
+        "base": {
+          "x": 593,
+          "y": 389
+        },
+        "shoulder": {
+          "x": 411,
+          "y": 354
+        },
+        "elbow": {
+          "x": 518.258689,
+          "y": 329.595622
+        },
+        "eye": {
+          "x": 397.916465,
+          "y": 187.228741
+        },
+        "flameOpacity": 0
+      },
+      "ignite": {
+        "time": 2.92,
+        "ring": {
+          "x": 590,
+          "y": 241
+        },
+        "ringInFrame": {
+          "x": 590,
+          "y": 241
+        },
+        "base": {
+          "x": 593,
+          "y": 389
+        },
+        "shoulder": {
+          "x": 411,
+          "y": 354
+        },
+        "elbow": {
+          "x": 518.258689,
+          "y": 329.595622
+        },
+        "eye": {
+          "x": 399.691016,
+          "y": 188.514675
+        },
+        "flameOpacity": 0
+      },
+      "end": {
+        "time": 5.25,
+        "ring": {
+          "x": 590,
+          "y": 241
+        },
+        "ringInFrame": {
+          "x": 594.385201,
+          "y": 238.171926
+        },
+        "base": {
+          "x": 593,
+          "y": 389
+        },
+        "shoulder": {
+          "x": 411,
+          "y": 354
+        },
+        "elbow": {
+          "x": 518.258689,
+          "y": 329.595622
+        },
+        "eye": {
+          "x": 401.786937,
+          "y": 190.192568
+        },
+        "flameOpacity": 0.94
+      }
+    },
+    "attachment": {
+      "gripSamples": 104,
+      "jointSamples": 131,
+      "gripEventError": 0,
+      "maximumGripError": 1.2710574864626038e-13,
+      "maximumShoulderError": 0,
+      "maximumUpperArmLengthError": 7.105427357601002e-14,
+      "maximumForearmLengthError": 7.105427357601002e-14,
+      "maximumWristError": 0
+    },
+    "ledgeHold": {
+      "lastOnLedgeFrame": 61,
+      "sampledSecondsAfterGrip": 1.481667,
+      "ringExcursion": {
+        "time": 1.06,
+        "distance": 0
+      },
+      "baseExcursion": {
+        "time": 1.06,
+        "distance": 0
+      },
+      "shoulderExcursion": {
+        "time": 1.06,
+        "distance": 0
+      },
+      "elbowExcursion": {
+        "time": 1.06,
+        "distance": 0
+      },
+      "neckExcursion": {
+        "time": 1.06,
+        "distance": 0
+      },
+      "eyeExcursion": {
+        "time": 2.541667,
+        "distance": 9.293092
+      }
+    },
+    "activeLift": {
+      "firstMovingFrame": 62,
+      "arrivalFrame": 62,
+      "sampledSeconds": 0.041667,
+      "ringArc": {
+        "from": {
+          "x": 620,
+          "y": 318
+        },
+        "to": {
+          "x": 590,
+          "y": 241
+        },
+        "chord": 82.637764,
+        "sampledLength": 82.637764,
+        "maximumDistanceFromChord": 0
+      },
+      "baseArc": {
+        "from": {
+          "x": 623,
+          "y": 466
+        },
+        "to": {
+          "x": 593,
+          "y": 389
+        },
+        "chord": 82.637764,
+        "sampledLength": 82.637764,
+        "maximumDistanceFromChord": 0
+      },
+      "velocity": {
+        "ringPeak": {
+          "frame": 62,
+          "speed": 1983.30633
+        },
+        "basePeak": {
+          "frame": 62,
+          "speed": 1983.30633
+        },
+        "samples": [
+          [
+            61,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            62,
+            -720,
+            -1848,
+            -720,
+            -1848
+          ],
+          [
+            63,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "raisedHold": {
+      "secondsFromLift": 2.69,
+      "ringExcursion": {
+        "time": 2.56,
+        "distance": 0
+      },
+      "baseExcursion": {
+        "time": 2.56,
+        "distance": 0
+      }
+    }
+  },
+  "revised": {
+    "landmarks": {
+      "ready": {
+        "time": 0.47,
+        "ring": {
+          "x": 620,
+          "y": 318
+        },
+        "ringInFrame": {
+          "x": 620,
+          "y": 318
+        },
+        "base": {
+          "x": 623,
+          "y": 466
+        },
+        "shoulder": {
+          "x": 403.078587,
+          "y": 351.125349
+        },
+        "elbow": {
+          "x": 414.576718,
+          "y": 460.522758
+        },
+        "eye": {
+          "x": 393.93357,
+          "y": 190.960886
+        },
+        "flameOpacity": 0
+      },
+      "grip": {
+        "time": 1.06,
+        "ring": {
+          "x": 620,
+          "y": 318
+        },
+        "ringInFrame": {
+          "x": 620,
+          "y": 318
+        },
+        "base": {
+          "x": 623,
+          "y": 466
+        },
+        "shoulder": {
+          "x": 425.676988,
+          "y": 366.377232
+        },
+        "elbow": {
+          "x": 532.788867,
+          "y": 391.418106
+        },
+        "eye": {
+          "x": 434.221918,
+          "y": 209.869659
+        },
+        "flameOpacity": 0
+      },
+      "lastOnLedgeFrame": {
+        "time": 2.25,
+        "ring": {
+          "x": 620,
+          "y": 318
+        },
+        "ringInFrame": {
+          "x": 620,
+          "y": 318
+        },
+        "base": {
+          "x": 623,
+          "y": 466
+        },
+        "shoulder": {
+          "x": 434.839004,
+          "y": 378.746733
+        },
+        "elbow": {
+          "x": 542.448074,
+          "y": 401.55656
+        },
+        "eye": {
+          "x": 450.0996,
+          "y": 225.213821
+        },
+        "flameOpacity": 0
+      },
+      "lift": {
+        "time": 2.56,
+        "ring": {
+          "x": 590,
+          "y": 241
+        },
+        "ringInFrame": {
+          "x": 590,
+          "y": 241
+        },
+        "base": {
+          "x": 605.630741,
+          "y": 388.202853
+        },
+        "shoulder": {
+          "x": 415.551008,
+          "y": 337.72782
+        },
+        "elbow": {
+          "x": 525.517443,
+          "y": 335.010637
+        },
+        "eye": {
+          "x": 393.943102,
+          "y": 167.682818
+        },
+        "flameOpacity": 0
+      },
+      "ignite": {
+        "time": 2.92,
+        "ring": {
+          "x": 590,
+          "y": 241
+        },
+        "ringInFrame": {
+          "x": 590,
+          "y": 241
+        },
+        "base": {
+          "x": 596.058576,
+          "y": 388.906368
+        },
+        "shoulder": {
+          "x": 419.127328,
+          "y": 343.247526
+        },
+        "elbow": {
+          "x": 528.965611,
+          "y": 337.285011
+        },
+        "eye": {
+          "x": 403.71994,
+          "y": 176.900645
+        },
+        "flameOpacity": 0
+      },
+      "end": {
+        "time": 5.25,
+        "ring": {
+          "x": 590,
+          "y": 241
+        },
+        "ringInFrame": {
+          "x": 594.385201,
+          "y": 238.171926
+        },
+        "base": {
+          "x": 593,
+          "y": 389
+        },
+        "shoulder": {
+          "x": 420.793047,
+          "y": 348.494786
+        },
+        "elbow": {
+          "x": 530.302666,
+          "y": 338.11966
+        },
+        "eye": {
+          "x": 412.888116,
+          "y": 184.31009
+        },
+        "flameOpacity": 0.94
+      }
+    },
+    "attachment": {
+      "gripSamples": 104,
+      "jointSamples": 131,
+      "gripEventError": 0,
+      "maximumGripError": 1.2710574864626038e-13,
+      "maximumShoulderError": 0,
+      "maximumUpperArmLengthError": 7.105427357601002e-14,
+      "maximumForearmLengthError": 5.684341886080802e-14,
+      "maximumWristError": 0
+    },
+    "ledgeHold": {
+      "lastOnLedgeFrame": 54,
+      "sampledSecondsAfterGrip": 1.19,
+      "ringExcursion": {
+        "time": 1.06,
+        "distance": 0
+      },
+      "baseExcursion": {
+        "time": 1.06,
+        "distance": 0
+      },
+      "shoulderExcursion": {
+        "time": 2.25,
+        "distance": 15.393086
+      },
+      "elbowExcursion": {
+        "time": 2.25,
+        "distance": 14.003161
+      },
+      "neckExcursion": {
+        "time": 2.25,
+        "distance": 18.295757
+      },
+      "eyeExcursion": {
+        "time": 2.25,
+        "distance": 22.080401
+      }
+    },
+    "activeLift": {
+      "firstMovingFrame": 55,
+      "arrivalFrame": 62,
+      "sampledSeconds": 0.333333,
+      "ringArc": {
+        "from": {
+          "x": 620,
+          "y": 318
+        },
+        "to": {
+          "x": 590,
+          "y": 241
+        },
+        "chord": 82.637764,
+        "sampledLength": 82.637764,
+        "maximumDistanceFromChord": 0
+      },
+      "baseArc": {
+        "from": {
+          "x": 623,
+          "y": 466
+        },
+        "to": {
+          "x": 598.760281,
+          "y": 388.770963
+        },
+        "chord": 80.943734,
+        "sampledLength": 90.623382,
+        "maximumDistanceFromChord": 12.017348
+      },
+      "velocity": {
+        "ringPeak": {
+          "frame": 58,
+          "speed": 525.757657
+        },
+        "basePeak": {
+          "frame": 58,
+          "speed": 504.548047
+        },
+        "samples": [
+          [
+            54,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            55,
+            -17.733333,
+            -45.515556,
+            -8.357273,
+            -45.717991
+          ],
+          [
+            56,
+            -109.946667,
+            -282.196444,
+            -69.047522,
+            -283.369166
+          ],
+          [
+            57,
+            -186.96,
+            -479.864,
+            -113.645444,
+            -483.147212
+          ],
+          [
+            58,
+            -190.865882,
+            -489.889098,
+            -85.2664,
+            -497.291034
+          ],
+          [
+            59,
+            -139.764706,
+            -358.729412,
+            -2.190186,
+            -373.137322
+          ],
+          [
+            60,
+            -55.882353,
+            -143.431373,
+            5.093269,
+            -151.556648
+          ],
+          [
+            61,
+            -15.180392,
+            -38.963007,
+            -120.034768,
+            -25.653748
+          ],
+          [
+            62,
+            -3.666667,
+            -9.411111,
+            -188.304931,
+            6.376231
+          ],
+          [
+            63,
+            0,
+            0,
+            -217.494026,
+            6.219153
+          ]
+        ]
+      }
+    },
+    "raisedHold": {
+      "secondsFromLift": 2.69,
+      "ringExcursion": {
+        "time": 2.56,
+        "distance": 0
+      },
+      "baseExcursion": {
+        "time": 2.708333,
+        "distance": 21.598825
+      }
+    }
+  },
+  "retimed": {
+    "landmarks": {
+      "ready": {
+        "time": 0.47,
+        "ring": {
+          "x": 620,
+          "y": 318
+        },
+        "ringInFrame": {
+          "x": 620,
+          "y": 318
+        },
+        "base": {
+          "x": 623,
+          "y": 466
+        },
+        "shoulder": {
+          "x": 403.078587,
+          "y": 351.125349
+        },
+        "elbow": {
+          "x": 414.576718,
+          "y": 460.522758
+        },
+        "eye": {
+          "x": 393.93357,
+          "y": 190.960886
+        },
+        "flameOpacity": 0
+      },
+      "grip": {
+        "time": 1.06,
+        "ring": {
+          "x": 620,
+          "y": 318
+        },
+        "ringInFrame": {
+          "x": 620,
+          "y": 318
+        },
+        "base": {
+          "x": 623,
+          "y": 466
+        },
+        "shoulder": {
+          "x": 425.676988,
+          "y": 366.377232
+        },
+        "elbow": {
+          "x": 532.788867,
+          "y": 391.418106
+        },
+        "eye": {
+          "x": 434.221918,
+          "y": 209.869659
+        },
+        "flameOpacity": 0
+      },
+      "lastOnLedgeFrame": {
+        "time": 2.5,
+        "ring": {
+          "x": 620,
+          "y": 318
+        },
+        "ringInFrame": {
+          "x": 620,
+          "y": 318
+        },
+        "base": {
+          "x": 623,
+          "y": 466
+        },
+        "shoulder": {
+          "x": 434.456675,
+          "y": 378.259428
+        },
+        "elbow": {
+          "x": 542.042562,
+          "y": 401.17835
+        },
+        "eye": {
+          "x": 449.390428,
+          "y": 224.529757
+        },
+        "flameOpacity": 0
+      },
+      "lift": {
+        "time": 2.83,
+        "ring": {
+          "x": 600,
+          "y": 234
+        },
+        "ringInFrame": {
+          "x": 600,
+          "y": 234
+        },
+        "base": {
+          "x": 615.630741,
+          "y": 381.202853
+        },
+        "shoulder": {
+          "x": 415.551008,
+          "y": 337.72782
+        },
+        "elbow": {
+          "x": 523.928937,
+          "y": 318.906969
+        },
+        "eye": {
+          "x": 393.943102,
+          "y": 167.682818
+        },
+        "flameOpacity": 0
+      },
+      "ignite": {
+        "time": 3.22,
+        "ring": {
+          "x": 600,
+          "y": 234
+        },
+        "ringInFrame": {
+          "x": 600,
+          "y": 234
+        },
+        "base": {
+          "x": 605.176978,
+          "y": 381.939849
+        },
+        "shoulder": {
+          "x": 419.127328,
+          "y": 343.247526
+        },
+        "elbow": {
+          "x": 526.962112,
+          "y": 321.529806
+        },
+        "eye": {
+          "x": 403.71994,
+          "y": 176.900645
+        },
+        "flameOpacity": 0
+      },
+      "end": {
+        "time": 5.25,
+        "ring": {
+          "x": 600,
+          "y": 234
+        },
+        "ringInFrame": {
+          "x": 604.831338,
+          "y": 230.85963
+        },
+        "base": {
+          "x": 603,
+          "y": 382
+        },
+        "shoulder": {
+          "x": 420.793047,
+          "y": 348.494786
+        },
+        "elbow": {
+          "x": 527.56107,
+          "y": 322.02614
+        },
+        "eye": {
+          "x": 412.888116,
+          "y": 184.31009
+        },
+        "flameOpacity": 0.94
+      }
+    },
+    "attachment": {
+      "gripSamples": 104,
+      "jointSamples": 131,
+      "gripEventError": 0,
+      "maximumGripError": 1.2710574864626038e-13,
+      "maximumShoulderError": 0,
+      "maximumUpperArmLengthError": 7.105427357601002e-14,
+      "maximumForearmLengthError": 7.105427357601002e-14,
+      "maximumWristError": 0
+    },
+    "ledgeHold": {
+      "lastOnLedgeFrame": 60,
+      "sampledSecondsAfterGrip": 1.44,
+      "ringExcursion": {
+        "time": 1.06,
+        "distance": 0
+      },
+      "baseExcursion": {
+        "time": 1.06,
+        "distance": 0
+      },
+      "shoulderExcursion": {
+        "time": 2.5,
+        "distance": 14.773947
+      },
+      "elbowExcursion": {
+        "time": 2.5,
+        "distance": 13.449656
+      },
+      "neckExcursion": {
+        "time": 2.5,
+        "distance": 17.510442
+      },
+      "eyeExcursion": {
+        "time": 2.5,
+        "distance": 21.095074
+      }
+    },
+    "activeLift": {
+      "firstMovingFrame": 61,
+      "arrivalFrame": 68,
+      "sampledSeconds": 0.333333,
+      "ringArc": {
+        "from": {
+          "x": 620,
+          "y": 318
+        },
+        "to": {
+          "x": 600,
+          "y": 234
+        },
+        "chord": 86.348133,
+        "sampledLength": 86.348133,
+        "maximumDistanceFromChord": 0
+      },
+      "baseArc": {
+        "from": {
+          "x": 623,
+          "y": 466
+        },
+        "to": {
+          "x": 614.571506,
+          "y": 381.311477
+        },
+        "chord": 85.106906,
+        "sampledLength": 91.155524,
+        "maximumDistanceFromChord": 7.997378
+      },
+      "velocity": {
+        "ringPeak": {
+          "frame": 64,
+          "speed": 604.436928
+        },
+        "basePeak": {
+          "frame": 64,
+          "speed": 595.211509
+        },
+        "samples": [
+          [
+            60,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            61,
+            -4.355556,
+            -18.293333,
+            -3.082874,
+            -18.319359
+          ],
+          [
+            62,
+            -42.364444,
+            -177.930667,
+            -17.042845,
+            -178.543329
+          ],
+          [
+            63,
+            -95.84,
+            -402.528,
+            -38.075638,
+            -404.602063
+          ],
+          [
+            64,
+            -140,
+            -588,
+            -49.872271,
+            -593.118451
+          ],
+          [
+            65,
+            -105.424314,
+            -442.782118,
+            16.856979,
+            -453.411839
+          ],
+          [
+            66,
+            -61.568627,
+            -258.588235,
+            92.413596,
+            -278.066904
+          ],
+          [
+            67,
+            -25.335948,
+            -106.41098,
+            -103.654453,
+            -95.649585
+          ],
+          [
+            68,
+            -5.111111,
+            -21.466667,
+            -99.826363,
+            -10.813024
+          ],
+          [
+            69,
+            0,
+            0,
+            -264.973392,
+            16.243387
+          ]
+        ]
+      }
+    },
+    "raisedHold": {
+      "secondsFromLift": 2.42,
+      "ringExcursion": {
+        "time": 2.83,
+        "distance": 0
+      },
+      "baseExcursion": {
+        "time": 2.958333,
+        "distance": 21.758696
+      }
+    }
+  }
+}
