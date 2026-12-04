@@ -1,5 +1,6 @@
 import { compileDrawnAsset, DRAWN_TRANSFORM_DEFAULTS, DRAWN_TRANSFORM_FIELDS, drawDrawnAsset, poseDrawnAsset } from './drawn-art.mjs';
 import { compileContactChain, solveContactChain } from './project-contact.mjs';
+import { compileLighting } from './project-lighting.mjs';
 import { baseEasings as easings, compilePerformance } from './project-performance.mjs';
 import { checkVisibility, compileVisibility } from './project-visibility.mjs';
 import { rational as q } from './rational.mjs';
@@ -147,10 +148,13 @@ function compileShots(specs, stamp, duration, width, aspect, minimum, destinatio
     const group = spec.group === undefined ? undefined : name(spec.group, `Shot ${id} group`);
     const cameraSpec = object(spec.camera ?? {}, `Shot ${id} camera`);
     const from = camera(cameraSpec, width, aspect, destination, `Shot ${id} camera`);
-    const move = camera({ ...cameraSpec, ...object(spec.moveTo ?? {}, `Shot ${id} moveTo`) },
+    assert(spec.cameraKeys === undefined || spec.moveTo === undefined, `Shot ${id} cannot combine cameraKeys and moveTo`);
+    const cameraKeys = spec.cameraKeys === undefined ? undefined : keys(spec.cameraKeys, stamp,
+      `Shot ${id} cameraKeys`, key => camera({ ...cameraSpec, ...key }, width, aspect, destination, `Shot ${id} camera key`));
+    const move = cameraKeys ? undefined : camera({ ...cameraSpec, ...object(spec.moveTo ?? {}, `Shot ${id} moveTo`) },
       width, aspect, destination, `Shot ${id} moveTo`);
     const cues = list(spec.cues ?? [], `Shot ${id} cues`);
-    const cut = { id, group, exact, start: q.toNumber(exact), from, move, cues };
+    const cut = { id, group, exact, start: q.toNumber(exact), from, move, cameraKeys, cues };
     if (members.length && group !== members[0].group) flush();
     if (group === undefined) {
       cuts.push(cut);
@@ -172,6 +176,10 @@ function compileShots(specs, stamp, duration, width, aspect, minimum, destinatio
       `Shot ${shot.id} violates fixed order or minimum duration before ${next?.id ?? 'episode end'}`);
     shot.end = q.toNumber(end);
     assert(shot.end > shot.start, `Shot ${shot.id} is too short for the renderer`);
+    if (shot.cameraKeys) {
+      assert(q.cmp(shot.cameraKeys[0].exact, shot.exact) === 0, `Shot ${shot.id} needs a camera key at its start`);
+      assert(q.cmp(shot.cameraKeys.at(-1).exact, end) <= 0, `Shot ${shot.id} has a camera key after its end`);
+    }
     for (const cue of shot.cues) {
       const { event, before = 0, after = 0 } = object(cue, `Shot ${shot.id} cue`);
       const at = stamp(name(event, `Shot ${shot.id} cue event`), `Shot ${shot.id} cue`);
@@ -254,6 +262,9 @@ export function compileProject(source) {
     return points.has(value) ? { point: points.get(value) } : link(value, label);
   }
   const shots = compileShots(project.shots, stamp, horizon, width, aspect, q.from(minShotDuration), destination);
+  const lighting = compileLighting(project.lighting, {
+    stamp, destination, layers: actor => assets.get(actors.get(actor)?.asset)?.art.layerIds,
+  });
   for (const [id, spec] of actors) {
     const asset = assets.get(spec.asset);
     assert(asset, `Actor ${id} uses unknown asset ${spec.asset}`);
@@ -459,15 +470,20 @@ export function compileProject(source) {
       return result;
     }
     const shot = shots.findLast(cut => cut.start <= time);
-    const weight = easings.smooth((time - shot.start) / (shot.end - shot.start));
-    const from = view(shot.from);
-    const to = view(shot.move);
+    const [startCamera, endCamera, weight] = shot.cameraKeys ? interval(shot.cameraKeys, time)
+      : [shot.from, shot.move, easings.smooth((time - shot.start) / (shot.end - shot.start))];
+    const from = view(startCamera);
+    const to = view(endCamera);
     const viewport = Object.fromEntries(Object.keys(from).map(key => [key, mix(from[key], to[key], weight)]));
     const drawn = (onlyActor === undefined ? [...actors.keys()] : [onlyActor]).map(id => [id, pose(id, time)]);
     return { time, shot: shot.id, viewport, drawn };
   }
 
-  const frame = time => evaluateFrame(time);
+  const frame = time => {
+    const result = evaluateFrame(time);
+    if (lighting) result.lighting = lighting(time, result.drawn);
+    return result;
+  };
   const contactReport = [];
   for (const [id, body] of compiled) {
     for (const contact of body.contacts) {
@@ -477,15 +493,16 @@ export function compileProject(source) {
         samples: samples.size });
     }
   }
-  const visibility = checkVisibility(visibilityChecks, frame, { width, height, fps });
+  const visibility = checkVisibility(visibilityChecks, evaluateFrame, { width, height, fps });
 
   function svg(time, prefix = 'frame') {
-    const { viewport, drawn } = frame(time);
+    const { viewport, drawn, lighting: effects } = frame(time);
     const boxHeight = viewport.width * aspect;
     const viewBox = `${viewport.x} ${viewport.y} ${viewport.width} ${boxHeight}`;
     const fields = `x="${viewport.x}" y="${viewport.y}" width="${viewport.width}" height="${boxHeight}"`;
     const bounds = { ...viewport, height: boxHeight };
-    const artwork = drawn.map(([, pose], index) => drawDrawnAsset(pose, `${prefix}-actor${index}`, bounds)).join('');
+    const artwork = drawn.map(([actor, pose], index) =>
+      drawDrawnAsset(pose, `${prefix}-actor${index}`, bounds, effects?.get(actor))).join('');
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${viewBox}"><rect ${fields} fill="${background}"/>${artwork}</svg>`;
   }
 

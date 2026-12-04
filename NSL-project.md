@@ -27,6 +27,7 @@ node src/cli.mjs project preview project.json final.mp4
 | `contacts` | Optional two-joint constraints for supports and reaches |
 | `conditions` | Optional precedence constraints with a minimum gap in seconds |
 | `visibility` | Optional screen-space and foreground checks for named action anchors |
+| `lighting` | Optional point lights, receiving layers, and shadow outlines |
 | `minShotDuration` | Minimum time between adjacent cuts, default 0.25 seconds |
 
 An asset has `layers`, optional `paints`, and optional `anchors`. A layer has an `id`, a list of `shapes`, and optional `parent` and `transform`. Layer declaration order sets the paint order. Parent links supply transform and opacity inheritance. An anchor such as `{ "layer": "hand", "x": 7, "y": 2 }` gives a named local point. Drawing primitives use SVG geometry for paths, rectangles, ellipses, circles, lines, polylines, and polygons. A shape may reference a linear or radial paint with `"fill": "@paintName"`.
@@ -53,6 +54,31 @@ A layer can clip its own drawing and generate repeatable texture in local coordi
 ```
 
 `grain` paints irregularly oriented ellipses, `stipple` paints dots, and `dash` paints strokes. The optional `angle` specifies a degree or degree range. Bounds place mark centers. The layer's own figures and marks share the same optional clip, which follows the layer transform. A seed reproduces the same texture on every frame. Up to 3,000 marks can be requested per recipe and 12,000 per layer.
+
+## Scene lighting
+
+An event can light the layers around a moving prop. A source's `position` is a named project point or a posed `actor.anchor`. Its radius is measured in world units. Intensity and receiver strength are between zero and one and default to one. Intensity keys accept ordinary event references and easing. They clamp to the first and last key values outside the keyed span.
+
+```json
+{
+  "lighting": {
+    "sources": [{
+      "id": "lamp", "position": "lantern.flame", "color": "#ffd197", "radius": 280,
+      "keys": [{ "at": 0, "value": 0, "ease": "hold" }, { "at": "ignition", "value": 0.8 }]
+    }],
+    "receivers": [
+      { "actor": "keeper", "layer": "face", "strength": 0.5, "normal": [1, 0] },
+      { "actor": "roof", "layer": "tiles", "blockers": ["rim"] }
+    ],
+    "blockers": [{
+      "id": "rim", "actor": "lantern", "layer": "base",
+      "outline": [[-10, 0], [10, 0], [14, 8], [-14, 8]]
+    }]
+  }
+}
+```
+
+The renderer applies a color falloff inside the paint and clip of the receiving layer, including the current drawing in a morph. The color pass preserves paint alpha and layer order. A receiver can give a local `normal` to reduce illumination as it turns away from the source. It can select `lights` and `blockers` by ID. Omitted lists select all entries, while `[]` selects none. Each blocker has a strictly convex outline in the local coordinates of its layer. Its hard shadow follows the posed outline. A layer does not block itself, and an outline containing the source casts no shadow for that source.
 
 ## Character performance
 
@@ -140,6 +166,8 @@ Key `parts.scarf.drawing` from `default` to `gust` to animate the example. Shape
 `setAsset` writes an asset definition. `setActor` and `setShot` replace definitions in their existing list slots. All operations in a patch share one revision check and one compile. A successful patch increments the revision once.
 
 A shot's `camera` specifies top-left `x`, `y`, and visible world `width`. Output aspect ratio determines its height. An optional `moveTo` changes the camera smoothly over the shot. Within each contiguous run of the same `group`, the compiler sorts cuts by resolved start time. A group that moves past a neighbouring cut, or leaves any shot too short, makes the patch invalid. A shot can also declare `"cues": [{ "event": "gullAlert", "before": 0.35, "after": 0.5 }]` to protect its viewing window. The compiler rejects edits that shorten either margin. A patch can explicitly move the neighbouring locked cut to make room.
+
+A shot may use `cameraKeys` for a push, hold, or change of framing within the shot. Each key sets `at` and any `camera` fields to override that shot's camera defaults. The first key must resolve to the cut's start and the last must remain within the shot. As with ordinary tracks, `ease` applies to the segment after the key. After the last key the camera holds its last framing or keeps following its last focus. Use one of `cameraKeys` and `moveTo` per shot.
 
 An optional `focus` names a project point or posed `actor.anchor`. With a focus, `screenX` and `screenY` locate it in the composition as fractions from the left and top, defaulting to 0.5. The camera treats `x` and `y` as additional world offsets. A camera move can blend between different foci, change zoom, or switch an endpoint to absolute coordinates with `focus: null`.
 

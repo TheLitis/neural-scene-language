@@ -424,7 +424,39 @@ export function poseDrawnAsset(compiled, root = {}, parts = {}) {
   return { compiled, rootMatrix: rootPose, matrices, anchors, opacity };
 }
 
-export function drawDrawnAsset({ compiled, matrices, opacity, drawings }, prefix = compiled.id, viewport) {
+function illuminateLayer(paint, lights, viewport, prefix, definitions) {
+  if (!lights?.length || !viewport) return paint;
+  const { x, y, width, height } = viewport;
+  const area = `x="${x}" y="${y}" width="${width}" height="${height}"`;
+  const maskAttributes = `${area} maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse"`;
+
+  const overlays = lights.map((light, index) => {
+    const gradient = `${prefix}-${index}-falloff`;
+    definitions.push(`<radialGradient id="${gradient}" gradientUnits="userSpaceOnUse" cx="${light.x}" cy="${light.y}" r="${light.radius}">` +
+      `<stop offset="0" stop-color="${light.color}" stop-opacity="${light.strength}"/>` +
+      `<stop offset="0.56" stop-color="${light.color}" stop-opacity="${light.strength * 0.41}"/>` +
+      `<stop offset="1" stop-color="${light.color}" stop-opacity="0"/></radialGradient>`);
+    const fill = `<rect ${area} fill="url(#${gradient})"/>`;
+    if (!light.shadows.length) return fill;
+
+    const shadow = `${prefix}-${index}-shadow`;
+    const polygons = light.shadows.map(points => {
+      const coordinates = points.map(point => `${point.x},${point.y}`).join(' ');
+      return `<polygon points="${coordinates}" fill="#000"/>`;
+    }).join('');
+    definitions.push(`<mask id="${shadow}" ${maskAttributes} mask-type="luminance"><rect ${area} fill="#fff"/>${polygons}</mask>`);
+    return `<g mask="url(#${shadow})">${fill}</g>`;
+  });
+  const overlay = `${prefix}-overlay`;
+  const filter = `${prefix}-on-paint`;
+  definitions.push(`<g id="${overlay}" transform="translate(${-x} ${-y})">${overlays.join('')}</g>`,
+    `<filter id="${filter}" ${area} filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">` +
+    `<feImage href="#${overlay}" ${area} result="light"/>` +
+    '<feComposite in="light" in2="SourceGraphic" operator="atop"/></filter>');
+  return `<g filter="url(#${filter})">${paint}</g>`;
+}
+
+export function drawDrawnAsset({ compiled, matrices, opacity, drawings }, prefix = compiled.id, viewport, lighting) {
   id(prefix, 'drawing prefix');
   if (opacity === 0) return '';
   const paintPrefix = `p${prefix.length}-${prefix}-`;
@@ -441,14 +473,16 @@ export function drawDrawnAsset({ compiled, matrices, opacity, drawings }, prefix
     const drawing = typeof selection === 'object' && layer.blendDrawing
       ? layer.blendDrawing(selection) : layer.drawings?.get(selection) ?? layer;
     if (!drawing.runs.length) return '';
-    if (drawing.definition) dynamicDefinitions.push(drawing.definition);
+    if (drawing.definition) dynamicDefinitions.push(drawing.definition.replaceAll(paintMarker, paintPrefix));
     const matrix = `matrix(${a} ${b} ${c} ${d} ${x} ${y})`;
     const clip = drawing.clip ? ` clip-path="url(#${drawing.clip.replaceAll(paintMarker, paintPrefix)})"` : '';
     const content = drawing.runs.map(run => fade(
       `<g transform="${matrix}"${clip}>${run.markup.replaceAll(paintMarker, paintPrefix)}</g>`, run.opacity)).join('');
-    return fade(content, opacity);
+    const effects = lighting?.get(layer.id);
+    const lit = illuminateLayer(content, effects, viewport, `${paintPrefix}-light-${layer.id.length}-${layer.id}`, dynamicDefinitions);
+    return fade(lit, opacity);
   }).join('');
-  const morphDefinitions = dynamicDefinitions.length ? `<defs>${dynamicDefinitions.join('')}</defs>` : '';
-  const definitions = (compiled.definitions + morphDefinitions).replaceAll(paintMarker, paintPrefix);
+  const dynamic = dynamicDefinitions.length ? `<defs>${dynamicDefinitions.join('')}</defs>` : '';
+  const definitions = compiled.definitions.replaceAll(paintMarker, paintPrefix) + dynamic;
   return definitions + fade(markup, opacity);
 }
