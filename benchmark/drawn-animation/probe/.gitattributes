@@ -1,0 +1,3 @@
+prompt.txt -text whitespace=cr-at-eol
+worked-example.mjs -text whitespace=cr-at-eol,-blank-at-eof
+recorded/**/*.mjs -text whitespace=cr-at-eol,-blank-at-eof

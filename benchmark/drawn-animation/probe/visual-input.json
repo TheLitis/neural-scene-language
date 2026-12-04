@@ -1,0 +1,36 @@
+{
+  "sample": "The still from GPT-6.2 Sol with the ordinary reference (panel C)",
+  "prompt": "Inspect the attached still as an image. Use only what is visible in the image. Which side of the cup is its handle on, which edge of the frame does the forearm enter from, and where does the cup shadow appear relative to its base? If the image is unavailable say so. Then name one specific artistic weakness and propose one edit tied to a visible region. Return three short observations and one edit. Do not execute commands or inspect files.",
+  "observations": [
+    {
+      "model": "gpt-6-luna",
+      "exitCode": 0,
+      "toolCalls": 0,
+      "usage": {
+        "input_tokens": 16425,
+        "cached_input_tokens": 7040,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 73,
+        "reasoning_output_tokens": 0
+      },
+      "messages": [
+        "- The handle is on the left side of the cup.\n- The forearm enters from the right edge of the frame.\n- The cup’s shadow appears just to the right of its base.\n- **Weakness:** The hand and cup overlap, making the grip unclear. **Edit:** Clarify the fingers along the cup’s right side."
+      ]
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "exitCode": 0,
+      "toolCalls": 0,
+      "usage": {
+        "input_tokens": 18539,
+        "cached_input_tokens": 13696,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 135,
+        "reasoning_output_tokens": 68
+      },
+      "messages": [
+        "- The handle is on the left side of the cup.\n- The forearm enters from the right edge of the frame.\n- The cup’s shadow sits just below its base and extends to the right.\n- The fingertips blend into the cup. Add a thin contact shadow beneath them to clarify the grip."
+      ]
+    }
+  ]
+}

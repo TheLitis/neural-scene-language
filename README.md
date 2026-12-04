@@ -66,6 +66,7 @@ NSL is an experimental 2D prototype. The studies evaluate authoring, edit reliab
 | Original illustrated short using procedural paint and event-relative performances | [Moonseed](benchmark/episode/moonseed/README.md) |
 | Drawn character poses, a timed release, and a comparison with plain SVG + JavaScript | [The Last Ember](benchmark/episode/last-ember/README.md) |
 | A two-model comparison of NSL and SVG + JavaScript on one new story | [The Paper Whale](benchmark/episode/paper-whale/README.md) |
+| Drawn-animation production, original film references, and model use of NSL drawing tools | [Drawn animation research](benchmark/drawn-animation/README.md) |
 
 ## Documentation
 

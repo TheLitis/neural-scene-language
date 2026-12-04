@@ -1,0 +1,343 @@
+[
+  {
+    "panel": "A",
+    "model": "gpt-6.2-sol",
+    "arm": "guided",
+    "exitCode": 0,
+    "usage": {
+      "input_tokens": 329574,
+      "cached_input_tokens": 285824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 6893,
+      "reasoning_output_tokens": 810
+    },
+    "elapsedMs": 161372,
+    "pngByteIdentical": true,
+    "successfulReferenceRead": true,
+    "exampleVisibleInToolResult": true,
+    "sourceLines": 165,
+    "uniqueInstancedAssets": 3,
+    "layersInInstancedAssets": 10,
+    "shapeTypes": {
+      "brush": 12,
+      "ellipse": 4,
+      "path": 60
+    },
+    "pressureBrushes": [
+      {
+        "layer": "cup",
+        "knots": 4
+      },
+      {
+        "layer": "rim",
+        "knots": 5
+      },
+      {
+        "layer": "hand",
+        "knots": 4
+      },
+      {
+        "layer": "hand",
+        "knots": 4
+      },
+      {
+        "layer": "hand",
+        "knots": 4
+      },
+      {
+        "layer": "hand",
+        "knots": 4
+      },
+      {
+        "layer": "hand",
+        "knots": 3
+      },
+      {
+        "layer": "jacket",
+        "knots": 5
+      },
+      {
+        "layer": "jacket",
+        "knots": 4
+      },
+      {
+        "layer": "jacket",
+        "knots": 4
+      },
+      {
+        "layer": "jacket",
+        "knots": 4
+      },
+      {
+        "layer": "cuff",
+        "knots": 3
+      }
+    ],
+    "clippedLayers": [
+      "plaster",
+      "tabletop",
+      "clay",
+      "hand",
+      "jacket"
+    ],
+    "details": [
+      {
+        "kind": "grain",
+        "count": 2800
+      },
+      {
+        "kind": "grain",
+        "count": 1750
+      },
+      {
+        "kind": "grain",
+        "count": 420
+      },
+      {
+        "kind": "grain",
+        "count": 325
+      },
+      {
+        "kind": "grain",
+        "count": 1600
+      }
+    ],
+    "clippedDetailLayers": [
+      "plaster",
+      "tabletop",
+      "clay",
+      "hand",
+      "jacket"
+    ],
+    "assetAnchors": [],
+    "projectPoints": [],
+    "nativeLighting": false,
+    "actorTracks": [],
+    "layerIds": [
+      "plaster",
+      "apron",
+      "tabletop",
+      "handle",
+      "cup",
+      "clay",
+      "rim",
+      "hand",
+      "jacket",
+      "cuff"
+    ],
+    "effort": "medium",
+    "deadlineMs": null,
+    "cliVersion": "codex-cli 0.171.0-alpha.13.2",
+    "repositoryHead": "baca35de4fa26df4b1cdfeac9f25feb3a3427647",
+    "promptSha256": "89aac74225d380e24bb1402ff91617b73acc90610eed41773f11f97fce236abe",
+    "referenceSha256": "33e340984e3b84f574e545167d98a5b515815d45f339770a5f102989cec1c6dd",
+    "files": {
+      "still.mjs": "31298716f900e3c637f4a9730766494dea01172cb996afa0ffc13b112f152eee",
+      "still.png": "e389e6304062c456ef253660da29d5333b751303d429e8bf2b6d4589a4aea43b"
+    },
+    "canonicalSha256": "e389e6304062c456ef253660da29d5333b751303d429e8bf2b6d4589a4aea43b"
+  },
+  {
+    "panel": "B",
+    "model": "gpt-6-luna",
+    "arm": "baseline",
+    "exitCode": 0,
+    "usage": {
+      "input_tokens": 413949,
+      "cached_input_tokens": 386560,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 5197,
+      "reasoning_output_tokens": 802
+    },
+    "elapsedMs": 121882,
+    "pngByteIdentical": true,
+    "successfulReferenceRead": true,
+    "exampleVisibleInToolResult": false,
+    "sourceLines": 64,
+    "uniqueInstancedAssets": 1,
+    "layersInInstancedAssets": 8,
+    "shapeTypes": {
+      "ellipse": 5,
+      "path": 29,
+      "rect": 4
+    },
+    "pressureBrushes": [],
+    "clippedLayers": [],
+    "details": [],
+    "clippedDetailLayers": [],
+    "assetAnchors": [],
+    "projectPoints": [],
+    "nativeLighting": false,
+    "actorTracks": [],
+    "layerIds": [
+      "wall",
+      "tableSide",
+      "tableTop",
+      "shadow",
+      "sleeve",
+      "forearm",
+      "cup",
+      "grip"
+    ],
+    "effort": "medium",
+    "deadlineMs": null,
+    "cliVersion": "codex-cli 0.171.0-alpha.13.2",
+    "repositoryHead": "baca35de4fa26df4b1cdfeac9f25feb3a3427647",
+    "promptSha256": "89aac74225d380e24bb1402ff91617b73acc90610eed41773f11f97fce236abe",
+    "referenceSha256": "344e575c1d083e4bf639eead39388c9d63680d8d1c0bbf60e10aa4314a7996f8",
+    "files": {
+      "still.mjs": "f575062829bfad2921370545c3753e35c57b3021dae931861d0beddef3d4ef28",
+      "still.png": "ea99750eac4101be11ebf01a5fb68bb1869897801fc8490c0508309060e56ebc"
+    },
+    "canonicalSha256": "ea99750eac4101be11ebf01a5fb68bb1869897801fc8490c0508309060e56ebc"
+  },
+  {
+    "panel": "C",
+    "model": "gpt-6.2-sol",
+    "arm": "baseline",
+    "exitCode": 0,
+    "usage": {
+      "input_tokens": 333957,
+      "cached_input_tokens": 312064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 7142,
+      "reasoning_output_tokens": 1048
+    },
+    "elapsedMs": 166550,
+    "pngByteIdentical": true,
+    "successfulReferenceRead": true,
+    "exampleVisibleInToolResult": false,
+    "sourceLines": 140,
+    "uniqueInstancedAssets": 2,
+    "layersInInstancedAssets": 10,
+    "shapeTypes": {
+      "ellipse": 2,
+      "path": 65
+    },
+    "pressureBrushes": [],
+    "clippedLayers": [
+      "plaster",
+      "oak",
+      "castShadow",
+      "ceramic",
+      "gripShadow",
+      "hand",
+      "sleeve",
+      "wrist"
+    ],
+    "details": [
+      {
+        "kind": "grain",
+        "count": 3000
+      },
+      {
+        "kind": "grain",
+        "count": 1900
+      },
+      {
+        "kind": "grain",
+        "count": 430
+      },
+      {
+        "kind": "grain",
+        "count": 370
+      },
+      {
+        "kind": "grain",
+        "count": 2050
+      },
+      {
+        "kind": "grain",
+        "count": 320
+      }
+    ],
+    "clippedDetailLayers": [
+      "plaster",
+      "oak",
+      "ceramic",
+      "hand",
+      "sleeve",
+      "wrist"
+    ],
+    "assetAnchors": [],
+    "projectPoints": [],
+    "nativeLighting": false,
+    "actorTracks": [],
+    "layerIds": [
+      "plaster",
+      "tableEdge",
+      "oak",
+      "castShadow",
+      "handle",
+      "ceramic",
+      "gripShadow",
+      "hand",
+      "sleeve",
+      "wrist"
+    ],
+    "effort": "medium",
+    "deadlineMs": null,
+    "cliVersion": "codex-cli 0.171.0-alpha.13.2",
+    "repositoryHead": "baca35de4fa26df4b1cdfeac9f25feb3a3427647",
+    "promptSha256": "89aac74225d380e24bb1402ff91617b73acc90610eed41773f11f97fce236abe",
+    "referenceSha256": "344e575c1d083e4bf639eead39388c9d63680d8d1c0bbf60e10aa4314a7996f8",
+    "files": {
+      "still.mjs": "eae0ddeb85222602c1c16986aef6551f3feee2ef2bde11d1694e3e613ce50f44",
+      "still.png": "7860e827781b140a2775f36f28820680ba5b84120dd4e7cd7a0576ad0a7e6df3"
+    },
+    "canonicalSha256": "7860e827781b140a2775f36f28820680ba5b84120dd4e7cd7a0576ad0a7e6df3"
+  },
+  {
+    "panel": "D",
+    "model": "gpt-6-luna",
+    "arm": "guided",
+    "exitCode": 0,
+    "usage": {
+      "input_tokens": 267187,
+      "cached_input_tokens": 250624,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 3910,
+      "reasoning_output_tokens": 735
+    },
+    "elapsedMs": 92073,
+    "pngByteIdentical": true,
+    "successfulReferenceRead": true,
+    "exampleVisibleInToolResult": true,
+    "sourceLines": 58,
+    "uniqueInstancedAssets": 2,
+    "layersInInstancedAssets": 7,
+    "shapeTypes": {
+      "ellipse": 5,
+      "path": 26,
+      "rect": 1
+    },
+    "pressureBrushes": [],
+    "clippedLayers": [],
+    "details": [],
+    "clippedDetailLayers": [],
+    "assetAnchors": [],
+    "projectPoints": [],
+    "nativeLighting": false,
+    "actorTracks": [],
+    "layerIds": [
+      "wall",
+      "cast-shadow",
+      "sleeve",
+      "forearm",
+      "cup-shadow",
+      "cup",
+      "grip-hand"
+    ],
+    "effort": "medium",
+    "deadlineMs": null,
+    "cliVersion": "codex-cli 0.171.0-alpha.13.2",
+    "repositoryHead": "baca35de4fa26df4b1cdfeac9f25feb3a3427647",
+    "promptSha256": "89aac74225d380e24bb1402ff91617b73acc90610eed41773f11f97fce236abe",
+    "referenceSha256": "33e340984e3b84f574e545167d98a5b515815d45f339770a5f102989cec1c6dd",
+    "files": {
+      "still.mjs": "59bb537a0642dd498627fb6c290985f63cae815f9fda830e5359e70657ffbe35",
+      "still.png": "0b2b4c86d0754035ad23488dc1d8f17fad66dbb612c0f99c31b81b2d960dd42c"
+    },
+    "canonicalSha256": "0b2b4c86d0754035ad23488dc1d8f17fad66dbb612c0f99c31b81b2d960dd42c"
+  }
+]
