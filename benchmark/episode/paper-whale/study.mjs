@@ -10,8 +10,16 @@ import { parseArgs } from 'node:util';
 const directory = fileURLToPath(new URL('.', import.meta.url));
 const repository = fileURLToPath(new URL('../../../', import.meta.url));
 const models = ['gpt-6-luna', 'gpt-6.2-sol'];
-const effort = 'medium';
-const brief = readFileSync(join(directory, 'brief.md'), 'utf8');
+const { values } = parseArgs({ options: {
+  output: { type: 'string' }, brief: { type: 'string' }, 'nsl-guide': { type: 'string' },
+  effort: { type: 'string', default: 'medium' },
+} });
+if (!values.output) {
+  throw new Error('Usage: node study.mjs --output NEW_DIRECTORY [--brief FILE] [--nsl-guide FILE] [--effort LEVEL]');
+}
+const effort = values.effort;
+const brief = readFileSync(values.brief ?? join(directory, 'brief.md'), 'utf8');
+const nslGuide = values['nsl-guide'] === undefined ? '' : readFileSync(values['nsl-guide'], 'utf8').trim();
 const contracts = {
   nsl: 'Use NSL for the scene, timeline, animation, drawing, camera, contact and rendering. JavaScript may construct the serializable project object and vector assets. Read NSL-project.md in this directory. The runtime snapshot lives in src. Export named function makeProject() from submission/film.mjs. The editor will compile this project with compileProject(makeProject()) and render through its svg(t) method.',
   'svg-js': 'Use plain JavaScript with native SVG markup for the scene, timeline, animation, drawing, camera, contact and rendering. Export named function renderFrame(t) from submission/film.mjs, returning a complete 960 × 540 SVG string at time t in seconds. Use self-contained JavaScript and SVG, with loops and helpers as needed. Use no external animation or rendering libraries in the submission.',
@@ -20,7 +28,8 @@ const contracts = {
 const hash = data => createHash('sha256').update(data).digest('hex');
 
 function prompt(arm) {
-  return `${brief}\n\n${contracts[arm]}\n\nWrite all deliverable files under submission/. Use only local files supplied in this working directory. Work offline. Do not inspect other directories, sessions or prior examples. Write original art from scratch and devote time to visual refinement. You may run node draft.mjs locally to generate a contact sheet in preview.png and inspect it. Keep the source readable and use seeded procedural detail only where it supports the illustration. This is one authoring turn with no authoring time limit. Save the working film early, then test and refine it. End with a short report of what you validated.`;
+  const guide = arm === 'nsl' && nslGuide ? `\n\n${nslGuide}` : '';
+  return `${brief}\n\n${contracts[arm]}${guide}\n\nWrite all deliverable files under submission/. Use only local files supplied in this working directory. Work offline. Do not inspect other directories, sessions or prior examples. Write original art from scratch and devote time to visual refinement. You may run node draft.mjs locally to generate a contact sheet in preview.png and inspect it. Keep the source readable and use seeded procedural detail only where it supports the illustration. This is one authoring turn with no authoring time limit. Save the working film early, then test and refine it. End with a short report of what you validated.`;
 }
 
 function preview(arm) {
@@ -115,6 +124,7 @@ function sourceFiles(source, relative = '') {
 async function study({ model, arm, cwd, output }) {
   const id = `${model}/${arm}`;
   const input = readFileSync(join(cwd, 'prompt.txt'), 'utf8');
+  writeFileSync(join(output, 'prompt.txt'), input, { flag: 'wx' });
   const result = await runTurn(cwd, model, input, id);
   const receipt = { model, arm, effort, deadlineMs: null, briefSha256: hash(brief), promptSha256: hash(input), ...result };
   const source = join(cwd, 'submission');
@@ -134,8 +144,6 @@ async function study({ model, arm, cwd, output }) {
   if (!receipt.files?.['film.mjs'] || receipt.artifactError || result.exitCode !== 0 || !result.usage) process.exitCode = 1;
 }
 
-const { values } = parseArgs({ options: { output: { type: 'string' } } });
-if (!values.output) throw new Error('Usage: node study.mjs --output NEW_DIRECTORY');
 const outputRoot = resolve(values.output);
 mkdirSync(outputRoot);
 const workspaces = models.flatMap(model => {
